@@ -557,7 +557,14 @@ class MainActivity : Activity() {
 
     private fun loadFilmstrip(uri: Uri, duration: Int) {
         if (!::filmstrip.isInitialized || isFinishing) return
-        filmstrip.removeAllViews()
+        // Toda modificación de vistas Android debe ejecutarse en el hilo principal.
+        runOnUiThread {
+            if (!isFinishing && sourceUri == uri && ::filmstrip.isInitialized) {
+                filmstrip.removeAllViews()
+                filmstrip.addView(label("Cargando miniaturas…", 10f, Color.LTGRAY))
+            }
+        }
+        try {
         thumbnailWorker.execute {
             val bitmaps = ArrayList<Bitmap>()
             var retriever: MediaMetadataRetriever? = null
@@ -602,6 +609,9 @@ class MainActivity : Activity() {
                     }
                 }
             }
+        }
+        } catch (_: java.util.concurrent.RejectedExecutionException) {
+            // La actividad se está cerrando; no se inicia trabajo nuevo.
         }
     }
 
