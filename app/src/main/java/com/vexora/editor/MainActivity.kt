@@ -119,7 +119,7 @@ class MainActivity : Activity() {
         page.addView(header)
 
         val banner = TextView(this).apply {
-            text = "Crea · Edita · Comparte\\nTus mejores videos     🎬"
+            text = "Crea · Edita · Comparte\nTus mejores videos     🎬"
             textSize = 23f
             setTextColor(Color.WHITE)
             setTypeface(null, android.graphics.Typeface.BOLD_ITALIC)
@@ -138,7 +138,7 @@ class MainActivity : Activity() {
         })
 
         val newProject = TextView(this).apply {
-            text = "▣   Nuevo Proyecto     ›\\n      Comienza a editar tu video"
+            text = "▣   Nuevo Proyecto     ›\n      Comienza a editar tu video"
             textSize = 19f
             setTextColor(Color.WHITE)
             setTypeface(null, android.graphics.Typeface.BOLD)
@@ -155,15 +155,15 @@ class MainActivity : Activity() {
         })
 
         val tools = listOf(
-            "✂" to "Recortar\\ny Dividir",
-            "▱" to "Efectos y\\nFiltros",
-            "T" to "Textos y\\nSubtítulos",
-            "♫" to "Música y\\nSonidos",
+            "✂" to "Recortar\ny Dividir",
+            "▱" to "Efectos y\nFiltros",
+            "T" to "Textos y\nSubtítulos",
+            "♫" to "Música y\nSonidos",
             "◀▶" to "Transiciones",
             "✦" to "IA Creativa",
             "◴" to "Velocidad",
-            "☺" to "Stickers y\\nPegatinas",
-            "▣" to "Lienzo y\\nRelación",
+            "☺" to "Stickers y\nPegatinas",
+            "▣" to "Lienzo y\nRelación",
             "⇧" to "Exportar"
         )
         val toolColors = intArrayOf(
@@ -226,7 +226,7 @@ class MainActivity : Activity() {
         )
         projectNames.forEachIndexed { index, name ->
             val card = TextView(this).apply {
-                text = "▶\\n$name\\n00:00"
+                text = "▶\n$name\n00:00"
                 textSize = 13f
                 setTextColor(Color.WHITE)
                 gravity = Gravity.CENTER
@@ -260,7 +260,7 @@ class MainActivity : Activity() {
                 setStroke(dp(1), Color.rgb(75, 35, 125))
             }
         }
-        listOf("⌂\\nInicio", "▷\\nPlantillas", "♛\\nProyectos", "♙\\nPerfil").forEachIndexed { index, title ->
+        listOf("⌂\nInicio", "▷\nPlantillas", "♛\nProyectos", "♙\nPerfil").forEachIndexed { index, title ->
             val item = TextView(this).apply {
                 text = title
                 textSize = 13f
