@@ -243,6 +243,7 @@ class MainActivity : Activity() {
             check(tracks.isNotEmpty()) { "No se encontraron pistas compatibles." }
             tracks.keys.forEach { extractor.selectTrack(it) }
             extractor.seekTo(startUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
+            val outputBaseUs = extractor.sampleTime.takeIf { it >= 0L } ?: startUs
             muxer.start()
             val buffer = java.nio.ByteBuffer.allocate(4 * 1024 * 1024)
             val info = android.media.MediaCodec.BufferInfo()
@@ -255,8 +256,8 @@ class MainActivity : Activity() {
                 if (tracks.containsKey(track)) {
                     val size = extractor.readSampleData(buffer, 0)
                     if (size < 0) break
-                    if (time >= startUs) {
-                        info.set(0, size, time - startUs, extractor.sampleFlags)
+                    if (time >= outputBaseUs) {
+                        info.set(0, size, time - outputBaseUs, extractor.sampleFlags)
                         muxer.writeSampleData(tracks[track]!!, buffer, info)
                     }
                 }
