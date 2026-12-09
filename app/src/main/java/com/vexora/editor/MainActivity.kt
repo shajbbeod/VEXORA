@@ -333,7 +333,7 @@ class MainActivity : Activity() {
             }
         }
         previewFrame.addView(preview, FrameLayout.LayoutParams(-1, -1, Gravity.CENTER))
-        root.addView(previewFrame, LinearLayout.LayoutParams(-1, 0, 1f).apply { setMargins(0, 0, 0, dp(5)) })
+        root.addView(previewFrame, LinearLayout.LayoutParams(-1, dp(290)).apply { setMargins(0, 0, 0, dp(5)) })
 
         val playback = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -385,7 +385,7 @@ class MainActivity : Activity() {
         try {
             val retriever = MediaMetadataRetriever()
             retriever.setDataSource(this, uri)
-            val count = 6
+            val count = 14
             for (i in 0 until count) {
                 val time = (durationMs.coerceAtLeast(1).toLong() * 1000L * i) / count
                 val frame = retriever.getFrameAtTime(time, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
@@ -394,7 +394,7 @@ class MainActivity : Activity() {
                     setBackgroundColor(Color.rgb(35, 31, 48))
                     if (frame != null) setImageBitmap(frame)
                 }
-                filmstrip.addView(thumb, LinearLayout.LayoutParams(0, dp(48), 1f).apply {
+                filmstrip.addView(thumb, LinearLayout.LayoutParams(dp(62), dp(54)).apply {
                     setMargins(dp(1), 0, dp(1), 0)
                 })
             }
@@ -402,7 +402,17 @@ class MainActivity : Activity() {
         } catch (_: Exception) {
             filmstrip.addView(label("Clip de vídeo", 11f, Color.WHITE))
         }
-        panel.addView(filmstrip, LinearLayout.LayoutParams(-1, dp(48)))
+        val filmstripViewport = FrameLayout(this)
+        val filmstripScroll = HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            addView(filmstrip)
+        }
+        filmstripViewport.addView(filmstripScroll, FrameLayout.LayoutParams(-1, -1))
+        filmstripViewport.addView(View(this).apply {
+            setBackgroundColor(Color.WHITE)
+            elevation = dp(5).toFloat()
+        }, FrameLayout.LayoutParams(dp(2), -1, Gravity.CENTER))
+        panel.addView(filmstripViewport, LinearLayout.LayoutParams(-1, dp(56)))
         fun trackRow(icon: String, title: String, tint: Int) {
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
