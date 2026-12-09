@@ -120,23 +120,10 @@ class MainActivity : Activity() {
     }
 
     private fun showEditor(uri: Uri) {
-        val root = column().apply {
-            setPadding(dp(12), dp(8), dp(12), dp(8))
-        }
+        val root = column().apply { setPadding(dp(14), dp(12), dp(14), dp(16)) }
+        root.addView(label("VEXORA  /  EDITOR", 24f, accent))
+        root.addView(label("Vista previa", 13f, Color.LTGRAY))
 
-        val workspace = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
-            )
-        }
-
-        val left = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            layoutParams = LinearLayout.LayoutParams(0, -1, 2.2f)
-        }
-        left.addView(label("VEXORA  /  EDITOR", 21f, accent))
-        left.addView(label("Vista previa", 12f, Color.LTGRAY))
         val previewFrame = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
         preview = VideoView(this).apply {
             setBackgroundColor(Color.BLACK)
@@ -146,62 +133,15 @@ class MainActivity : Activity() {
             }
         }
         previewFrame.addView(preview, FrameLayout.LayoutParams(-1, -1, Gravity.CENTER))
-        left.addView(previewFrame, LinearLayout.LayoutParams(-1, 0, 1f).apply {
-            setMargins(0, dp(5), dp(8), dp(5))
+        root.addView(previewFrame, LinearLayout.LayoutParams(-1, dp(230)).apply {
+            setMargins(0, dp(8), 0, dp(8))
         })
 
-        val right = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(8), dp(5), dp(2), dp(2))
-            layoutParams = LinearLayout.LayoutParams(0, -1, 1f)
-            background = GradientDrawable().apply {
-                setColor(Color.rgb(24, 25, 38))
-                cornerRadius = dp(12).toFloat()
-            }
-        }
-        right.addView(label("PROPIEDADES DEL CLIP", 15f, accent))
-        status = label("Video cargado. Marca el inicio y el final.", 12f, Color.LTGRAY)
-        right.addView(status)
+        status = label("Video cargado. Marca el inicio y el final.", 13f, Color.LTGRAY)
+        root.addView(status)
         position = label("00:00 / 00:00", 12f, Color.LTGRAY)
-        right.addView(position)
+        root.addView(position)
 
-        val playback = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        playback.addView(action("▶") { preview.start() }, LinearLayout.LayoutParams(0, dp(44), 1f).apply {
-            setMargins(0, dp(5), dp(4), dp(5))
-        })
-        playback.addView(action("Ⅱ") { preview.pause() }, LinearLayout.LayoutParams(0, dp(44), 1f).apply {
-            setMargins(dp(4), dp(5), 0, dp(5))
-        })
-        right.addView(playback)
-
-        range = label("", 12f, accent)
-        right.addView(range)
-        right.addView(action("Marcar inicio") {
-            trimStartMs = preview.currentPosition.coerceIn(0, trimEndMs)
-            refreshRange()
-        }, LinearLayout.LayoutParams(-1, dp(42)).apply { setMargins(0, dp(4), 0, dp(4)) })
-        right.addView(action("Marcar final") {
-            trimEndMs = preview.currentPosition.coerceIn(trimStartMs, durationMs)
-            refreshRange()
-        }, LinearLayout.LayoutParams(-1, dp(42)).apply { setMargins(0, dp(4), 0, dp(4)) })
-        export = action("Exportar MP4") { exportTrim() }
-        right.addView(export, LinearLayout.LayoutParams(-1, dp(48)).apply {
-            setMargins(0, dp(8), 0, dp(5))
-        })
-        right.addView(action("＋ Añadir clip") { pickVideo() },
-            LinearLayout.LayoutParams(-1, dp(42)).apply { setMargins(0, dp(4), 0, dp(4)) })
-        right.addView(action("← Inicio") { preview.stopPlayback(); showHome() },
-            LinearLayout.LayoutParams(-1, dp(42)).apply { setMargins(0, dp(4), 0, dp(4)) })
-
-        workspace.addView(left)
-        workspace.addView(right)
-        root.addView(workspace)
-
-        val timelinePanel = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(4), dp(5), dp(4), 0)
-        }
-        timelinePanel.addView(label("LÍNEA DE TIEMPO  ·  VIDEO", 12f, accent))
         timeline = SeekBar(this).apply {
             max = 1
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
@@ -215,10 +155,44 @@ class MainActivity : Activity() {
                 }
             })
         }
-        timelinePanel.addView(timeline)
-        timelinePanel.addView(label("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", 13f, Color.LTGRAY))
-        root.addView(timelinePanel, LinearLayout.LayoutParams(-1, dp(88)))
-        setContentView(root)
+        root.addView(timeline)
+
+        val playback = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        playback.addView(action("▶ Reproducir") { preview.start() },
+            LinearLayout.LayoutParams(0, dp(46), 1f).apply { setMargins(0, 0, dp(5), 0) })
+        playback.addView(action("Ⅱ Pausar") { preview.pause() },
+            LinearLayout.LayoutParams(0, dp(46), 1f).apply { setMargins(dp(5), 0, 0, 0) })
+        root.addView(playback)
+
+        range = label("", 13f, accent).apply { setPadding(0, dp(10), 0, dp(5)) }
+        root.addView(range)
+        val markers = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        markers.addView(action("Marcar inicio") {
+            trimStartMs = preview.currentPosition.coerceIn(0, trimEndMs)
+            refreshRange()
+        }, LinearLayout.LayoutParams(0, dp(46), 1f).apply { setMargins(0, 0, dp(5), 0) })
+        markers.addView(action("Marcar final") {
+            trimEndMs = preview.currentPosition.coerceIn(trimStartMs, durationMs)
+            refreshRange()
+        }, LinearLayout.LayoutParams(0, dp(46), 1f).apply { setMargins(dp(5), 0, 0, 0) })
+        root.addView(markers)
+
+        export = action("EXPORTAR FRAGMENTO MP4") { exportTrim() }
+        root.addView(export, LinearLayout.LayoutParams(-1, dp(54)).apply {
+            setMargins(0, dp(10), 0, dp(8))
+        })
+        root.addView(label("PISTA DE VIDEO", 13f, accent))
+        root.addView(label("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", 15f, Color.LTGRAY))
+        root.addView(action("＋ Añadir otro clip") { pickVideo() },
+            LinearLayout.LayoutParams(-1, dp(48)).apply { setMargins(0, dp(8), 0, dp(5)) })
+        root.addView(action("← Inicio") { preview.stopPlayback(); showHome() },
+            LinearLayout.LayoutParams(-1, dp(48)).apply { setMargins(0, dp(5), 0, 0) })
+
+        setContentView(ScrollView(this).apply {
+            setBackgroundColor(bg)
+            isFillViewport = true
+            addView(root)
+        })
 
         preview.setVideoURI(uri)
         preview.setOnPreparedListener { player ->
