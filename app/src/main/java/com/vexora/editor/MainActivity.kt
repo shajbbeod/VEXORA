@@ -194,15 +194,20 @@ class MainActivity : Activity() {
             addView(root)
         })
 
-        preview.setVideoURI(uri)
+        // Register callbacks BEFORE assigning the URI so fast providers cannot
+        // finish preparation before the listener is attached.
         preview.setOnPreparedListener { player ->
+            player.isLooping = false
             durationMs = player.duration.coerceAtLeast(1)
             trimStartMs = 0
             trimEndMs = durationMs
             timeline.max = durationMs
             refreshRange()
+            position.text = "00:00 / ${clock(durationMs)}"
+            preview.visibility = View.VISIBLE
             preview.start()
         }
+        preview.setVideoURI(uri)
 
         timeline.post(object : Runnable {
             override fun run() {
