@@ -1,36 +1,62 @@
 package com.vexora.editor
 
 import android.app.Activity
+import android.content.ContentValues
 import android.content.Intent
 import android.graphics.Color
+import android.media.MediaExtractor
+import android.media.MediaFormat
+import android.media.MediaMetadataRetriever
+import android.media.MediaMuxer
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.os.Environment
+import android.provider.MediaStore
 import android.view.Gravity
-import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.VideoView
+import java.io.File
+import java.io.FileInputStream
+import java.util.concurrent.Executors
 
 class MainActivity : Activity() {
     private val bg = Color.rgb(12, 13, 20)
-    private val panel = Color.rgb(25, 27, 39)
     private val accent = Color.rgb(143, 92, 255)
+    private val worker = Executors.newSingleThreadExecutor()
+    private var sourceUri: Uri? = null
+    private var durationMs = 0
+    private var trimStartMs = 0
+    private var trimEndMs = 0
+    private var seeking = false
     private lateinit var preview: VideoView
     private lateinit var status: TextView
+    private lateinit var position: TextView
+    private lateinit var range: TextView
+    private lateinit var timeline: SeekBar
+    private lateinit var export: Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         showHome()
     }
 
-    private fun baseColumn(): LinearLayout = LinearLayout(this).apply {
+    override fun onDestroy() {
+        worker.shutdown()
+        super.onDestroy()
+    }
+
+    private fun column() = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
-        setPadding(22, 28, 22, 22)
+        setPadding(20, 22, 20, 22)
         setBackgroundColor(bg)
     }
 
-    private fun text(value: String, size: Float, color: Int = Color.WHITE): TextView =
+    private fun label(value: String, size: Float, color: Int = Color.WHITE) =
         TextView(this).apply {
             text = value
             textSize = size
@@ -38,82 +64,237 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
         }
 
-    private fun button(label: String, action: () -> Unit): Button =
+    private fun action(value: String, run: () -> Unit) =
         Button(this).apply {
-            text = label
+            text = value
+            textSize = 12f
             setTextColor(Color.WHITE)
             setBackgroundColor(accent)
-            setOnClickListener { action() }
+            setOnClickListener { run() }
         }
 
     private fun showHome() {
-        val root = baseColumn()
-        root.addView(text("VEXORA", 32f, accent))
-        root.addView(text("PROFESSIONAL VIDEO EDITOR", 12f))
-        root.addView(text("Crea. Edita. Comparte.", 20f).apply {
+        val root = column()
+        root.addView(label("VEXORA", 34f, accent))
+        root.addView(label("PROFESSIONAL VIDEO EDITOR", 12f))
+        root.addView(label("Crea. Edita. Comparte.", 21f).apply {
             setPadding(0, 34, 0, 24)
         })
-        root.addView(button("＋  Nuevo proyecto") { openVideoPicker() })
-        root.addView(text("Tus proyectos aparecerán aquí.", 14f, Color.LTGRAY).apply {
+        root.addView(action("＋ Nuevo proyecto") { pickVideo() })
+        root.addView(label("Importa un video para comenzar.", 14f, Color.LTGRAY).apply {
             setPadding(0, 28, 0, 0)
         })
         setContentView(root)
     }
 
-    private fun openVideoPicker() {
+    private fun pickVideo() {
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "video/*"
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
         }
         startActivityForResult(intent, 100)
     }
 
-    @Deprecated("Legacy callback kept for broad Android compatibility")
+    @Deprecated("Legacy callback for broad Android compatibility")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == 100 && resultCode == RESULT_OK) {
-            data?.data?.let { uri ->
-                contentResolver.takePersistableUriPermission(
-                    uri, Intent.FLAG_GRANT_READ_URI_PERMISSION
-                )
-                showEditor(uri)
-            }
+        if (requestCode == 100 && resultCode == RESULT_OK) data?.data?.let { uri ->
+            try { contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+            catch (_: Exception) { }
+            sourceUri = uri
+            showEditor(uri)
         }
     }
 
     private fun showEditor(uri: Uri) {
-        val root = baseColumn()
-        root.addView(text("VEXORA  /  EDITOR", 21f, accent))
+        val root = column()
+        root.addView(label("VEXORA / EDITOR", 23f, accent))
+        root.addView(label("Vista previa", 13f, Color.LTGRAY))
         preview = VideoView(this)
-        preview.setVideoURI(uri)
-        root.addView(preview, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
-        ).apply { setMargins(0, 18, 0, 12) })
-        preview.setOnPreparedListener { it.isLooping = true; preview.start() }
-
-        status = text("Clip cargado · Vista previa", 13f, Color.LTGRAY)
-        root.addView(status)
-
-        val tools = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-        }
-        listOf("Recortar", "Dividir", "Audio", "Texto").forEach { name ->
-            tools.addView(Button(this).apply {
-                text = name
-                textSize = 11f
-                setOnClickListener {
-                    status.text = "$name: herramienta en desarrollo."
-                }
-            }, LinearLayout.LayoutParams(0, 54, 1f))
-        }
-        root.addView(tools)
-        root.addView(text("PISTA DE VIDEO", 12f, accent).apply {
-            setPadding(0, 18, 0, 6)
+        root.addView(preview, LinearLayout.LayoutParams(-1, 220).apply {
+            setMargins(0, 8, 0, 8)
         })
-        root.addView(text("━━━━━━━━━━━━━━━━━━━━━━━━━━━━", 17f, Color.LTGRAY))
-        root.addView(button("＋  Añadir otro clip") { openVideoPicker() })
-        root.addView(button("←  Inicio") { showHome() })
-        setContentView(root)
+        preview.setVideoURI(uri)
+        preview.setOnPreparedListener { player ->
+            durationMs = player.duration.coerceAtLeast(1)
+            trimStartMs = 0
+            trimEndMs = durationMs
+            timeline.max = durationMs
+            refreshRange()
+            preview.start()
+        }
+        status = label("Video cargado. Marca el inicio y el final.", 13f, Color.LTGRAY)
+        root.addView(status)
+        position = label("00:00 / 00:00", 12f, Color.LTGRAY)
+        root.addView(position)
+        timeline = SeekBar(this).apply {
+            max = 1
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onStartTrackingTouch(bar: SeekBar?) { seeking = true }
+                override fun onStopTrackingTouch(bar: SeekBar?) {
+                    seeking = false
+                    preview.seekTo(progress)
+                }
+                override fun onProgressChanged(bar: SeekBar?, value: Int, fromUser: Boolean) {
+                    if (fromUser) position.text = "${clock(value)} / ${clock(durationMs)}"
+                }
+            })
+        }
+        root.addView(timeline)
+
+        val playback = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        playback.addView(action("▶ Reproducir") { preview.start() }, LinearLayout.LayoutParams(0, 52, 1f))
+        playback.addView(action("Ⅱ Pausar") { preview.pause() }, LinearLayout.LayoutParams(0, 52, 1f))
+        root.addView(playback)
+
+        range = label("", 13f, accent).apply { setPadding(0, 12, 0, 6) }
+        root.addView(range)
+        val markers = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        markers.addView(action("Marcar inicio") {
+            trimStartMs = preview.currentPosition.coerceIn(0, trimEndMs)
+            refreshRange()
+        }, LinearLayout.LayoutParams(0, 52, 1f))
+        markers.addView(action("Marcar final") {
+            trimEndMs = preview.currentPosition.coerceIn(trimStartMs, durationMs)
+            refreshRange()
+        }, LinearLayout.LayoutParams(0, 52, 1f))
+        root.addView(markers)
+        export = action("Exportar fragmento MP4") { exportTrim() }
+        root.addView(export)
+        root.addView(label("PISTA DE VIDEO", 12f, accent).apply { setPadding(0, 18, 0, 5) })
+        root.addView(label("━━━━━━━━━━━━━━━━━━━━━━━━━━━━", 17f, Color.LTGRAY))
+        root.addView(action("＋ Añadir otro clip") { pickVideo() })
+        root.addView(action("← Inicio") { preview.stopPlayback(); showHome() })
+        setContentView(ScrollView(this).apply { addView(root) })
+
+        timeline.post(object : Runnable {
+            override fun run() {
+                if (sourceUri == uri && !seeking) {
+                    val current = preview.currentPosition.coerceAtLeast(0)
+                    timeline.progress = current.coerceAtMost(timeline.max)
+                    position.text = "${clock(current)} / ${clock(durationMs)}"
+                    timeline.postDelayed(this, 250)
+                }
+            }
+        })
+    }
+
+    private fun clock(ms: Int): String {
+        val seconds = (ms / 1000).coerceAtLeast(0)
+        return "%02d:%02d".format(seconds / 60, seconds % 60)
+    }
+
+    private fun refreshRange() {
+        if (::range.isInitialized) range.text =
+            "Fragmento: ${clock(trimStartMs)} – ${clock(trimEndMs)}"
+    }
+
+    private fun exportTrim() {
+        val input = sourceUri ?: return
+        if (trimEndMs <= trimStartMs) {
+            status.text = "El final debe estar después del inicio."
+            return
+        }
+        export.isEnabled = false
+        status.text = "Exportando… Mantén VEXORA abierto."
+        val startUs = trimStartMs * 1000L
+        val endUs = trimEndMs * 1000L
+        worker.execute {
+            var temp: File? = null
+            try {
+                temp = File(cacheDir, "vexora_${System.currentTimeMillis()}.mp4")
+                remuxClip(input, temp, startUs, endUs)
+                saveVideo(temp)
+                runOnUiThread {
+                    status.text = "Exportado en la galería: Movies/VEXORA."
+                    export.isEnabled = true
+                }
+            } catch (error: Exception) {
+                runOnUiThread {
+                    status.text = "No se pudo exportar: ${error.message ?: "archivo incompatible"}"
+                    export.isEnabled = true
+                }
+            } finally { temp?.delete() }
+        }
+    }
+
+    private fun remuxClip(uri: Uri, file: File, startUs: Long, endUs: Long) {
+        val extractor = MediaExtractor()
+        var muxer: MediaMuxer? = null
+        try {
+            extractor.setDataSource(this, uri, null)
+            val tracks = HashMap<Int, Int>()
+            val metadata = MediaMetadataRetriever()
+            var rotation = 0
+            try {
+                metadata.setDataSource(this, uri)
+                rotation = metadata.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)?.toIntOrNull() ?: 0
+            } finally { metadata.release() }
+            muxer = MediaMuxer(file.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+            if (rotation != 0) muxer.setOrientationHint(rotation)
+            for (index in 0 until extractor.trackCount) {
+                val format = extractor.getTrackFormat(index)
+                val mime = format.getString(MediaFormat.KEY_MIME) ?: continue
+                if (mime.startsWith("video/") || mime.startsWith("audio/")) {
+                    tracks[index] = muxer.addTrack(format)
+                }
+            }
+            check(tracks.isNotEmpty()) { "No se encontraron pistas compatibles." }
+            tracks.keys.forEach { extractor.selectTrack(it) }
+            extractor.seekTo(startUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
+            muxer.start()
+            val buffer = java.nio.ByteBuffer.allocate(4 * 1024 * 1024)
+            val info = MediaMuxer.BufferInfo()
+            while (true) {
+                buffer.clear()
+                val track = extractor.sampleTrackIndex
+                if (track < 0) break
+                val time = extractor.sampleTime
+                if (time > endUs) break
+                if (tracks.containsKey(track)) {
+                    val size = extractor.readSampleData(buffer, 0)
+                    if (size < 0) break
+                    if (time >= startUs) {
+                        info.set(0, size, time - startUs, extractor.sampleFlags)
+                        muxer.writeSampleData(tracks[track]!!, buffer, info)
+                    }
+                }
+                if (!extractor.advance()) break
+            }
+            muxer.stop()
+        } finally {
+            try { muxer?.release() } catch (_: Exception) { }
+            extractor.release()
+        }
+    }
+
+    private fun saveVideo(file: File) {
+        val values = ContentValues().apply {
+            put(MediaStore.Video.Media.DISPLAY_NAME, "VEXORA_${System.currentTimeMillis()}.mp4")
+            put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
+            if (Build.VERSION.SDK_INT >= 29) {
+                put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/VEXORA")
+                put(MediaStore.Video.Media.IS_PENDING, 1)
+            }
+        }
+        val collection = if (Build.VERSION.SDK_INT >= 29)
+            MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+        else MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+        val destination = contentResolver.insert(collection, values)
+            ?: error("No se pudo crear el archivo en la galería.")
+        try {
+            contentResolver.openOutputStream(destination)?.use { output ->
+                FileInputStream(file).use { it.copyTo(output) }
+            } ?: error("No se pudo escribir el video.")
+            if (Build.VERSION.SDK_INT >= 29) {
+                contentResolver.update(destination, ContentValues().apply {
+                    put(MediaStore.Video.Media.IS_PENDING, 0)
+                }, null, null)
+            }
+        } catch (e: Exception) {
+            contentResolver.delete(destination, null, null)
+            throw e
+        }
     }
 }
