@@ -86,17 +86,199 @@ class MainActivity : Activity() {
         }
 
     private fun showHome() {
-        val root = column()
-        root.addView(label("VEXORA", 34f, accent))
-        root.addView(label("PROFESSIONAL VIDEO EDITOR", 12f))
-        root.addView(label("Crea. Edita. Comparte.", 21f).apply {
-            setPadding(0, 34, 0, 24)
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.BLACK)
+        }
+        val scroll = ScrollView(this).apply {
+            isFillViewport = true
+            setBackgroundColor(Color.BLACK)
+        }
+        val page = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+            setBackgroundColor(Color.BLACK)
+        }
+
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val brand = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        brand.addView(label("▶ VEXORA", 30f, Color.WHITE).apply {
+            setTypeface(null, android.graphics.Typeface.BOLD)
         })
-        root.addView(action("＋ Nuevo proyecto") { pickVideo() })
-        root.addView(label("Importa un video para comenzar.", 14f, Color.LTGRAY).apply {
-            setPadding(0, 28, 0, 0)
+        brand.addView(label("Professional Video Editor", 14f, Color.LTGRAY))
+        header.addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
+        header.addView(action("♛ PRO") { toast("VEXORA PRO: próximamente") })
+        header.addView(action("⚙") { toast("Ajustes: próximamente") },
+            LinearLayout.LayoutParams(dp(48), dp(44)).apply { setMargins(dp(5), 0, 0, 0) })
+        header.addView(action("?") { toast("Ayuda de VEXORA") },
+            LinearLayout.LayoutParams(dp(42), dp(44)).apply { setMargins(dp(5), 0, 0, 0) })
+        page.addView(header)
+
+        val banner = TextView(this).apply {
+            text = "Crea · Edita · Comparte\\nTus mejores videos     🎬"
+            textSize = 23f
+            setTextColor(Color.WHITE)
+            setTypeface(null, android.graphics.Typeface.BOLD_ITALIC)
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(20), dp(18), dp(16), dp(18))
+            background = GradientDrawable(
+                GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(Color.rgb(37, 10, 75), Color.rgb(15, 20, 75), Color.rgb(8, 35, 72))
+            ).apply {
+                cornerRadius = dp(18).toFloat()
+                setStroke(dp(1), accent)
+            }
+        }
+        page.addView(banner, LinearLayout.LayoutParams(-1, dp(132)).apply {
+            setMargins(0, dp(16), 0, dp(12))
         })
+
+        val newProject = TextView(this).apply {
+            text = "▣   Nuevo Proyecto     ›\\n      Comienza a editar tu video"
+            textSize = 19f
+            setTextColor(Color.WHITE)
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            gravity = Gravity.CENTER
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            background = GradientDrawable(
+                GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(Color.rgb(174, 0, 245), Color.rgb(49, 43, 255))
+            ).apply { cornerRadius = dp(22).toFloat() }
+            setOnClickListener { pickVideo() }
+        }
+        page.addView(newProject, LinearLayout.LayoutParams(-1, dp(78)).apply {
+            setMargins(0, 0, 0, dp(12))
+        })
+
+        val tools = listOf(
+            "✂" to "Recortar\\ny Dividir",
+            "▱" to "Efectos y\\nFiltros",
+            "T" to "Textos y\\nSubtítulos",
+            "♫" to "Música y\\nSonidos",
+            "◀▶" to "Transiciones",
+            "✦" to "IA Creativa",
+            "◴" to "Velocidad",
+            "☺" to "Stickers y\\nPegatinas",
+            "▣" to "Lienzo y\\nRelación",
+            "⇧" to "Exportar"
+        )
+        val toolColors = intArrayOf(
+            Color.CYAN, Color.rgb(185, 70, 255), 0xffffa000,
+            0xff76e52b, 0xffff329f, 0xffffc400, 0xff00df68,
+            0xffff3c9c, Color.CYAN, 0xff269cff
+        )
+        for (rowIndex in 0..1) {
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            for (colIndex in 0..4) {
+                val index = rowIndex * 5 + colIndex
+                val item = tools[index]
+                val tile = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER
+                    setPadding(dp(3), dp(7), dp(3), dp(7))
+                    background = GradientDrawable().apply {
+                        setColor(Color.rgb(23, 22, 34))
+                        cornerRadius = dp(15).toFloat()
+                        setStroke(dp(1), Color.rgb(53, 50, 68))
+                    }
+                    isClickable = true
+                    isFocusable = true
+                    setOnClickListener {
+                        if (index == 0 || index == 9) pickVideo()
+                        else toast("Abre un proyecto para usar esta herramienta.")
+                    }
+                }
+                tile.addView(label(item.first, 29f, toolColors[index]).apply {
+                    gravity = Gravity.CENTER
+                    setTypeface(null, android.graphics.Typeface.BOLD)
+                })
+                tile.addView(label(item.second, 12f, Color.WHITE).apply {
+                    gravity = Gravity.CENTER
+                    textAlignment = View.TEXT_ALIGNMENT_CENTER
+                })
+                row.addView(tile, LinearLayout.LayoutParams(0, dp(96), 1f).apply {
+                    setMargins(dp(2), dp(3), dp(2), dp(3))
+                })
+            }
+            page.addView(row)
+        }
+
+        val projectsTitle = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(12), 0, dp(7))
+        }
+        projectsTitle.addView(label("🔥 Tus Proyectos", 20f, Color.WHITE).apply {
+            setTypeface(null, android.graphics.Typeface.BOLD)
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        projectsTitle.addView(label("Ver todos  ›", 14f, Color.WHITE))
+        page.addView(projectsTitle)
+
+        val projectStrip = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val projectNames = listOf("Proyecto nuevo", "Video de playa", "Ciudad", "Mi edición")
+        val projectColors = intArrayOf(
+            Color.rgb(45, 30, 90), Color.rgb(10, 105, 130),
+            Color.rgb(160, 80, 50), Color.rgb(35, 45, 110)
+        )
+        projectNames.forEachIndexed { index, name ->
+            val card = TextView(this).apply {
+                text = "▶\\n$name\\n00:00"
+                textSize = 13f
+                setTextColor(Color.WHITE)
+                gravity = Gravity.CENTER
+                background = GradientDrawable(
+                    GradientDrawable.Orientation.TL_BR,
+                    intArrayOf(projectColors[index], Color.rgb(18, 18, 30))
+                ).apply {
+                    cornerRadius = dp(12).toFloat()
+                    setStroke(dp(1), Color.rgb(65, 60, 85))
+                }
+                setOnClickListener { pickVideo() }
+            }
+            projectStrip.addView(card, LinearLayout.LayoutParams(dp(132), dp(90)).apply {
+                setMargins(0, 0, dp(8), 0)
+            })
+        }
+        page.addView(HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            addView(projectStrip)
+        })
+
+        scroll.addView(page)
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+
+        val nav = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(dp(4), dp(7), dp(4), dp(7))
+            background = GradientDrawable().apply {
+                setColor(Color.rgb(10, 9, 17))
+                setStroke(dp(1), Color.rgb(75, 35, 125))
+            }
+        }
+        listOf("⌂\\nInicio", "▷\\nPlantillas", "♛\\nProyectos", "♙\\nPerfil").forEachIndexed { index, title ->
+            val item = TextView(this).apply {
+                text = title
+                textSize = 13f
+                gravity = Gravity.CENTER
+                setTextColor(if (index == 0) accent else Color.LTGRAY)
+                setPadding(0, dp(3), 0, dp(3))
+                setOnClickListener {
+                    if (index == 2) toast("Tus proyectos aparecerán aquí.")
+                    else if (index != 0) toast("$title: próximamente")
+                }
+            }
+            nav.addView(item, LinearLayout.LayoutParams(0, dp(48), 1f))
+        }
+        root.addView(nav)
         setContentView(root)
+    }
+
+    private fun toast(message: String) {
+        android.widget.Toast.makeText(this, message, android.widget.Toast.LENGTH_SHORT).show()
     }
 
     private fun pickVideo() {
