@@ -7,6 +7,9 @@ import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.view.View
 import android.widget.FrameLayout
+import android.media.MediaPlayer
+import android.view.TextureView
+import android.view.Surface
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.media.MediaMetadataRetriever
@@ -23,7 +26,6 @@ import android.widget.HorizontalScrollView
 import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.TextView
-import android.widget.VideoView
 import java.io.File
 import java.io.FileInputStream
 import java.util.concurrent.Executors
@@ -37,7 +39,9 @@ class MainActivity : Activity() {
     private var trimStartMs = 0
     private var trimEndMs = 0
     private var seeking = false
-    private lateinit var preview: VideoView
+    private lateinit var preview: TextureView
+    private var mediaPlayer: MediaPlayer? = null
+    private var videoSurface: Surface? = null
     private lateinit var status: TextView
     private lateinit var position: TextView
     private lateinit var range: TextView
@@ -51,6 +55,7 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         worker.shutdown()
+        releasePreview()
         super.onDestroy()
     }
 
@@ -310,7 +315,7 @@ class MainActivity : Activity() {
             setPadding(dp(8), dp(7), dp(8), dp(8))
         }
         val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        top.addView(action("‹") { preview.stopPlayback(); showHome() }, LinearLayout.LayoutParams(dp(42), dp(42)))
+        top.addView(action("‹") { releasePreview(); showHome() }, LinearLayout.LayoutParams(dp(42), dp(42)))
         val brand = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         brand.addView(label("VEXORA", 19f, Color.WHITE).apply { setTypeface(null, android.graphics.Typeface.BOLD) })
         brand.addView(label("Professional Video Editor", 9f, Color.LTGRAY))
@@ -325,13 +330,7 @@ class MainActivity : Activity() {
 
         root.addView(label("VISTA PREVIA", 10f, accent).apply { setPadding(dp(4), dp(8), 0, dp(4)) })
         val previewFrame = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
-        preview = VideoView(this).apply {
-            setBackgroundColor(Color.BLACK)
-            setOnErrorListener { _, what, extra ->
-                status.text = "No se pudo reproducir este formato ($what/$extra)."
-                true
-            }
-        }
+        preview = TextureView(this).apply { setBackgroundColor(Color.BLACK) }
         previewFrame.addView(preview, FrameLayout.LayoutParams(-1, -1, Gravity.CENTER))
         root.addView(previewFrame, LinearLayout.LayoutParams(-1, dp(290)).apply { setMargins(0, 0, 0, dp(5)) })
 
@@ -342,13 +341,13 @@ class MainActivity : Activity() {
         }
         position = label("00:00 / 00:00", 12f, Color.WHITE)
         playback.addView(position, LinearLayout.LayoutParams(0, dp(38), 1f))
-        playback.addView(action("◀") { preview.seekTo((preview.currentPosition - 5000).coerceAtLeast(0)) },
+        playback.addView(action("◀") { seekPreview((currentPosition() - 5000).coerceAtLeast(0)) },
             LinearLayout.LayoutParams(dp(42), dp(36)).apply { setMargins(dp(3), 0, dp(3), 0) })
-        playback.addView(action("▶") { preview.start() },
+        playback.addView(action("▶") { mediaPlayer?.start() },
             LinearLayout.LayoutParams(dp(48), dp(36)).apply { setMargins(dp(3), 0, dp(3), 0) })
-        playback.addView(action("Ⅱ") { preview.pause() },
+        playback.addView(action("Ⅱ") { mediaPlayer?.pause() },
             LinearLayout.LayoutParams(dp(48), dp(36)).apply { setMargins(dp(3), 0, dp(3), 0) })
-        playback.addView(action("▶|") { preview.seekTo((preview.currentPosition + 5000).coerceAtMost(durationMs)) },
+        playback.addView(action("▶|") { seekPreview((currentPosition() + 5000).coerceAtMost(durationMs)) },
             LinearLayout.LayoutParams(dp(42), dp(36)).apply { setMargins(dp(3), 0, dp(3), 0) })
         root.addView(playback)
         status = label("Vídeo cargado", 10f, Color.LTGRAY)
@@ -369,7 +368,7 @@ class MainActivity : Activity() {
             thumbTintList = android.content.res.ColorStateList.valueOf(Color.rgb(213, 180, 255))
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onStartTrackingTouch(bar: SeekBar?) { seeking = true }
-                override fun onStopTrackingTouch(bar: SeekBar?) { seeking = false; preview.seekTo(progress) }
+                override fun onStopTrackingTouch(bar: SeekBar?) { seeking = false; seekPreview(progress) }
                 override fun onProgressChanged(bar: SeekBar?, value: Int, fromUser: Boolean) {
                     if (fromUser) position.text = "${clock(value)} / ${clock(durationMs)}"
                 }
@@ -438,10 +437,10 @@ class MainActivity : Activity() {
         root.addView(range)
         val trimActions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         trimActions.addView(action("Marcar inicio") {
-            trimStartMs = preview.currentPosition.coerceIn(0, trimEndMs); refreshRange()
+            trimStartMs = currentPosition().coerceIn(0, trimEndMs); refreshRange()
         }, LinearLayout.LayoutParams(0, dp(39), 1f).apply { setMargins(0, 0, dp(4), 0) })
         trimActions.addView(action("Marcar final") {
-            trimEndMs = preview.currentPosition.coerceIn(trimStartMs, durationMs); refreshRange()
+            trimEndMs = currentPosition().coerceIn(trimStartMs, durationMs); refreshRange()
         }, LinearLayout.LayoutParams(0, dp(39), 1f).apply { setMargins(dp(4), 0, 0, 0) })
         root.addView(trimActions)
 
@@ -517,27 +516,72 @@ class MainActivity : Activity() {
         screen.addView(dockScroll, LinearLayout.LayoutParams(-1, dp(82)))
         setContentView(screen)
 
-        preview.setOnPreparedListener { player ->
-            player.isLooping = false
-            durationMs = player.duration.coerceAtLeast(1)
-            trimStartMs = 0; trimEndMs = durationMs
-            timeline.max = durationMs
-            refreshRange()
-            position.text = "00:00 / ${clock(durationMs)}"
-            preview.visibility = View.VISIBLE
-            preview.start()
+        preview.surfaceTextureListener = object : TextureView.SurfaceTextureListener {
+            override fun onSurfaceTextureAvailable(texture: android.graphics.SurfaceTexture, width: Int, height: Int) {
+                onPreviewSurfaceReady(uri, texture)
+            }
+            override fun onSurfaceTextureSizeChanged(texture: android.graphics.SurfaceTexture, width: Int, height: Int) {}
+            override fun onSurfaceTextureUpdated(texture: android.graphics.SurfaceTexture) {}
+            override fun onSurfaceTextureDestroyed(texture: android.graphics.SurfaceTexture): Boolean {
+                releasePreview()
+                return true
+            }
         }
-        preview.setVideoURI(uri)
+        if (preview.isAvailable) preview.surfaceTexture?.let { onPreviewSurfaceReady(uri, it) }
         timeline.post(object : Runnable {
             override fun run() {
                 if (sourceUri == uri && !seeking) {
-                    val current = preview.currentPosition.coerceAtLeast(0)
+                    val current = currentPosition().coerceAtLeast(0)
                     timeline.progress = current.coerceAtMost(timeline.max)
                     position.text = "${clock(current)} / ${clock(durationMs)}"
                     timeline.postDelayed(this, 250)
                 }
             }
         })
+    }
+
+    private fun onPreviewSurfaceReady(uri: Uri, texture: android.graphics.SurfaceTexture) {
+        releasePreview()
+        try {
+            videoSurface = Surface(texture)
+            mediaPlayer = MediaPlayer().apply {
+                setDataSource(this@MainActivity, uri)
+                setSurface(videoSurface)
+                setOnPreparedListener { mp ->
+                    mp.isLooping = false
+                    durationMs = mp.duration.coerceAtLeast(1)
+                    trimStartMs = 0
+                    trimEndMs = durationMs
+                    timeline.max = durationMs
+                    refreshRange()
+                    position.text = "00:00 / ${clock(durationMs)}"
+                    status.text = "Vídeo listo"
+                    mp.start()
+                }
+                setOnCompletionListener { mp -> mp.seekTo(0) }
+                setOnErrorListener { _, what, extra ->
+                    status.text = "No se pudo reproducir este vídeo ($what/$extra)."
+                    true
+                }
+                prepareAsync()
+            }
+        } catch (error: Exception) {
+            status.text = "Error al abrir el vídeo: ${error.message ?: "formato no compatible"}"
+        }
+    }
+
+    private fun currentPosition(): Int = try { mediaPlayer?.currentPosition ?: 0 } catch (_: Exception) { 0 }
+
+    private fun seekPreview(ms: Int) {
+        try { mediaPlayer?.seekTo(ms.coerceAtLeast(0)) } catch (_: Exception) { }
+    }
+
+    private fun releasePreview() {
+        try { mediaPlayer?.stop() } catch (_: Exception) { }
+        try { mediaPlayer?.release() } catch (_: Exception) { }
+        mediaPlayer = null
+        try { videoSurface?.release() } catch (_: Exception) { }
+        videoSurface = null
     }
 
     private fun clock(ms: Int): String {
