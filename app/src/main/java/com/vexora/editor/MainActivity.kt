@@ -245,7 +245,7 @@ class MainActivity : Activity() {
             extractor.seekTo(startUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
             muxer.start()
             val buffer = java.nio.ByteBuffer.allocate(4 * 1024 * 1024)
-            val info = MediaMuxer.BufferInfo()
+            val info = android.media.MediaCodec.BufferInfo()
             while (true) {
                 buffer.clear()
                 val track = extractor.sampleTrackIndex
