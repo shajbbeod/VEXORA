@@ -370,7 +370,7 @@ class MainActivity : Activity() {
                 override fun onStartTrackingTouch(bar: SeekBar?) { seeking = true }
                 override fun onStopTrackingTouch(bar: SeekBar?) { seeking = false; preview.seekTo(progress) }
                 override fun onProgressChanged(bar: SeekBar?, value: Int, fromUser: Boolean) {
-                    if (fromUser) position.text = "\${clock(value)} / \${clock(durationMs)}"
+                    if (fromUser) position.text = "${clock(value)} / ${clock(durationMs)}"
                 }
             })
         }
@@ -406,45 +406,88 @@ class MainActivity : Activity() {
         }, LinearLayout.LayoutParams(0, dp(39), 1f).apply { setMargins(dp(4), 0, 0, 0) })
         root.addView(trimActions)
 
-        root.addView(label("HERRAMIENTAS", 10f, accent).apply { setPadding(dp(3), dp(8), 0, dp(3)) })
-        val strip = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        val tools = listOf("✂\nEditar", "⌁\nDividir", "▣\nRecortar", "◴\nVelocidad", "♫\nVolumen",
-            "✧\nAnimación", "◉\nFiltros", "☷\nAjustar", "▤\nMás")
-        tools.forEachIndexed { index, title ->
-            val item = TextView(this).apply {
-                text = title; textSize = 11f
-                setTextColor(if (index == 0) Color.WHITE else Color.LTGRAY)
-                gravity = Gravity.CENTER; setPadding(dp(9), dp(8), dp(9), dp(8))
-                background = GradientDrawable().apply {
-                    setColor(if (index == 0) Color.rgb(92, 30, 165) else Color.rgb(27, 25, 38))
-                    cornerRadius = dp(9).toFloat()
-                }
+        // Barra inferior estilo dock: iconos grandes, etiquetas y separadores.
+        val dockScroll = HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            setBackgroundColor(Color.rgb(8, 8, 14))
+        }
+        val dock = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(3), dp(5), dp(3), dp(5))
+        }
+        val dockTools = listOf(
+            "✂" to "Editar", "⌁" to "Dividir", "▣" to "Recortar",
+            "◴" to "Velocidad", "◖" to "Volumen", "▣" to "Animación",
+            "◉" to "Filtros", "☷" to "Ajustar", "▤" to "Eliminar",
+            "⟳" to "Invertir", "▧" to "PIP", "•••" to "Más"
+        )
+        dockTools.forEachIndexed { index, pair ->
+            val item = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(dp(4), dp(3), dp(4), dp(3))
+                setBackgroundColor(if (index == 0) Color.rgb(37, 22, 65) else Color.TRANSPARENT)
+                isClickable = true
+                isFocusable = true
                 setOnClickListener {
-                    val messages = listOf("Herramientas de edición", "Dividir clips: en desarrollo.",
-                        "Usa Marcar inicio y Marcar final para recortar.", "Velocidad: en desarrollo.",
-                        "Volumen: en desarrollo.", "Animación: en desarrollo.", "Filtros: en desarrollo.",
-                        "Ajustes: en desarrollo.", "Más herramientas: próximamente.")
-                    toast(messages[index])
+                    when (index) {
+                        0 -> toast("Editar clip seleccionado.")
+                        1 -> toast("Dividir clips: función en desarrollo.")
+                        2 -> toast("Usa Marcar inicio y Marcar final para recortar.")
+                        3 -> toast("Velocidad: función en desarrollo.")
+                        4 -> toast("Volumen: función en desarrollo.")
+                        5 -> toast("Animación: función en desarrollo.")
+                        6 -> toast("Filtros: función en desarrollo.")
+                        7 -> toast("Ajustes: función en desarrollo.")
+                        8 -> toast("Eliminar clip: función en desarrollo.")
+                        9 -> toast("Invertir vídeo: función en desarrollo.")
+                        10 -> toast("PIP: función en desarrollo.")
+                        else -> toast("Más herramientas próximamente.")
+                    }
                 }
             }
-            strip.addView(item, LinearLayout.LayoutParams(dp(82), dp(58)).apply { setMargins(dp(3), 0, dp(3), 0) })
+            item.addView(TextView(this).apply {
+                text = pair.first
+                textSize = 29f
+                setTextColor(if (index == 0) accent else Color.WHITE)
+                gravity = Gravity.CENTER
+                setTypeface(null, android.graphics.Typeface.BOLD)
+            }, LinearLayout.LayoutParams(-1, dp(43)))
+            item.addView(TextView(this).apply {
+                text = pair.second
+                textSize = 12f
+                setTextColor(Color.WHITE)
+                gravity = Gravity.CENTER
+            }, LinearLayout.LayoutParams(-1, dp(24)))
+            dock.addView(item, LinearLayout.LayoutParams(dp(88), dp(75)))
+            if (index != dockTools.lastIndex) {
+                dock.addView(View(this).apply {
+                    setBackgroundColor(Color.rgb(43, 40, 55))
+                }, LinearLayout.LayoutParams(dp(1), dp(62)))
+            }
         }
-        root.addView(HorizontalScrollView(this).apply {
-            isHorizontalScrollBarEnabled = false; addView(strip)
-        })
-        root.addView(action("＋  Añadir otro clip") { pickVideo() },
-            LinearLayout.LayoutParams(-1, dp(43)).apply { setMargins(0, dp(7), 0, 0) })
+        dockScroll.addView(dock)
+        val pageScroll = ScrollView(this).apply {
+            setBackgroundColor(Color.rgb(7, 7, 12))
+            isFillViewport = true
+            addView(root)
+        }
+        val screen = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.rgb(7, 7, 12))
+        }
+        screen.addView(pageScroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        screen.addView(dockScroll, LinearLayout.LayoutParams(-1, dp(82)))
+        setContentView(screen)
 
-        setContentView(ScrollView(this).apply {
-            setBackgroundColor(Color.rgb(7, 7, 12)); isFillViewport = true; addView(root)
-        })
         preview.setOnPreparedListener { player ->
             player.isLooping = false
             durationMs = player.duration.coerceAtLeast(1)
             trimStartMs = 0; trimEndMs = durationMs
             timeline.max = durationMs
             refreshRange()
-            position.text = "00:00 / \${clock(durationMs)}"
+            position.text = "00:00 / ${clock(durationMs)}"
             preview.visibility = View.VISIBLE
             preview.start()
         }
@@ -454,7 +497,7 @@ class MainActivity : Activity() {
                 if (sourceUri == uri && !seeking) {
                     val current = preview.currentPosition.coerceAtLeast(0)
                     timeline.progress = current.coerceAtMost(timeline.max)
-                    position.text = "\${clock(current)} / \${clock(durationMs)}"
+                    position.text = "${clock(current)} / ${clock(durationMs)}"
                     timeline.postDelayed(this, 250)
                 }
             }
