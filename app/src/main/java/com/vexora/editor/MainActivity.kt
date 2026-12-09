@@ -18,6 +18,7 @@ import android.os.Environment
 import android.provider.MediaStore
 import android.view.Gravity
 import android.widget.LinearLayout
+import android.widget.HorizontalScrollView
 import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.TextView
@@ -166,9 +167,9 @@ class MainActivity : Activity() {
             "⇧" to "Exportar"
         )
         val toolColors = intArrayOf(
-            Color.CYAN, Color.rgb(185, 70, 255), 0xffffa000,
-            0xff76e52b, 0xffff329f, 0xffffc400, 0xff00df68,
-            0xffff3c9c, Color.CYAN, 0xff269cff
+            Color.CYAN, Color.rgb(185, 70, 255), 0xffffa000.toInt(),
+            0xff76e52b.toInt(), 0xffff329f.toInt(), 0xffffc400.toInt(), 0xff00df68.toInt(),
+            0xffff3c9c.toInt(), Color.CYAN, 0xff269cff.toInt()
         )
         for (rowIndex in 0..1) {
             val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
