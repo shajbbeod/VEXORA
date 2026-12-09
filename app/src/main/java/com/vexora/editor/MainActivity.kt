@@ -18,6 +18,7 @@ import android.os.Environment
 import android.provider.MediaStore
 import android.view.Gravity
 import android.widget.LinearLayout
+import android.widget.ImageView
 import android.widget.HorizontalScrollView
 import android.widget.ScrollView
 import android.widget.SeekBar
@@ -332,7 +333,7 @@ class MainActivity : Activity() {
             }
         }
         previewFrame.addView(preview, FrameLayout.LayoutParams(-1, -1, Gravity.CENTER))
-        root.addView(previewFrame, LinearLayout.LayoutParams(-1, dp(205)).apply { setMargins(0, 0, 0, dp(5)) })
+        root.addView(previewFrame, LinearLayout.LayoutParams(-1, 0, 1f).apply { setMargins(0, 0, 0, dp(5)) })
 
         val playback = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -375,24 +376,52 @@ class MainActivity : Activity() {
             })
         }
         panel.addView(timeline)
-        panel.addView(label("00:00          00:05          00:10          00:15          00:20", 9f, Color.LTGRAY))
+        panel.addView(label("00:00      •      00:05      •      00:10      •      00:15      •      00:20", 9f, Color.LTGRAY))
+        // Tira de miniaturas del clip, similar a una línea de tiempo de edición móvil.
+        val filmstrip = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        try {
+            val retriever = MediaMetadataRetriever()
+            retriever.setDataSource(this, uri)
+            val count = 6
+            for (i in 0 until count) {
+                val time = (durationMs.coerceAtLeast(1).toLong() * 1000L * i) / count
+                val frame = retriever.getFrameAtTime(time, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+                val thumb = ImageView(this).apply {
+                    scaleType = ImageView.ScaleType.CENTER_CROP
+                    setBackgroundColor(Color.rgb(35, 31, 48))
+                    if (frame != null) setImageBitmap(frame)
+                }
+                filmstrip.addView(thumb, LinearLayout.LayoutParams(0, dp(48), 1f).apply {
+                    setMargins(dp(1), 0, dp(1), 0)
+                })
+            }
+            retriever.release()
+        } catch (_: Exception) {
+            filmstrip.addView(label("Clip de vídeo", 11f, Color.WHITE))
+        }
+        panel.addView(filmstrip, LinearLayout.LayoutParams(-1, dp(48)))
         fun trackRow(icon: String, title: String, tint: Int) {
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                setPadding(0, dp(3), 0, dp(3))
+                setPadding(0, dp(2), 0, dp(2))
             }
-            row.addView(label(icon, 17f, tint), LinearLayout.LayoutParams(dp(28), dp(35)))
+            row.addView(label(icon, 16f, tint), LinearLayout.LayoutParams(dp(28), dp(30)))
             val clip = TextView(this).apply {
-                text = title; textSize = 11f; setTextColor(Color.WHITE)
-                gravity = Gravity.CENTER_VERTICAL; setPadding(dp(8), 0, dp(8), 0)
-                background = GradientDrawable().apply { setColor(tint); cornerRadius = dp(6).toFloat() }
+                text = title; textSize = 11f; setTextColor(Color.LTGRAY)
+                gravity = Gravity.CENTER_VERTICAL; setPadding(dp(9), 0, dp(8), 0)
+                background = GradientDrawable().apply {
+                    setColor(Color.rgb(31, 30, 38)); cornerRadius = dp(4).toFloat()
+                    setStroke(dp(1), Color.rgb(54, 50, 64))
+                }
             }
-            row.addView(clip, LinearLayout.LayoutParams(0, dp(35), 1f))
+            row.addView(clip, LinearLayout.LayoutParams(0, dp(30), 1f))
             panel.addView(row)
         }
-        trackRow("▣", "VÍDEO  ·  Clip principal", Color.rgb(104, 48, 174))
-        trackRow("♫", "AUDIO  ·  Añade música", Color.rgb(0, 126, 151))
-        trackRow("T", "TEXTO  ·  Añade títulos", Color.rgb(112, 57, 180))
+        trackRow("♫", "＋  Agregar audio", Color.rgb(0, 190, 200))
+        trackRow("T", "＋  Agregar texto", Color.rgb(166, 112, 255))
         root.addView(panel, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, dp(5), 0, dp(6)) })
 
         range = label("Fragmento: 00:00 – 00:00", 11f, accent)
@@ -468,16 +497,13 @@ class MainActivity : Activity() {
             }
         }
         dockScroll.addView(dock)
-        val pageScroll = ScrollView(this).apply {
-            setBackgroundColor(Color.rgb(7, 7, 12))
-            isFillViewport = true
-            addView(root)
-        }
+        // La vista previa queda fuera de cualquier ScrollView: evita que SurfaceView
+        // del reproductor se recorte o aparezca negra al desplazarse.
         val screen = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.rgb(7, 7, 12))
         }
-        screen.addView(pageScroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        screen.addView(root, LinearLayout.LayoutParams(-1, 0, 1f))
         screen.addView(dockScroll, LinearLayout.LayoutParams(-1, dp(82)))
         setContentView(screen)
 
