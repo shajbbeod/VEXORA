@@ -4,6 +4,9 @@ import android.app.Activity
 import android.content.ContentValues
 import android.content.Intent
 import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
+import android.view.View
+import android.widget.FrameLayout
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.media.MediaMetadataRetriever
@@ -14,7 +17,6 @@ import android.os.Bundle
 import android.os.Environment
 import android.provider.MediaStore
 import android.view.Gravity
-import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.SeekBar
@@ -38,7 +40,7 @@ class MainActivity : Activity() {
     private lateinit var position: TextView
     private lateinit var range: TextView
     private lateinit var timeline: SeekBar
-    private lateinit var export: Button
+    private lateinit var export: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -50,10 +52,13 @@ class MainActivity : Activity() {
         super.onDestroy()
     }
 
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+
     private fun column() = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
-        setPadding(20, 22, 20, 22)
+        setPadding(dp(16), dp(16), dp(16), dp(18))
         setBackgroundColor(bg)
+        minimumHeight = resources.displayMetrics.heightPixels
     }
 
     private fun label(value: String, size: Float, color: Int = Color.WHITE) =
@@ -65,11 +70,18 @@ class MainActivity : Activity() {
         }
 
     private fun action(value: String, run: () -> Unit) =
-        Button(this).apply {
+        TextView(this).apply {
             text = value
-            textSize = 12f
+            textSize = 14f
             setTextColor(Color.WHITE)
-            setBackgroundColor(accent)
+            gravity = Gravity.CENTER
+            setPadding(dp(10), dp(13), dp(10), dp(13))
+            background = GradientDrawable().apply {
+                setColor(accent)
+                cornerRadius = dp(10).toFloat()
+            }
+            isClickable = true
+            isFocusable = true
             setOnClickListener { run() }
         }
 
@@ -111,10 +123,23 @@ class MainActivity : Activity() {
         val root = column()
         root.addView(label("VEXORA / EDITOR", 23f, accent))
         root.addView(label("Vista previa", 13f, Color.LTGRAY))
-        preview = VideoView(this)
-        root.addView(preview, LinearLayout.LayoutParams(-1, 220).apply {
-            setMargins(0, 8, 0, 8)
-        })
+        val previewFrame = FrameLayout(this).apply {
+            setBackgroundColor(Color.BLACK)
+        }
+        preview = VideoView(this).apply {
+            setBackgroundColor(Color.BLACK)
+            setOnErrorListener { _, what, extra ->
+                status.text = "No se pudo reproducir este formato ($what/$extra)."
+                true
+            }
+        }
+        previewFrame.addView(preview, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT,
+            Gravity.CENTER
+        ))
+        root.addView(previewFrame, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, dp(250)
+        ).apply { setMargins(0, dp(8), 0, dp(12)) })
         preview.setVideoURI(uri)
         preview.setOnPreparedListener { player ->
             durationMs = player.duration.coerceAtLeast(1)
@@ -144,8 +169,8 @@ class MainActivity : Activity() {
         root.addView(timeline)
 
         val playback = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        playback.addView(action("▶ Reproducir") { preview.start() }, LinearLayout.LayoutParams(0, 52, 1f))
-        playback.addView(action("Ⅱ Pausar") { preview.pause() }, LinearLayout.LayoutParams(0, 52, 1f))
+        playback.addView(action("▶  Reproducir") { preview.start() }, LinearLayout.LayoutParams(0, dp(48), 1f).apply { setMargins(0, 0, dp(6), 0) })
+        playback.addView(action("Ⅱ  Pausar") { preview.pause() }, LinearLayout.LayoutParams(0, dp(48), 1f).apply { setMargins(dp(6), 0, 0, 0) })
         root.addView(playback)
 
         range = label("", 13f, accent).apply { setPadding(0, 12, 0, 6) }
@@ -154,11 +179,11 @@ class MainActivity : Activity() {
         markers.addView(action("Marcar inicio") {
             trimStartMs = preview.currentPosition.coerceIn(0, trimEndMs)
             refreshRange()
-        }, LinearLayout.LayoutParams(0, 52, 1f))
+        }, LinearLayout.LayoutParams(0, dp(48), 1f).apply { setMargins(0, 0, dp(6), 0) })
         markers.addView(action("Marcar final") {
             trimEndMs = preview.currentPosition.coerceIn(trimStartMs, durationMs)
             refreshRange()
-        }, LinearLayout.LayoutParams(0, 52, 1f))
+        }, LinearLayout.LayoutParams(0, dp(48), 1f).apply { setMargins(dp(6), 0, 0, 0) })
         root.addView(markers)
         export = action("Exportar fragmento MP4") { exportTrim() }
         root.addView(export)
@@ -166,7 +191,13 @@ class MainActivity : Activity() {
         root.addView(label("━━━━━━━━━━━━━━━━━━━━━━━━━━━━", 17f, Color.LTGRAY))
         root.addView(action("＋ Añadir otro clip") { pickVideo() })
         root.addView(action("← Inicio") { preview.stopPlayback(); showHome() })
-        setContentView(ScrollView(this).apply { addView(root) })
+        setContentView(ScrollView(this).apply {
+            setBackgroundColor(bg)
+            isFillViewport = true
+            addView(root, ScrollView.LayoutParams(
+                ScrollView.LayoutParams.MATCH_PARENT, ScrollView.LayoutParams.MATCH_PARENT
+            ))
+        })
 
         timeline.post(object : Runnable {
             override fun run() {
