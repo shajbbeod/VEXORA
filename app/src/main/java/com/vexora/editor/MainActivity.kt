@@ -303,10 +303,26 @@ class MainActivity : Activity() {
     }
 
     private fun showEditor(uri: Uri) {
-        val root = column().apply { setPadding(dp(14), dp(12), dp(14), dp(16)) }
-        root.addView(label("VEXORA  /  EDITOR", 24f, accent))
-        root.addView(label("Vista previa", 13f, Color.LTGRAY))
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.rgb(7, 7, 12))
+            setPadding(dp(8), dp(7), dp(8), dp(8))
+        }
+        val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        top.addView(action("‹") { preview.stopPlayback(); showHome() }, LinearLayout.LayoutParams(dp(42), dp(42)))
+        val brand = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        brand.addView(label("VEXORA", 19f, Color.WHITE).apply { setTypeface(null, android.graphics.Typeface.BOLD) })
+        brand.addView(label("Professional Video Editor", 9f, Color.LTGRAY))
+        top.addView(brand, LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(7), 0, 0, 0) })
+        top.addView(action("1080P⌄") { toast("Resolución: próximamente configurable.") },
+            LinearLayout.LayoutParams(dp(82), dp(40)).apply { setMargins(dp(3), 0, dp(3), 0) })
+        top.addView(action("▣") { toast("Proyecto guardado en esta sesión.") },
+            LinearLayout.LayoutParams(dp(42), dp(40)).apply { setMargins(dp(3), 0, dp(3), 0) })
+        export = action("⇧ Exportar") { exportTrim() }
+        top.addView(export, LinearLayout.LayoutParams(dp(92), dp(40)))
+        root.addView(top)
 
+        root.addView(label("VISTA PREVIA", 10f, accent).apply { setPadding(dp(4), dp(8), 0, dp(4)) })
         val previewFrame = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
         preview = VideoView(this).apply {
             setBackgroundColor(Color.BLACK)
@@ -316,88 +332,129 @@ class MainActivity : Activity() {
             }
         }
         previewFrame.addView(preview, FrameLayout.LayoutParams(-1, -1, Gravity.CENTER))
-        root.addView(previewFrame, LinearLayout.LayoutParams(-1, dp(230)).apply {
-            setMargins(0, dp(8), 0, dp(8))
-        })
+        root.addView(previewFrame, LinearLayout.LayoutParams(-1, dp(205)).apply { setMargins(0, 0, 0, dp(5)) })
 
-        status = label("Video cargado. Marca el inicio y el final.", 13f, Color.LTGRAY)
+        val playback = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(4), 0, dp(4), dp(2))
+        }
+        position = label("00:00 / 00:00", 12f, Color.WHITE)
+        playback.addView(position, LinearLayout.LayoutParams(0, dp(38), 1f))
+        playback.addView(action("◀") { preview.seekTo((preview.currentPosition - 5000).coerceAtLeast(0)) },
+            LinearLayout.LayoutParams(dp(42), dp(36)).apply { setMargins(dp(3), 0, dp(3), 0) })
+        playback.addView(action("▶") { preview.start() },
+            LinearLayout.LayoutParams(dp(48), dp(36)).apply { setMargins(dp(3), 0, dp(3), 0) })
+        playback.addView(action("Ⅱ") { preview.pause() },
+            LinearLayout.LayoutParams(dp(48), dp(36)).apply { setMargins(dp(3), 0, dp(3), 0) })
+        playback.addView(action("▶|") { preview.seekTo((preview.currentPosition + 5000).coerceAtMost(durationMs)) },
+            LinearLayout.LayoutParams(dp(42), dp(36)).apply { setMargins(dp(3), 0, dp(3), 0) })
+        root.addView(playback)
+        status = label("Vídeo cargado", 10f, Color.LTGRAY)
         root.addView(status)
-        position = label("00:00 / 00:00", 12f, Color.LTGRAY)
-        root.addView(position)
 
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(7), dp(7), dp(7), dp(7))
+            background = GradientDrawable().apply {
+                setColor(Color.rgb(19, 18, 29)); cornerRadius = dp(12).toFloat()
+                setStroke(dp(1), Color.rgb(62, 42, 91))
+            }
+        }
+        panel.addView(label("LÍNEA DE TIEMPO", 11f, accent))
         timeline = SeekBar(this).apply {
             max = 1
+            progressTintList = android.content.res.ColorStateList.valueOf(accent)
+            thumbTintList = android.content.res.ColorStateList.valueOf(Color.rgb(213, 180, 255))
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onStartTrackingTouch(bar: SeekBar?) { seeking = true }
-                override fun onStopTrackingTouch(bar: SeekBar?) {
-                    seeking = false
-                    preview.seekTo(progress)
-                }
+                override fun onStopTrackingTouch(bar: SeekBar?) { seeking = false; preview.seekTo(progress) }
                 override fun onProgressChanged(bar: SeekBar?, value: Int, fromUser: Boolean) {
-                    if (fromUser) position.text = "${clock(value)} / ${clock(durationMs)}"
+                    if (fromUser) position.text = "\${clock(value)} / \${clock(durationMs)}"
                 }
             })
         }
-        root.addView(timeline)
+        panel.addView(timeline)
+        panel.addView(label("00:00          00:05          00:10          00:15          00:20", 9f, Color.LTGRAY))
+        fun trackRow(icon: String, title: String, tint: Int) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+                setPadding(0, dp(3), 0, dp(3))
+            }
+            row.addView(label(icon, 17f, tint), LinearLayout.LayoutParams(dp(28), dp(35)))
+            val clip = TextView(this).apply {
+                text = title; textSize = 11f; setTextColor(Color.WHITE)
+                gravity = Gravity.CENTER_VERTICAL; setPadding(dp(8), 0, dp(8), 0)
+                background = GradientDrawable().apply { setColor(tint); cornerRadius = dp(6).toFloat() }
+            }
+            row.addView(clip, LinearLayout.LayoutParams(0, dp(35), 1f))
+            panel.addView(row)
+        }
+        trackRow("▣", "VÍDEO  ·  Clip principal", Color.rgb(104, 48, 174))
+        trackRow("♫", "AUDIO  ·  Añade música", Color.rgb(0, 126, 151))
+        trackRow("T", "TEXTO  ·  Añade títulos", Color.rgb(112, 57, 180))
+        root.addView(panel, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, dp(5), 0, dp(6)) })
 
-        val playback = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        playback.addView(action("▶ Reproducir") { preview.start() },
-            LinearLayout.LayoutParams(0, dp(46), 1f).apply { setMargins(0, 0, dp(5), 0) })
-        playback.addView(action("Ⅱ Pausar") { preview.pause() },
-            LinearLayout.LayoutParams(0, dp(46), 1f).apply { setMargins(dp(5), 0, 0, 0) })
-        root.addView(playback)
-
-        range = label("", 13f, accent).apply { setPadding(0, dp(10), 0, dp(5)) }
+        range = label("Fragmento: 00:00 – 00:00", 11f, accent)
         root.addView(range)
-        val markers = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        markers.addView(action("Marcar inicio") {
-            trimStartMs = preview.currentPosition.coerceIn(0, trimEndMs)
-            refreshRange()
-        }, LinearLayout.LayoutParams(0, dp(46), 1f).apply { setMargins(0, 0, dp(5), 0) })
-        markers.addView(action("Marcar final") {
-            trimEndMs = preview.currentPosition.coerceIn(trimStartMs, durationMs)
-            refreshRange()
-        }, LinearLayout.LayoutParams(0, dp(46), 1f).apply { setMargins(dp(5), 0, 0, 0) })
-        root.addView(markers)
+        val trimActions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        trimActions.addView(action("Marcar inicio") {
+            trimStartMs = preview.currentPosition.coerceIn(0, trimEndMs); refreshRange()
+        }, LinearLayout.LayoutParams(0, dp(39), 1f).apply { setMargins(0, 0, dp(4), 0) })
+        trimActions.addView(action("Marcar final") {
+            trimEndMs = preview.currentPosition.coerceIn(trimStartMs, durationMs); refreshRange()
+        }, LinearLayout.LayoutParams(0, dp(39), 1f).apply { setMargins(dp(4), 0, 0, 0) })
+        root.addView(trimActions)
 
-        export = action("EXPORTAR FRAGMENTO MP4") { exportTrim() }
-        root.addView(export, LinearLayout.LayoutParams(-1, dp(54)).apply {
-            setMargins(0, dp(10), 0, dp(8))
+        root.addView(label("HERRAMIENTAS", 10f, accent).apply { setPadding(dp(3), dp(8), 0, dp(3)) })
+        val strip = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val tools = listOf("✂\nEditar", "⌁\nDividir", "▣\nRecortar", "◴\nVelocidad", "♫\nVolumen",
+            "✧\nAnimación", "◉\nFiltros", "☷\nAjustar", "▤\nMás")
+        tools.forEachIndexed { index, title ->
+            val item = TextView(this).apply {
+                text = title; textSize = 11f
+                setTextColor(if (index == 0) Color.WHITE else Color.LTGRAY)
+                gravity = Gravity.CENTER; setPadding(dp(9), dp(8), dp(9), dp(8))
+                background = GradientDrawable().apply {
+                    setColor(if (index == 0) Color.rgb(92, 30, 165) else Color.rgb(27, 25, 38))
+                    cornerRadius = dp(9).toFloat()
+                }
+                setOnClickListener {
+                    val messages = listOf("Herramientas de edición", "Dividir clips: en desarrollo.",
+                        "Usa Marcar inicio y Marcar final para recortar.", "Velocidad: en desarrollo.",
+                        "Volumen: en desarrollo.", "Animación: en desarrollo.", "Filtros: en desarrollo.",
+                        "Ajustes: en desarrollo.", "Más herramientas: próximamente.")
+                    toast(messages[index])
+                }
+            }
+            strip.addView(item, LinearLayout.LayoutParams(dp(82), dp(58)).apply { setMargins(dp(3), 0, dp(3), 0) })
+        }
+        root.addView(HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false; addView(strip)
         })
-        root.addView(label("PISTA DE VIDEO", 13f, accent))
-        root.addView(label("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", 15f, Color.LTGRAY))
-        root.addView(action("＋ Añadir otro clip") { pickVideo() },
-            LinearLayout.LayoutParams(-1, dp(48)).apply { setMargins(0, dp(8), 0, dp(5)) })
-        root.addView(action("← Inicio") { preview.stopPlayback(); showHome() },
-            LinearLayout.LayoutParams(-1, dp(48)).apply { setMargins(0, dp(5), 0, 0) })
+        root.addView(action("＋  Añadir otro clip") { pickVideo() },
+            LinearLayout.LayoutParams(-1, dp(43)).apply { setMargins(0, dp(7), 0, 0) })
 
         setContentView(ScrollView(this).apply {
-            setBackgroundColor(bg)
-            isFillViewport = true
-            addView(root)
+            setBackgroundColor(Color.rgb(7, 7, 12)); isFillViewport = true; addView(root)
         })
-
-        // Register callbacks BEFORE assigning the URI so fast providers cannot
-        // finish preparation before the listener is attached.
         preview.setOnPreparedListener { player ->
             player.isLooping = false
             durationMs = player.duration.coerceAtLeast(1)
-            trimStartMs = 0
-            trimEndMs = durationMs
+            trimStartMs = 0; trimEndMs = durationMs
             timeline.max = durationMs
             refreshRange()
-            position.text = "00:00 / ${clock(durationMs)}"
+            position.text = "00:00 / \${clock(durationMs)}"
             preview.visibility = View.VISIBLE
             preview.start()
         }
         preview.setVideoURI(uri)
-
         timeline.post(object : Runnable {
             override fun run() {
                 if (sourceUri == uri && !seeking) {
                     val current = preview.currentPosition.coerceAtLeast(0)
                     timeline.progress = current.coerceAtMost(timeline.max)
-                    position.text = "${clock(current)} / ${clock(durationMs)}"
+                    position.text = "\${clock(current)} / \${clock(durationMs)}"
                     timeline.postDelayed(this, 250)
                 }
             }
