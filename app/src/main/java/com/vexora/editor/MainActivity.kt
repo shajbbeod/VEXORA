@@ -9,8 +9,6 @@ import android.graphics.drawable.GradientDrawable
 import android.view.View
 import android.widget.FrameLayout
 import android.media.MediaPlayer
-import android.view.TextureView
-import android.view.Surface
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.media.MediaMetadataRetriever
@@ -23,6 +21,7 @@ import android.provider.MediaStore
 import android.view.Gravity
 import android.widget.LinearLayout
 import android.widget.ImageView
+import android.widget.VideoView
 import android.widget.HorizontalScrollView
 import android.widget.ScrollView
 import android.widget.SeekBar
@@ -40,11 +39,9 @@ class MainActivity : Activity() {
     private var trimStartMs = 0
     private var trimEndMs = 0
     private var seeking = false
-    private lateinit var preview: TextureView
+    private lateinit var preview: VideoView
     private lateinit var filmstrip: LinearLayout
     private val thumbnailWorker = Executors.newSingleThreadExecutor()
-    private var mediaPlayer: MediaPlayer? = null
-    private var videoSurface: Surface? = null
     private lateinit var status: TextView
     private lateinit var position: TextView
     private lateinit var range: TextView
@@ -334,7 +331,7 @@ class MainActivity : Activity() {
 
         root.addView(label("VISTA PREVIA", 10f, accent).apply { setPadding(dp(4), dp(8), 0, dp(4)) })
         val previewFrame = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
-        preview = TextureView(this).apply { setBackgroundColor(Color.BLACK) }
+        preview = VideoView(this).apply { setBackgroundColor(Color.BLACK) }
         previewFrame.addView(preview, FrameLayout.LayoutParams(-1, -1, Gravity.CENTER))
         root.addView(previewFrame, LinearLayout.LayoutParams(-1, dp(290)).apply { setMargins(0, 0, 0, dp(5)) })
 
@@ -347,9 +344,9 @@ class MainActivity : Activity() {
         playback.addView(position, LinearLayout.LayoutParams(0, dp(38), 1f))
         playback.addView(action("◀") { seekPreview((currentPosition() - 5000).coerceAtLeast(0)) },
             LinearLayout.LayoutParams(dp(42), dp(36)).apply { setMargins(dp(3), 0, dp(3), 0) })
-        playback.addView(action("▶") { mediaPlayer?.start() },
+        playback.addView(action("▶") { try { preview.start() } catch (_: Exception) { } },
             LinearLayout.LayoutParams(dp(48), dp(36)).apply { setMargins(dp(3), 0, dp(3), 0) })
-        playback.addView(action("Ⅱ") { mediaPlayer?.pause() },
+        playback.addView(action("Ⅱ") { try { preview.pause() } catch (_: Exception) { } },
             LinearLayout.LayoutParams(dp(48), dp(36)).apply { setMargins(dp(3), 0, dp(3), 0) })
         playback.addView(action("▶|") { seekPreview((currentPosition() + 5000).coerceAtMost(durationMs)) },
             LinearLayout.LayoutParams(dp(42), dp(36)).apply { setMargins(dp(3), 0, dp(3), 0) })
@@ -500,18 +497,31 @@ class MainActivity : Activity() {
         screen.addView(dockScroll, LinearLayout.LayoutParams(-1, dp(82)))
         setContentView(screen)
 
-        preview.surfaceTextureListener = object : TextureView.SurfaceTextureListener {
-            override fun onSurfaceTextureAvailable(texture: android.graphics.SurfaceTexture, width: Int, height: Int) {
-                onPreviewSurfaceReady(uri, texture)
-            }
-            override fun onSurfaceTextureSizeChanged(texture: android.graphics.SurfaceTexture, width: Int, height: Int) {}
-            override fun onSurfaceTextureUpdated(texture: android.graphics.SurfaceTexture) {}
-            override fun onSurfaceTextureDestroyed(texture: android.graphics.SurfaceTexture): Boolean {
-                releasePreview()
-                return true
+        status.text = "Abriendo vídeo…"
+        preview.setOnPreparedListener { mp ->
+            try {
+                durationMs = mp.duration.coerceAtLeast(1)
+                trimStartMs = 0
+                trimEndMs = durationMs
+                timeline.max = durationMs
+                refreshRange()
+                position.text = "00:00 / ${clock(durationMs)}"
+                status.text = "Vídeo listo"
+                loadFilmstrip(uri, durationMs)
+                preview.start()
+            } catch (error: Exception) {
+                status.text = "No se pudo iniciar el vídeo: ${error.message ?: "error multimedia"}"
             }
         }
-        if (preview.isAvailable) preview.surfaceTexture?.let { onPreviewSurfaceReady(uri, it) }
+        preview.setOnErrorListener { _, what, extra ->
+            status.text = "Este formato de vídeo no es compatible ($what/$extra). Prueba con MP4 H.264."
+            true
+        }
+        try {
+            preview.setVideoURI(uri)
+        } catch (error: Exception) {
+            status.text = "No se pudo abrir el archivo: ${error.message ?: "error de lectura"}"
+        }
         timeline.post(object : Runnable {
             override fun run() {
                 if (sourceUri == uri && !seeking) {
@@ -522,37 +532,6 @@ class MainActivity : Activity() {
                 }
             }
         })
-    }
-
-    private fun onPreviewSurfaceReady(uri: Uri, texture: android.graphics.SurfaceTexture) {
-        releasePreview()
-        try {
-            videoSurface = Surface(texture)
-            mediaPlayer = MediaPlayer().apply {
-                setDataSource(this@MainActivity, uri)
-                setSurface(videoSurface)
-                setOnPreparedListener { mp ->
-                    mp.isLooping = false
-                    durationMs = mp.duration.coerceAtLeast(1)
-                    trimStartMs = 0
-                    trimEndMs = durationMs
-                    timeline.max = durationMs
-                    refreshRange()
-                    position.text = "00:00 / ${clock(durationMs)}"
-                    status.text = "Vídeo listo"
-                    loadFilmstrip(uri, durationMs)
-                    mp.start()
-                }
-                setOnCompletionListener { mp -> mp.seekTo(0) }
-                setOnErrorListener { _, what, extra ->
-                    status.text = "No se pudo reproducir este vídeo ($what/$extra)."
-                    true
-                }
-                prepareAsync()
-            }
-        } catch (error: Exception) {
-            status.text = "Error al abrir el vídeo: ${error.message ?: "formato no compatible"}"
-        }
     }
 
     private fun loadFilmstrip(uri: Uri, duration: Int) {
@@ -615,18 +594,14 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun currentPosition(): Int = try { mediaPlayer?.currentPosition ?: 0 } catch (_: Exception) { 0 }
+    private fun currentPosition(): Int = try { if (::preview.isInitialized) preview.currentPosition else 0 } catch (_: Exception) { 0 }
 
     private fun seekPreview(ms: Int) {
-        try { mediaPlayer?.seekTo(ms.coerceAtLeast(0)) } catch (_: Exception) { }
+        try { if (::preview.isInitialized) preview.seekTo(ms.coerceAtLeast(0)) } catch (_: Exception) { }
     }
 
     private fun releasePreview() {
-        try { mediaPlayer?.stop() } catch (_: Exception) { }
-        try { mediaPlayer?.release() } catch (_: Exception) { }
-        mediaPlayer = null
-        try { videoSurface?.release() } catch (_: Exception) { }
-        videoSurface = null
+        try { if (::preview.isInitialized) preview.stopPlayback() } catch (_: Exception) { }
     }
 
     private fun clock(ms: Int): String {
