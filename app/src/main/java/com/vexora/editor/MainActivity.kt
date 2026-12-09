@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.ContentValues
 import android.content.Intent
 import android.graphics.Color
+import android.graphics.Bitmap
 import android.graphics.drawable.GradientDrawable
 import android.view.View
 import android.widget.FrameLayout
@@ -40,6 +41,8 @@ class MainActivity : Activity() {
     private var trimEndMs = 0
     private var seeking = false
     private lateinit var preview: TextureView
+    private lateinit var filmstrip: LinearLayout
+    private val thumbnailWorker = Executors.newSingleThreadExecutor()
     private var mediaPlayer: MediaPlayer? = null
     private var videoSurface: Surface? = null
     private lateinit var status: TextView
@@ -55,6 +58,7 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         worker.shutdown()
+        thumbnailWorker.shutdown()
         releasePreview()
         super.onDestroy()
     }
@@ -376,30 +380,10 @@ class MainActivity : Activity() {
         }
         panel.addView(timeline)
         panel.addView(label("00:00      •      00:05      •      00:10      •      00:15      •      00:20", 9f, Color.LTGRAY))
-        // Tira de miniaturas del clip, similar a una línea de tiempo de edición móvil.
-        val filmstrip = LinearLayout(this).apply {
+        // Las miniaturas se cargan después de preparar el vídeo, en segundo plano.
+        filmstrip = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-        }
-        try {
-            val retriever = MediaMetadataRetriever()
-            retriever.setDataSource(this, uri)
-            val count = 14
-            for (i in 0 until count) {
-                val time = (durationMs.coerceAtLeast(1).toLong() * 1000L * i) / count
-                val frame = retriever.getFrameAtTime(time, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
-                val thumb = ImageView(this).apply {
-                    scaleType = ImageView.ScaleType.CENTER_CROP
-                    setBackgroundColor(Color.rgb(35, 31, 48))
-                    if (frame != null) setImageBitmap(frame)
-                }
-                filmstrip.addView(thumb, LinearLayout.LayoutParams(dp(62), dp(54)).apply {
-                    setMargins(dp(1), 0, dp(1), 0)
-                })
-            }
-            retriever.release()
-        } catch (_: Exception) {
-            filmstrip.addView(label("Clip de vídeo", 11f, Color.WHITE))
         }
         val filmstripViewport = FrameLayout(this)
         val filmstripScroll = HorizontalScrollView(this).apply {
@@ -556,6 +540,7 @@ class MainActivity : Activity() {
                     refreshRange()
                     position.text = "00:00 / ${clock(durationMs)}"
                     status.text = "Vídeo listo"
+                    loadFilmstrip(uri, durationMs)
                     mp.start()
                 }
                 setOnCompletionListener { mp -> mp.seekTo(0) }
@@ -567,6 +552,56 @@ class MainActivity : Activity() {
             }
         } catch (error: Exception) {
             status.text = "Error al abrir el vídeo: ${error.message ?: "formato no compatible"}"
+        }
+    }
+
+    private fun loadFilmstrip(uri: Uri, duration: Int) {
+        if (!::filmstrip.isInitialized || isFinishing) return
+        filmstrip.removeAllViews()
+        thumbnailWorker.execute {
+            val bitmaps = ArrayList<Bitmap>()
+            var retriever: MediaMetadataRetriever? = null
+            try {
+                retriever = MediaMetadataRetriever()
+                retriever.setDataSource(this, uri)
+                val count = 8
+                for (i in 0 until count) {
+                    val timeUs = (duration.coerceAtLeast(1).toLong() * 1000L * i) / count
+                    val original = retriever.getFrameAtTime(timeUs, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+                    if (original != null) {
+                        val width = 144
+                        val height = (original.height.toFloat() * width / original.width.coerceAtLeast(1)).toInt().coerceIn(64, 144)
+                        val small = Bitmap.createScaledBitmap(original, width, height, true)
+                        if (small !== original) original.recycle()
+                        bitmaps.add(small)
+                    }
+                }
+            } catch (_: Exception) {
+                bitmaps.forEach { if (!it.isRecycled) it.recycle() }
+                bitmaps.clear()
+            } finally {
+                try { retriever?.release() } catch (_: Exception) { }
+            }
+            runOnUiThread {
+                if (isFinishing || sourceUri != uri || !::filmstrip.isInitialized) {
+                    bitmaps.forEach { if (!it.isRecycled) it.recycle() }
+                    return@runOnUiThread
+                }
+                filmstrip.removeAllViews()
+                if (bitmaps.isEmpty()) {
+                    filmstrip.addView(label("Clip de vídeo", 11f, Color.WHITE))
+                } else {
+                    bitmaps.forEach { bitmap ->
+                        val thumb = ImageView(this).apply {
+                            scaleType = ImageView.ScaleType.CENTER_CROP
+                            setImageBitmap(bitmap)
+                        }
+                        filmstrip.addView(thumb, LinearLayout.LayoutParams(dp(62), dp(54)).apply {
+                            setMargins(dp(1), 0, dp(1), 0)
+                        })
+                    }
+                }
+            }
         }
     }
 
