@@ -333,10 +333,28 @@ class MainActivity : Activity() {
         root.addView(top)
 
         root.addView(label("VISTA PREVIA", 10f, accent).apply { setPadding(dp(4), dp(8), 0, dp(4)) })
-        val previewFrame = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
-        preview = VideoView(this).apply { setBackgroundColor(Color.BLACK) }
+        val previewFrame = FrameLayout(this).apply {
+            setBackgroundColor(Color.rgb(3, 3, 7))
+            minimumHeight = dp(220)
+            clipChildren = false
+        }
+        val previewHint = TextView(this).apply {
+            text = "Selecciona un vídeo para ver la vista previa"
+            textSize = 12f
+            setTextColor(Color.LTGRAY)
+            gravity = Gravity.CENTER
+            setBackgroundColor(Color.TRANSPARENT)
+        }
+        previewFrame.addView(previewHint, FrameLayout.LayoutParams(-1, -1))
+        preview = VideoView(this).apply {
+            setBackgroundColor(Color.TRANSPARENT)
+            visibility = View.VISIBLE
+            keepScreenOn = true
+        }
         previewFrame.addView(preview, FrameLayout.LayoutParams(-1, -1, Gravity.CENTER))
-        root.addView(previewFrame, LinearLayout.LayoutParams(-1, dp(290)).apply { setMargins(0, 0, 0, dp(5)) })
+        root.addView(previewFrame, LinearLayout.LayoutParams(-1, dp(260)).apply {
+            setMargins(0, 0, 0, dp(5))
+        })
 
         val playback = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -537,14 +555,36 @@ class MainActivity : Activity() {
                 refreshRange()
                 position.text = "00:00 / ${clock(durationMs)}"
                 status.text = "Vídeo listo"
+                previewHint.visibility = View.GONE
+                preview.visibility = View.VISIBLE
+                preview.requestLayout()
+                previewFrame.requestLayout()
                 loadFilmstrip(uri, durationMs)
-                preview.start()
+                // Espera a que la superficie de vídeo esté creada antes de iniciar.
+                preview.post {
+                    if (!isFinishing && sourceUri == uri) {
+                        try {
+                            preview.seekTo(1)
+                            preview.start()
+                        } catch (_: Exception) {
+                            status.text = "No se pudo iniciar la reproducción."
+                        }
+                    }
+                }
             } catch (error: Exception) {
                 status.text = "No se pudo iniciar el vídeo: ${error.message ?: "error multimedia"}"
             }
         }
+        preview.setOnInfoListener { _, what, _ ->
+            if (what == MediaPlayer.MEDIA_INFO_VIDEO_RENDERING_START) {
+                previewHint.visibility = View.GONE
+            }
+            false
+        }
         preview.setOnErrorListener { _, what, extra ->
-            status.text = "Este formato de vídeo no es compatible ($what/$extra). Prueba con MP4 H.264."
+            previewHint.visibility = View.VISIBLE
+            previewHint.text = "No se pudo mostrar este vídeo. Prueba con un MP4 compatible."
+            status.text = "Error al reproducir el vídeo ($what/$extra)."
             true
         }
         try {
