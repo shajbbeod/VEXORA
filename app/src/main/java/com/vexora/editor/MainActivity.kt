@@ -41,6 +41,9 @@ class MainActivity : Activity() {
     private var seeking = false
     private lateinit var preview: VideoView
     private lateinit var filmstrip: LinearLayout
+    private lateinit var filmstripScroll: HorizontalScrollView
+    private var scrubbingFilmstrip = false
+    private var syncingFilmstrip = false
     private val thumbnailWorker = Executors.newSingleThreadExecutor()
     private lateinit var status: TextView
     private lateinit var position: TextView
@@ -383,8 +386,35 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
         }
         val filmstripViewport = FrameLayout(this)
-        val filmstripScroll = HorizontalScrollView(this).apply {
+        filmstripScroll = object : HorizontalScrollView(this) {
+            override fun onScrollChanged(l: Int, t: Int, oldl: Int, oldt: Int) {
+                super.onScrollChanged(l, t, oldl, oldt)
+                if (scrubbingFilmstrip && !syncingFilmstrip && durationMs > 0) {
+                    val maxOffset = (getChildAt(0)?.width ?: 0) - width
+                    if (maxOffset > 0) {
+                        val target = ((scrollX.toFloat() / maxOffset) * durationMs).toInt().coerceIn(0, durationMs)
+                        seekPreview(target)
+                        if (::timeline.isInitialized) timeline.progress = target
+                        if (::position.isInitialized) position.text = "${clock(target)} / ${clock(durationMs)}"
+                    }
+                }
+            }
+        }.apply {
             isHorizontalScrollBarEnabled = false
+            isFillViewport = false
+            setOnTouchListener { _, event ->
+                when (event.actionMasked) {
+                    android.view.MotionEvent.ACTION_DOWN -> scrubbingFilmstrip = true
+                    android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> {
+                        scrubbingFilmstrip = false
+                        val maxOffset = (getChildAt(0)?.width ?: 0) - width
+                        if (maxOffset > 0 && durationMs > 0) {
+                            seekPreview(((scrollX.toFloat() / maxOffset) * durationMs).toInt())
+                        }
+                    }
+                }
+                false
+            }
             addView(filmstrip)
         }
         filmstripViewport.addView(filmstripScroll, FrameLayout.LayoutParams(-1, -1))
@@ -528,6 +558,17 @@ class MainActivity : Activity() {
                     val current = currentPosition().coerceAtLeast(0)
                     timeline.progress = current.coerceAtMost(timeline.max)
                     position.text = "${clock(current)} / ${clock(durationMs)}"
+                    if (::filmstripScroll.isInitialized && !scrubbingFilmstrip && durationMs > 0) {
+                        val maxOffset = (filmstripScroll.getChildAt(0)?.width ?: 0) - filmstripScroll.width
+                        if (maxOffset > 0) {
+                            val targetX = ((current.toFloat() / durationMs) * maxOffset).toInt()
+                            if (kotlin.math.abs(filmstripScroll.scrollX - targetX) > dp(3)) {
+                                syncingFilmstrip = true
+                                filmstripScroll.scrollTo(targetX, 0)
+                                syncingFilmstrip = false
+                            }
+                        }
+                    }
                     timeline.postDelayed(this, 250)
                 }
             }
@@ -585,6 +626,14 @@ class MainActivity : Activity() {
                         filmstrip.addView(thumb, LinearLayout.LayoutParams(dp(62), dp(54)).apply {
                             setMargins(dp(1), 0, dp(1), 0)
                         })
+                    }
+                }
+                filmstripScroll.post {
+                    if (sourceUri == uri && filmstrip.childCount > 0) {
+                        val side = filmstripScroll.width / 2
+                        filmstrip.addView(View(this), 0, LinearLayout.LayoutParams(side, dp(1)))
+                        filmstrip.addView(View(this), LinearLayout.LayoutParams(side, dp(1)))
+                        filmstripScroll.scrollTo(0, 0)
                     }
                 }
             }
