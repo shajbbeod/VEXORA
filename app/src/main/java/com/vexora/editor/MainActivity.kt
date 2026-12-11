@@ -408,7 +408,7 @@ class MainActivity : Activity() {
             setPadding(dp(8), dp(7), dp(8), dp(8))
         }
         val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        top.addView(action("‹") { releasePreview(); showHome() }, LinearLayout.LayoutParams(dp(42), dp(42)))
+        top.addView(action("‹") { saveCurrentProject(); releasePreview(); showHome() }, LinearLayout.LayoutParams(dp(42), dp(42)))
         val brand = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         brand.addView(label("VEXORA", 19f, Color.WHITE).apply { setTypeface(null, android.graphics.Typeface.BOLD) })
         brand.addView(label("Professional Video Editor", 9f, Color.LTGRAY))
@@ -710,6 +710,7 @@ class MainActivity : Activity() {
                 refreshRange()
                 position.text = "00:00 / ${clock(durationMs)}"
                 status.text = "Vídeo listo"
+                if (activeProjectId == null) saveCurrentProject()
                 previewHint.visibility = View.GONE
                 preview.visibility = View.VISIBLE
                 preview.requestLayout()
