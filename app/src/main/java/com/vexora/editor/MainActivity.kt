@@ -144,8 +144,8 @@ class MainActivity : Activity() {
         })
         brand.addView(label("Professional Video Editor", 14f, Color.LTGRAY))
         header.addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
-        header.addView(action("♛ PRO") { toast("VEXORA PRO: próximamente") })
-        header.addView(action("⚙") { toast("Ajustes: próximamente") },
+        header.addView(action("♛ PRO") { showProInfo() })
+        header.addView(action("⚙") { showSettings() },
             LinearLayout.LayoutParams(dp(48), dp(44)).apply { setMargins(dp(5), 0, 0, 0) })
         header.addView(action("?") { toast("Ayuda de VEXORA") },
             LinearLayout.LayoutParams(dp(42), dp(44)).apply { setMargins(dp(5), 0, 0, 0) })
@@ -221,8 +221,22 @@ class MainActivity : Activity() {
                     isClickable = true
                     isFocusable = true
                     setOnClickListener {
-                        if (index == 0 || index == 9) pickVideo()
-                        else toast("Abre un proyecto para usar esta herramienta.")
+                        if (sourceUri == null) {
+                            pickVideo()
+                        } else {
+                            when (index) {
+                                9 -> exportTrim()
+                                0 -> showToolCenter("Recortar")
+                                1 -> showToolCenter("Filtros")
+                                2 -> showToolCenter("Texto")
+                                3 -> showToolCenter("Volumen")
+                                4 -> showToolCenter("Transiciones")
+                                5 -> showToolCenter("Animación")
+                                6 -> showToolCenter("Velocidad")
+                                7 -> showToolCenter("Stickers")
+                                8 -> showToolCenter("Lienzo")
+                            }
+                        }
                     }
                 }
                 tile.addView(label(item.first, 29f, toolColors[index]).apply {
@@ -319,6 +333,58 @@ class MainActivity : Activity() {
         setContentView(root)
     }
 
+    private fun showSettings() {
+        val options = arrayOf("Calidad de vista previa", "Liberar recursos multimedia", "Información de VEXORA")
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Ajustes de VEXORA")
+            .setItems(options) { _, which ->
+                when (which) {
+                    0 -> android.app.AlertDialog.Builder(this).setTitle("Vista previa")
+                        .setMessage("La calidad de reproducción depende del vídeo original y de la capacidad del dispositivo. La exportación actual conserva los parámetros del archivo fuente.")
+                        .setPositiveButton("Entendido", null).show()
+                    1 -> {
+                        try { musicPlayer?.pause(); pipPreview?.pause(); previewPlayer?.pause() } catch (_: Exception) { }
+                        toast("Reproducción pausada. Los proyectos guardados se mantienen.")
+                    }
+                    2 -> showProInfo()
+                }
+            }.show()
+    }
+
+    private fun showProInfo() {
+        android.app.AlertDialog.Builder(this)
+            .setTitle("VEXORA · Editor de vídeo")
+            .setMessage("VEXORA está en desarrollo. Puedes importar vídeos, editar el fragmento, organizar clips y guardar proyectos localmente. Las herramientas que todavía no se integran en el render final se irán habilitando por etapas.")
+            .setPositiveButton("Continuar", null).show()
+    }
+
+    private fun showExportSettings() {
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Exportación")
+            .setMessage("La exportación disponible conserva la resolución, el códec y la frecuencia de imagen del vídeo original. Actualmente puedes recortar el fragmento y guardarlo como MP4 en Movies/VEXORA.")
+            .setPositiveButton("Entendido", null).show()
+    }
+
+    private fun renameCurrentProject() {
+        val field = EditText(this).apply {
+            setText(activeProjectName)
+            setSingleLine(true)
+            setTextColor(Color.WHITE)
+            setPadding(dp(14), dp(10), dp(14), dp(10))
+        }
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Nombre del proyecto")
+            .setView(field)
+            .setNegativeButton("Cancelar", null)
+            .setPositiveButton("Guardar") { _, _ ->
+                val name = field.text.toString().trim()
+                if (name.isNotEmpty()) {
+                    activeProjectName = name.take(48)
+                    if (durationMs > 0) saveCurrentProject()
+                }
+            }.show()
+    }
+
     private fun saveCurrentProject() {
         val uri = sourceUri ?: run { toast("Primero importa un vídeo."); return }
         if (durationMs <= 0) { toast("Espera a que termine de cargar el vídeo."); return }
@@ -413,8 +479,10 @@ class MainActivity : Activity() {
         brand.addView(label("VEXORA", 19f, Color.WHITE).apply { setTypeface(null, android.graphics.Typeface.BOLD) })
         brand.addView(label("Professional Video Editor", 9f, Color.LTGRAY))
         top.addView(brand, LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(7), 0, 0, 0) })
-        top.addView(action("1080P⌄") { toast("Resolución: próximamente configurable.") },
-            LinearLayout.LayoutParams(dp(82), dp(40)).apply { setMargins(dp(3), 0, dp(3), 0) })
+        top.addView(action("⚙") { showExportSettings() },
+            LinearLayout.LayoutParams(dp(42), dp(40)).apply { setMargins(dp(3), 0, dp(3), 0) })
+        top.addView(action("✎") { renameCurrentProject() },
+            LinearLayout.LayoutParams(dp(42), dp(40)).apply { setMargins(dp(3), 0, dp(3), 0) })
         top.addView(action("▣") { saveCurrentProject() },
             LinearLayout.LayoutParams(dp(42), dp(40)).apply { setMargins(dp(3), 0, dp(3), 0) })
         export = action("⇧ Exportar") { exportTrim() }
@@ -996,8 +1064,14 @@ class MainActivity : Activity() {
                 chip("Deshacer") { undoTrim() }
                 chip("Rehacer") { redoTrim() }
             }
+            "Transiciones" -> {
+                section("Transiciones entre clips", "Los marcadores de corte están disponibles. Las transiciones visuales se habilitarán cuando el motor de composición esté integrado.")
+                chip("Añadir punto de corte") { addSplitPoint() }
+                chip("Quitar puntos de corte") { clearSplitPoints() }
+                content.addView(label("No se exportan fundidos ni transiciones todavía.", 10f, Color.LTGRAY))
+            }
             "Velocidad" -> {
-                section("Velocidad de reproducción", "Se aplica a la vista previa; la exportación conserva la velocidad original.")
+                section("Velocidad de reproducción", "La velocidad se aplica a la vista previa. El archivo exportado conserva la velocidad original por ahora.")
                 slider("Velocidad", 175, ((previewSpeed - 0.25f) * 100).toInt(), "×") {
                     previewSpeed = (0.25f + it / 100f).coerceIn(0.25f, 2f); applyPreviewSpeed()
                 }
