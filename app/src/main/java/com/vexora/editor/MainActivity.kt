@@ -71,6 +71,8 @@ class MainActivity : Activity() {
     private var activeProjectId: String? = null
     private var projectToRestore: VexoraProject? = null
     private var activeProjectName: String = "Mi proyecto"
+    private var musicUri: Uri? = null
+    private var musicVolume = 80
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -398,7 +400,8 @@ class MainActivity : Activity() {
                 trimStartMs = trimStartMs.coerceIn(0, durationMs),
                 trimEndMs = trimEndMs.coerceIn(trimStartMs + 1, durationMs),
                 aspect = selectedAspect,
-                updatedAt = System.currentTimeMillis()
+                updatedAt = System.currentTimeMillis(),
+                musicUri = musicUri?.toString()
             )
             projectStore.save(project)
             status.text = "Proyecto guardado en este dispositivo."
@@ -411,7 +414,7 @@ class MainActivity : Activity() {
     private fun openProject(project: VexoraProject) {
         try {
             val uri = Uri.parse(project.sourceUri)
-            contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            try { contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (_: Exception) { }
             activeProjectId = project.id
             activeProjectName = project.name
             projectToRestore = project
@@ -447,13 +450,8 @@ class MainActivity : Activity() {
         }
         if (resultCode == RESULT_OK && data?.data != null && requestCode == 102) {
             try { contentResolver.takePersistableUriPermission(data.data!!, Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (_: Exception) { }
-            try { musicPlayer?.release() } catch (_: Exception) { }
-            musicPlayer = MediaPlayer().apply {
-                setDataSource(this@MainActivity, data.data!!)
-                setOnPreparedListener { player -> player.isLooping = true; player.start(); status.text = "Pista musical reproduciéndose en la vista previa." }
-                setOnErrorListener { _, _, _ -> status.text = "No se pudo reproducir la pista musical."; true }
-                prepareAsync()
-            }
+            loadMusicTrack(data.data!!, true)
+            if (durationMs > 0) saveCurrentProject()
             return
         }
         if (requestCode == 100 && resultCode == RESULT_OK) data?.data?.let { uri ->
@@ -525,9 +523,9 @@ class MainActivity : Activity() {
         playback.addView(position, LinearLayout.LayoutParams(0, dp(38), 1f))
         playback.addView(action("◀") { seekPreview((currentPosition() - 5000).coerceAtLeast(0)) },
             LinearLayout.LayoutParams(dp(42), dp(36)).apply { setMargins(dp(3), 0, dp(3), 0) })
-        playback.addView(action("▶") { try { preview.start() } catch (_: Exception) { } },
+        playback.addView(action("▶") { try { preview.start(); startMusicAt(currentPosition()) } catch (_: Exception) { } },
             LinearLayout.LayoutParams(dp(48), dp(36)).apply { setMargins(dp(3), 0, dp(3), 0) })
-        playback.addView(action("Ⅱ") { try { preview.pause() } catch (_: Exception) { } },
+        playback.addView(action("Ⅱ") { try { preview.pause(); musicPlayer?.pause() } catch (_: Exception) { } },
             LinearLayout.LayoutParams(dp(48), dp(36)).apply { setMargins(dp(3), 0, dp(3), 0) })
         playback.addView(action("▶|") { seekPreview((currentPosition() + 5000).coerceAtMost(durationMs)) },
             LinearLayout.LayoutParams(dp(42), dp(36)).apply { setMargins(dp(3), 0, dp(3), 0) })
@@ -773,6 +771,8 @@ class MainActivity : Activity() {
                 trimStartMs = restore?.trimStartMs?.coerceIn(0, durationMs - 1) ?: 0
                 trimEndMs = restore?.trimEndMs?.coerceIn(trimStartMs + 1, durationMs) ?: durationMs
                 selectedAspect = restore?.aspect ?: "Original"
+                val savedMusic = restore?.musicUri?.let { Uri.parse(it) }
+                if (savedMusic != null && savedMusic != musicUri) loadMusicTrack(savedMusic, false)
                 projectToRestore = null
                 timeline.max = durationMs
                 refreshRange()
@@ -1089,6 +1089,15 @@ class MainActivity : Activity() {
                     previewMuted = !previewMuted; volumeLevel = if (previewMuted) 0 else 100
                     try { previewPlayer?.setVolume(volumeLevel / 100f, volumeLevel / 100f) } catch (_: Exception) { }
                 }
+                slider("Volumen de música", 100, musicVolume, "%") {
+                    musicVolume = it
+                    try { musicPlayer?.setVolume(it / 100f, it / 100f) } catch (_: Exception) { }
+                }
+                chip("Quitar pista de música") {
+                    try { musicPlayer?.stop(); musicPlayer?.release() } catch (_: Exception) { }
+                    musicPlayer = null; musicUri = null; saveCurrentProject()
+                    status.text = "Pista musical retirada del proyecto."
+                }
                 chip("Añadir pista de música") {
                     val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
                         addCategory(Intent.CATEGORY_OPENABLE); type = "audio/*"
@@ -1293,7 +1302,38 @@ class MainActivity : Activity() {
     }
 
     private fun seekPreview(ms: Int) {
-        try { if (::preview.isInitialized) preview.seekTo(ms.coerceAtLeast(0)) } catch (_: Exception) { }
+        val target = ms.coerceAtLeast(0)
+        try { if (::preview.isInitialized) preview.seekTo(target) } catch (_: Exception) { }
+        try { musicPlayer?.seekTo(target) } catch (_: Exception) { }
+    }
+
+    private fun loadMusicTrack(uri: Uri, startWhenReady: Boolean) {
+        try { musicPlayer?.release() } catch (_: Exception) { }
+        musicUri = uri
+        musicPlayer = MediaPlayer().apply {
+            setDataSource(this@MainActivity, uri)
+            isLooping = true
+            setOnPreparedListener { player ->
+                try {
+                    player.setVolume(musicVolume / 100f, musicVolume / 100f)
+                    player.seekTo(currentPosition().coerceAtLeast(0))
+                    if (startWhenReady && ::preview.isInitialized && preview.isPlaying) player.start()
+                    status.text = "Pista de audio cargada."
+                    saveCurrentProject()
+                } catch (_: Exception) { status.text = "No se pudo iniciar la pista de audio." }
+            }
+            setOnErrorListener { _, _, _ -> status.text = "No se pudo reproducir la pista musical."; true }
+            prepareAsync()
+        }
+    }
+
+    private fun startMusicAt(positionMs: Int) {
+        try {
+            musicPlayer?.let { player ->
+                player.seekTo(positionMs.coerceAtLeast(0))
+                if (!player.isPlaying) player.start()
+            }
+        } catch (_: Exception) { }
     }
 
     private fun releasePreview() {
