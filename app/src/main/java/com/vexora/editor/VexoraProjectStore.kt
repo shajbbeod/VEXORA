@@ -14,7 +14,8 @@ data class VexoraProject(
     val trimStartMs: Int,
     val trimEndMs: Int,
     val aspect: String,
-    val updatedAt: Long
+    val updatedAt: Long,
+    val musicUri: String? = null
 )
 
 class VexoraProjectStore(context: Context) {
@@ -35,7 +36,8 @@ class VexoraProjectStore(context: Context) {
                     trimStartMs = item.optInt("trimStartMs"),
                     trimEndMs = item.optInt("trimEndMs"),
                     aspect = item.optString("aspect", "Original"),
-                    updatedAt = item.optLong("updatedAt")
+                    updatedAt = item.optLong("updatedAt"),
+                    musicUri = item.optString("musicUri").takeIf { it.isNotBlank() }
                 ).takeIf { it.id.isNotBlank() && it.sourceUri.isNotBlank() }
             }.sortedByDescending { it.updatedAt }
         } catch (_: Exception) {
@@ -58,6 +60,7 @@ class VexoraProjectStore(context: Context) {
                 put("trimEndMs", p.trimEndMs)
                 put("aspect", p.aspect)
                 put("updatedAt", p.updatedAt)
+                put("musicUri", p.musicUri ?: "")
             })
         }
         val temp = File(file.parentFile, file.name + ".tmp")
@@ -74,6 +77,7 @@ class VexoraProjectStore(context: Context) {
                 put("id", p.id); put("name", p.name); put("sourceUri", p.sourceUri)
                 put("durationMs", p.durationMs); put("trimStartMs", p.trimStartMs)
                 put("trimEndMs", p.trimEndMs); put("aspect", p.aspect); put("updatedAt", p.updatedAt)
+                put("musicUri", p.musicUri ?: "")
             })
         }
         file.writeText(array.toString())
