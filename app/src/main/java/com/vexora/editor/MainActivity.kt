@@ -398,10 +398,14 @@ class MainActivity : Activity() {
         }
         panel.addView(timeline)
         panel.addView(label("00:00      •      00:05      •      00:10      •      00:15      •      00:20", 9f, Color.LTGRAY))
-        // Las miniaturas se cargan después de preparar el vídeo, en segundo plano.
+        // Línea de tiempo multipista: todas las pistas comparten el mismo desplazamiento.
         filmstrip = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
+        }
+        val timelineContent = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.rgb(13, 12, 20))
         }
         val filmstripViewport = FrameLayout(this)
         filmstripScroll = object : HorizontalScrollView(this) {
@@ -420,6 +424,7 @@ class MainActivity : Activity() {
         }.apply {
             isHorizontalScrollBarEnabled = false
             isFillViewport = false
+            overScrollMode = View.OVER_SCROLL_NEVER
             setOnTouchListener { _, event ->
                 when (event.actionMasked) {
                     android.view.MotionEvent.ACTION_DOWN -> scrubbingFilmstrip = true
@@ -433,33 +438,86 @@ class MainActivity : Activity() {
                 }
                 false
             }
-            addView(filmstrip)
+            addView(timelineContent)
         }
-        filmstripViewport.addView(filmstripScroll, FrameLayout.LayoutParams(-1, -1))
-        filmstripViewport.addView(View(this).apply {
-            setBackgroundColor(Color.WHITE)
-            elevation = dp(5).toFloat()
-        }, FrameLayout.LayoutParams(dp(2), -1, Gravity.CENTER))
-        panel.addView(filmstripViewport, LinearLayout.LayoutParams(-1, dp(56)))
-        fun trackRow(icon: String, title: String, tint: Int) {
-            val row = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                setPadding(0, dp(2), 0, dp(2))
-            }
-            row.addView(label(icon, 16f, tint), LinearLayout.LayoutParams(dp(28), dp(30)))
+
+        val audioTrack = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        val textTrack = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        val effectsTrack = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        timelineContent.addView(filmstrip, LinearLayout.LayoutParams(-2, dp(58)))
+        fun addTrackClip(track: LinearLayout, title: String, tint: Int) {
+            track.removeAllViews()
+            val side = filmstripScroll.width.coerceAtLeast(dp(280)) / 2
+            track.addView(View(this), LinearLayout.LayoutParams(side, dp(1)))
             val clip = TextView(this).apply {
-                text = title; textSize = 11f; setTextColor(Color.LTGRAY)
-                gravity = Gravity.CENTER_VERTICAL; setPadding(dp(9), 0, dp(8), 0)
+                text = title
+                textSize = 10f
+                setTextColor(Color.WHITE)
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(9), 0, dp(8), 0)
                 background = GradientDrawable().apply {
-                    setColor(Color.rgb(31, 30, 38)); cornerRadius = dp(4).toFloat()
-                    setStroke(dp(1), Color.rgb(54, 50, 64))
+                    setColor(tint)
+                    cornerRadius = dp(5).toFloat()
                 }
             }
-            row.addView(clip, LinearLayout.LayoutParams(0, dp(30), 1f))
-            panel.addView(row)
+            track.addView(clip, LinearLayout.LayoutParams(dp(16 * 64), dp(27)).apply {
+                setMargins(dp(2), 0, dp(2), 0)
+            })
+            track.addView(View(this), LinearLayout.LayoutParams(side, dp(1)))
         }
-        trackRow("♫", "＋  Agregar audio", Color.rgb(0, 190, 200))
-        trackRow("T", "＋  Agregar texto", Color.rgb(166, 112, 255))
+        timelineContent.addView(audioTrack, LinearLayout.LayoutParams(-2, dp(35)))
+        timelineContent.addView(textTrack, LinearLayout.LayoutParams(-2, dp(35)))
+        timelineContent.addView(effectsTrack, LinearLayout.LayoutParams(-2, dp(35)))
+
+        val timelineBody = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val trackLabels = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setBackgroundColor(Color.rgb(16, 15, 23))
+            addView(label("▣", 15f, Color.CYAN), LinearLayout.LayoutParams(dp(34), dp(58)))
+            addView(label("♫", 15f, Color.rgb(0, 205, 190)), LinearLayout.LayoutParams(dp(34), dp(35)))
+            addView(label("T", 15f, Color.rgb(184, 125, 255)), LinearLayout.LayoutParams(dp(34), dp(35)))
+            addView(label("✦", 15f, Color.rgb(255, 164, 82)), LinearLayout.LayoutParams(dp(34), dp(35)))
+        }
+        timelineBody.addView(trackLabels)
+        val timelineFrame = FrameLayout(this)
+        timelineFrame.addView(filmstripScroll, FrameLayout.LayoutParams(-1, -1))
+        // El cabezal permanece fijo mientras todas las pistas pasan por debajo.
+        timelineFrame.addView(View(this).apply {
+            setBackgroundColor(Color.WHITE)
+            elevation = dp(8).toFloat()
+            isClickable = false
+        }, FrameLayout.LayoutParams(dp(2), -1, Gravity.CENTER))
+        timelineBody.addView(timelineFrame, LinearLayout.LayoutParams(0, dp(163), 1f))
+        panel.addView(timelineBody, LinearLayout.LayoutParams(-1, dp(163)))
+        addTrackClip(audioTrack, "＋  Audio", Color.rgb(105, 48, 165))
+        addTrackClip(textTrack, "＋  Texto / subtítulos", Color.rgb(40, 105, 155))
+        addTrackClip(effectsTrack, "＋  Efectos / ajustes", Color.rgb(155, 78, 53))
+        filmstripScroll.post {
+            val side = filmstripScroll.width / 2
+            addTrackClip(audioTrack, "＋  Audio", Color.rgb(105, 48, 165))
+            addTrackClip(textTrack, "＋  Texto / subtítulos", Color.rgb(40, 105, 155))
+            addTrackClip(effectsTrack, "＋  Efectos / ajustes", Color.rgb(155, 78, 53))
+            if (filmstrip.childCount == 0) {
+                filmstrip.addView(View(this), LinearLayout.LayoutParams(side, dp(1)))
+                repeat(16) {
+                    val placeholder = TextView(this).apply {
+                        text = "VÍDEO"
+                        textSize = 8f
+                        gravity = Gravity.CENTER
+                        setTextColor(Color.LTGRAY)
+                        setBackgroundColor(Color.rgb(35, 33, 48))
+                    }
+                    filmstrip.addView(placeholder, LinearLayout.LayoutParams(dp(62), dp(54)).apply {
+                        setMargins(dp(1), 0, dp(1), 0)
+                    })
+                }
+                filmstrip.addView(View(this), LinearLayout.LayoutParams(side, dp(1)))
+            }
+        }
         root.addView(panel, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, dp(5), 0, dp(6)) })
 
         range = label("Fragmento: 00:00 – 00:00", 11f, accent)
@@ -631,7 +689,7 @@ class MainActivity : Activity() {
             try {
                 retriever = MediaMetadataRetriever()
                 retriever.setDataSource(this, uri)
-                val count = 8
+                val count = 16
                 for (i in 0 until count) {
                     val timeUs = (duration.coerceAtLeast(1).toLong() * 1000L * i) / count
                     val original = retriever.getFrameAtTime(timeUs, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
