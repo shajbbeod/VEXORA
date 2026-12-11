@@ -524,7 +524,8 @@ class MainActivity : Activity() {
                 aspect = selectedAspect,
                 updatedAt = System.currentTimeMillis(),
                 musicUri = musicUri?.toString(),
-                musicVolume = musicVolume
+                musicVolume = musicVolume,
+                splitPointsMs = splitPointsMs.toList()
             )
             projectStore.save(project)
             status.text = "Proyecto guardado en este dispositivo."
@@ -585,6 +586,7 @@ class MainActivity : Activity() {
             sourceUri = uri
             activeProjectId = null
             projectToRestore = null
+            splitPointsMs.clear()
             activeProjectName = "Proyecto ${System.currentTimeMillis().toString().takeLast(6)}"
             try { musicPlayer?.release() } catch (_: Exception) { }
             musicPlayer = null; musicUri = null
@@ -899,6 +901,8 @@ class MainActivity : Activity() {
                 trimEndMs = restore?.trimEndMs?.coerceIn(trimStartMs + 1, durationMs) ?: durationMs
                 selectedAspect = restore?.aspect ?: "Original"
                 musicVolume = restore?.musicVolume ?: 80
+                splitPointsMs.clear()
+                splitPointsMs.addAll(restore?.splitPointsMs.orEmpty().filter { it in 1 until durationMs }.distinct().sorted())
                 applyAspectPreview()
                 val savedMusic = restore?.musicUri?.let { Uri.parse(it) }
                 if (savedMusic != null && savedMusic != musicUri) loadMusicTrack(savedMusic, false)
@@ -1081,13 +1085,15 @@ class MainActivity : Activity() {
         }
         splitPointsMs.add(point)
         splitPointsMs.sort()
-        status.text = "Punto de corte marcado en ${clock(point)}. ${splitPointsMs.size} corte(s) en la sesión."
+        saveCurrentProject()
+        status.text = "Punto de corte guardado en ${clock(point)}. ${splitPointsMs.size} corte(s)."
     }
 
     private fun clearSplitPoints() {
         if (splitPointsMs.isEmpty()) { toast("No hay puntos de corte."); return }
         splitPointsMs.clear()
-        status.text = "Puntos de corte eliminados de la sesión."
+        saveCurrentProject()
+        status.text = "Puntos de corte eliminados del proyecto."
     }
 
     private fun cyclePreviewSpeed() {
@@ -1189,6 +1195,7 @@ class MainActivity : Activity() {
                 }
                 chip("Dividir en la posición actual") { addSplitPoint() }
                 chip("Quitar marcadores de división") { clearSplitPoints() }
+                chip("Exportar cortes como clips separados") { exportSplitClips() }
                 section("Fragmento seleccionado", "Inicio " + clock(trimStartMs) + " · Final " + clock(trimEndMs))
                 slider("Inicio (segundos)", (durationMs / 1000).coerceAtLeast(1), trimStartMs / 1000) {
                     rememberTrim(); trimStartMs = (it * 1000).coerceIn(0, (trimEndMs - 1).coerceAtLeast(0)); refreshRange()
@@ -1291,6 +1298,7 @@ class MainActivity : Activity() {
                     else {
                         val nearest = splitPointsMs.minByOrNull { kotlin.math.abs(it - currentPosition()) }
                         if (nearest != null) splitPointsMs.remove(nearest)
+                        saveCurrentProject()
                         status.text = "Marcador eliminado."
                     }
                 }
@@ -1527,6 +1535,44 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun exportSplitClips() {
+        val input = sourceUri ?: return
+        val cuts = splitPointsMs.filter { it > trimStartMs && it < trimEndMs }.distinct().sorted()
+        val boundaries = listOf(trimStartMs) + cuts + listOf(trimEndMs)
+        if (boundaries.size < 3) {
+            toast("Añade al menos un punto de división dentro del fragmento seleccionado.")
+            return
+        }
+        export.isEnabled = false
+        status.text = "Exportando " + (boundaries.size - 1) + " clips separados…"
+        worker.execute {
+            var completed = 0
+            var temp: File? = null
+            try {
+                for (index in 0 until boundaries.lastIndex) {
+                    val start = boundaries[index].toLong() * 1000L
+                    val end = boundaries[index + 1].toLong() * 1000L
+                    if (end <= start) continue
+                    temp = File(cacheDir, "vexora_split_${System.currentTimeMillis()}_${index}.mp4")
+                    remuxClip(input, temp, start, end)
+                    saveVideo(temp, "VEXORA_Parte_${index + 1}_${System.currentTimeMillis()}.mp4")
+                    temp.delete()
+                    temp = null
+                    completed++
+                }
+                runOnUiThread {
+                    status.text = "Se guardaron " + completed + " clips en Movies/VEXORA."
+                    export.isEnabled = true
+                }
+            } catch (error: Exception) {
+                runOnUiThread {
+                    status.text = "Se guardaron " + completed + " clips; falló el siguiente: " + (error.message ?: "error de exportación")
+                    export.isEnabled = true
+                }
+            } finally { temp?.delete() }
+        }
+    }
+
     private fun remuxClip(uri: Uri, file: File, startUs: Long, endUs: Long) {
         val extractor = MediaExtractor()
         var muxer: MediaMuxer? = null
@@ -1578,9 +1624,9 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun saveVideo(file: File) {
+    private fun saveVideo(file: File, displayName: String? = null) {
         val values = ContentValues().apply {
-            put(MediaStore.Video.Media.DISPLAY_NAME, "VEXORA_${System.currentTimeMillis()}.mp4")
+            put(MediaStore.Video.Media.DISPLAY_NAME, displayName ?: "VEXORA_${System.currentTimeMillis()}.mp4")
             put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
             if (Build.VERSION.SDK_INT >= 29) {
                 put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/VEXORA")
