@@ -50,6 +50,12 @@ class MainActivity : Activity() {
     private lateinit var range: TextView
     private lateinit var timeline: SeekBar
     private lateinit var export: TextView
+    private var previewPlayer: MediaPlayer? = null
+    private var previewMuted = false
+    private var previewSpeed = 1.0f
+    private val splitPointsMs = mutableListOf<Int>()
+    private val trimHistory = ArrayDeque<Pair<Int, Int>>()
+    private val redoHistory = ArrayDeque<Pair<Int, Int>>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -524,12 +530,20 @@ class MainActivity : Activity() {
         root.addView(range)
         val trimActions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         trimActions.addView(action("Marcar inicio") {
-            trimStartMs = currentPosition().coerceIn(0, trimEndMs); refreshRange()
+            rememberTrim()
+            trimStartMs = currentPosition().coerceIn(0, (trimEndMs - 1).coerceAtLeast(0)); refreshRange()
         }, LinearLayout.LayoutParams(0, dp(39), 1f).apply { setMargins(0, 0, dp(4), 0) })
         trimActions.addView(action("Marcar final") {
-            trimEndMs = currentPosition().coerceIn(trimStartMs, durationMs); refreshRange()
+            rememberTrim()
+            trimEndMs = currentPosition().coerceIn((trimStartMs + 1).coerceAtMost(durationMs), durationMs); refreshRange()
         }, LinearLayout.LayoutParams(0, dp(39), 1f).apply { setMargins(dp(4), 0, 0, 0) })
         root.addView(trimActions)
+        val historyActions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        historyActions.addView(action("↶ Deshacer") { undoTrim() },
+            LinearLayout.LayoutParams(0, dp(36), 1f).apply { setMargins(0, dp(4), dp(4), 0) })
+        historyActions.addView(action("↷ Rehacer") { redoTrim() },
+            LinearLayout.LayoutParams(0, dp(36), 1f).apply { setMargins(dp(4), dp(4), 0, 0) })
+        root.addView(historyActions)
 
         // Barra inferior estilo dock: iconos grandes, etiquetas y separadores.
         val dockScroll = HorizontalScrollView(this).apply {
@@ -557,18 +571,18 @@ class MainActivity : Activity() {
                 isFocusable = true
                 setOnClickListener {
                     when (index) {
-                        0 -> toast("Editar clip seleccionado.")
-                        1 -> toast("Dividir clips: función en desarrollo.")
-                        2 -> toast("Usa Marcar inicio y Marcar final para recortar.")
-                        3 -> toast("Velocidad: función en desarrollo.")
-                        4 -> toast("Volumen: función en desarrollo.")
-                        5 -> toast("Animación: función en desarrollo.")
-                        6 -> toast("Filtros: función en desarrollo.")
-                        7 -> toast("Ajustes: función en desarrollo.")
-                        8 -> toast("Eliminar clip: función en desarrollo.")
-                        9 -> toast("Invertir vídeo: función en desarrollo.")
-                        10 -> toast("PIP: función en desarrollo.")
-                        else -> toast("Más herramientas próximamente.")
+                        0 -> toast("Clip principal seleccionado.")
+                        1 -> addSplitPoint()
+                        2 -> toast("Marca inicio y final; puedes deshacer los cambios.")
+                        3 -> cyclePreviewSpeed()
+                        4 -> togglePreviewVolume()
+                        5 -> toast("Animaciones: pendientes de integración.")
+                        6 -> toast("Filtros: pendientes de integración.")
+                        7 -> toast("Ajustes de imagen: pendientes de integración.")
+                        8 -> clearSplitPoints()
+                        9 -> toast("La inversión requiere procesamiento de exportación.")
+                        10 -> toast("PIP: pendiente de integración.")
+                        else -> showMoreTools()
                     }
                 }
             }
@@ -606,6 +620,12 @@ class MainActivity : Activity() {
         status.text = "Abriendo vídeo…"
         preview.setOnPreparedListener { mp ->
             try {
+                previewPlayer = mp
+                val volume = if (previewMuted) 0f else 1f
+                mp.setVolume(volume, volume)
+                if (Build.VERSION.SDK_INT >= 23) {
+                    try { mp.playbackParams = mp.playbackParams.setSpeed(previewSpeed) } catch (_: Exception) { }
+                }
                 durationMs = mp.duration.coerceAtLeast(1)
                 trimStartMs = 0
                 trimEndMs = durationMs
@@ -743,11 +763,92 @@ class MainActivity : Activity() {
 
     private fun currentPosition(): Int = try { if (::preview.isInitialized) preview.currentPosition else 0 } catch (_: Exception) { 0 }
 
+    private fun rememberTrim() {
+        if (trimHistory.size >= 40) trimHistory.removeFirst()
+        trimHistory.addLast(trimStartMs to trimEndMs)
+        redoHistory.clear()
+    }
+
+    private fun undoTrim() {
+        if (trimHistory.isEmpty()) { toast("No hay cambios para deshacer."); return }
+        redoHistory.addLast(trimStartMs to trimEndMs)
+        val previous = trimHistory.removeLast()
+        trimStartMs = previous.first
+        trimEndMs = previous.second
+        refreshRange()
+        seekPreview(trimStartMs)
+        status.text = "Cambio de recorte deshecho."
+    }
+
+    private fun redoTrim() {
+        if (redoHistory.isEmpty()) { toast("No hay cambios para rehacer."); return }
+        trimHistory.addLast(trimStartMs to trimEndMs)
+        val next = redoHistory.removeLast()
+        trimStartMs = next.first
+        trimEndMs = next.second
+        refreshRange()
+        seekPreview(trimStartMs)
+        status.text = "Cambio de recorte restaurado."
+    }
+
+    private fun addSplitPoint() {
+        if (durationMs < 2) { toast("El vídeo es demasiado corto para dividirlo."); return }
+        val point = currentPosition().coerceIn(1, durationMs - 1)
+        if (splitPointsMs.any { kotlin.math.abs(it - point) < 250 }) {
+            toast("Mueve el cabezal al menos 0,25 s para crear otro corte.")
+            return
+        }
+        splitPointsMs.add(point)
+        splitPointsMs.sort()
+        status.text = "Punto de corte marcado en ${clock(point)}. ${splitPointsMs.size} corte(s) en la sesión."
+    }
+
+    private fun clearSplitPoints() {
+        if (splitPointsMs.isEmpty()) { toast("No hay puntos de corte."); return }
+        splitPointsMs.clear()
+        status.text = "Puntos de corte eliminados de la sesión."
+    }
+
+    private fun cyclePreviewSpeed() {
+        val speeds = listOf(0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 2.0f)
+        val current = speeds.indexOf(previewSpeed).takeIf { it >= 0 } ?: 2
+        previewSpeed = speeds[(current + 1) % speeds.size]
+        if (Build.VERSION.SDK_INT < 23) { toast("La velocidad requiere Android 6 o superior."); return }
+        try {
+            val player = previewPlayer ?: throw IllegalStateException()
+            player.playbackParams = player.playbackParams.setSpeed(previewSpeed)
+            status.text = "Vista previa a ${previewSpeed}×. La exportación conserva la velocidad original por ahora."
+        } catch (_: Exception) {
+            toast("No se pudo cambiar la velocidad de vista previa.")
+        }
+    }
+
+    private fun togglePreviewVolume() {
+        previewMuted = !previewMuted
+        val volume = if (previewMuted) 0f else 1f
+        try { previewPlayer?.setVolume(volume, volume) } catch (_: Exception) { }
+        status.text = if (previewMuted) "Audio silenciado en la vista previa." else "Audio de vista previa activado."
+    }
+
+    private fun showMoreTools() {
+        val options = arrayOf("Añadir audio", "Añadir texto", "Relación de aspecto", "Exportar fragmento")
+        android.app.AlertDialog.Builder(this).setTitle("Más herramientas")
+            .setItems(options) { _, which ->
+                when (which) {
+                    0 -> toast("La pista de audio adicional está pendiente de integración.")
+                    1 -> toast("La pista de texto está pendiente de integración.")
+                    2 -> toast("Los formatos de lienzo están pendientes de integración.")
+                    3 -> exportTrim()
+                }
+            }.show()
+    }
+
     private fun seekPreview(ms: Int) {
         try { if (::preview.isInitialized) preview.seekTo(ms.coerceAtLeast(0)) } catch (_: Exception) { }
     }
 
     private fun releasePreview() {
+        previewPlayer = null
         try { if (::preview.isInitialized) preview.stopPlayback() } catch (_: Exception) { }
     }
 
