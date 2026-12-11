@@ -415,6 +415,8 @@ class MainActivity : Activity() {
         try {
             val uri = Uri.parse(project.sourceUri)
             try { contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (_: Exception) { }
+            try { musicPlayer?.release() } catch (_: Exception) { }
+            musicPlayer = null; musicUri = null
             activeProjectId = project.id
             activeProjectName = project.name
             projectToRestore = project
@@ -461,6 +463,8 @@ class MainActivity : Activity() {
             activeProjectId = null
             projectToRestore = null
             activeProjectName = "Proyecto ${System.currentTimeMillis().toString().takeLast(6)}"
+            try { musicPlayer?.release() } catch (_: Exception) { }
+            musicPlayer = null; musicUri = null
             showEditor(uri)
         }
     }
@@ -1098,6 +1102,7 @@ class MainActivity : Activity() {
                     musicPlayer = null; musicUri = null; saveCurrentProject()
                     status.text = "Pista musical retirada del proyecto."
                 }
+                content.addView(label("La pista musical se escucha en la vista previa; todavía no se mezcla dentro del MP4 exportado.", 10f, Color.LTGRAY))
                 chip("Añadir pista de música") {
                     val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
                         addCategory(Intent.CATEGORY_OPENABLE); type = "audio/*"
