@@ -67,6 +67,10 @@ class MainActivity : Activity() {
     private var volumeLevel = 100
     private var brightnessLevel = 0
     private var selectedAspect = "Original"
+    private val projectStore by lazy { VexoraProjectStore(this) }
+    private var activeProjectId: String? = null
+    private var projectToRestore: VexoraProject? = null
+    private var activeProjectName: String = "Mi proyecto"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -248,29 +252,37 @@ class MainActivity : Activity() {
         page.addView(projectsTitle)
 
         val projectStrip = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        val projectNames = listOf("Proyecto nuevo", "Video de playa", "Ciudad", "Mi edición")
-        val projectColors = intArrayOf(
-            Color.rgb(45, 30, 90), Color.rgb(10, 105, 130),
-            Color.rgb(160, 80, 50), Color.rgb(35, 45, 110)
-        )
-        projectNames.forEachIndexed { index, name ->
-            val card = TextView(this).apply {
-                text = "▶\n$name\n00:00"
-                textSize = 13f
-                setTextColor(Color.WHITE)
-                gravity = Gravity.CENTER
-                background = GradientDrawable(
-                    GradientDrawable.Orientation.TL_BR,
-                    intArrayOf(projectColors[index], Color.rgb(18, 18, 30))
-                ).apply {
-                    cornerRadius = dp(12).toFloat()
-                    setStroke(dp(1), Color.rgb(65, 60, 85))
+        val savedProjects = projectStore.all()
+        if (savedProjects.isEmpty()) {
+            projectStrip.addView(label("Todavía no tienes proyectos guardados. Crea uno con Nuevo Proyecto.", 12f, Color.LTGRAY),
+                LinearLayout.LayoutParams(dp(260), dp(76)))
+        } else {
+            savedProjects.take(12).forEachIndexed { index, project ->
+                val colors = intArrayOf(Color.rgb(45, 30, 90), Color.rgb(10, 105, 130), Color.rgb(65, 45, 100), Color.rgb(35, 45, 110))
+                val card = TextView(this).apply {
+                    text = "▶\\n${project.name}\\n${clock(project.durationMs)}"
+                    textSize = 13f
+                    setTextColor(Color.WHITE)
+                    gravity = Gravity.CENTER
+                    background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                        intArrayOf(colors[index % colors.size], Color.rgb(18, 18, 30))).apply {
+                        cornerRadius = dp(12).toFloat()
+                        setStroke(dp(1), Color.rgb(65, 60, 85))
+                    }
+                    setOnClickListener { openProject(project) }
+                    setOnLongClickListener {
+                        android.app.AlertDialog.Builder(this@MainActivity)
+                            .setTitle(project.name).setMessage("¿Eliminar este proyecto guardado?")
+                            .setNegativeButton("Cancelar", null)
+                            .setPositiveButton("Eliminar") { _, _ -> projectStore.delete(project.id); showHome() }
+                            .show()
+                        true
+                    }
                 }
-                setOnClickListener { pickVideo() }
+                projectStrip.addView(card, LinearLayout.LayoutParams(dp(132), dp(90)).apply {
+                    setMargins(0, 0, dp(8), 0)
+                })
             }
-            projectStrip.addView(card, LinearLayout.LayoutParams(dp(132), dp(90)).apply {
-                setMargins(0, 0, dp(8), 0)
-            })
         }
         page.addView(HorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
@@ -305,6 +317,45 @@ class MainActivity : Activity() {
         }
         root.addView(nav)
         setContentView(root)
+    }
+
+    private fun saveCurrentProject() {
+        val uri = sourceUri ?: run { toast("Primero importa un vídeo."); return }
+        if (durationMs <= 0) { toast("Espera a que termine de cargar el vídeo."); return }
+        try {
+            val id = activeProjectId ?: java.util.UUID.randomUUID().toString().also { activeProjectId = it }
+            val project = VexoraProject(
+                id = id,
+                name = activeProjectName,
+                sourceUri = uri.toString(),
+                durationMs = durationMs,
+                trimStartMs = trimStartMs.coerceIn(0, durationMs),
+                trimEndMs = trimEndMs.coerceIn(trimStartMs + 1, durationMs),
+                aspect = selectedAspect,
+                updatedAt = System.currentTimeMillis()
+            )
+            projectStore.save(project)
+            status.text = "Proyecto guardado en este dispositivo."
+            toast("Proyecto guardado.")
+        } catch (error: Exception) {
+            status.text = "No se pudo guardar: ${error.message ?: "error"}"
+        }
+    }
+
+    private fun openProject(project: VexoraProject) {
+        try {
+            val uri = Uri.parse(project.sourceUri)
+            contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            activeProjectId = project.id
+            activeProjectName = project.name
+            projectToRestore = project
+            sourceUri = uri
+            showEditor(uri)
+        } catch (_: Exception) {
+            toast("No se puede acceder al vídeo original. Puede que haya sido movido o eliminado.")
+            projectStore.delete(project.id)
+            showHome()
+        }
     }
 
     private fun toast(message: String) {
@@ -343,6 +394,9 @@ class MainActivity : Activity() {
             try { contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
             catch (_: Exception) { }
             sourceUri = uri
+            activeProjectId = null
+            projectToRestore = null
+            activeProjectName = "Proyecto ${System.currentTimeMillis().toString().takeLast(6)}"
             showEditor(uri)
         }
     }
@@ -361,7 +415,7 @@ class MainActivity : Activity() {
         top.addView(brand, LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(7), 0, 0, 0) })
         top.addView(action("1080P⌄") { toast("Resolución: próximamente configurable.") },
             LinearLayout.LayoutParams(dp(82), dp(40)).apply { setMargins(dp(3), 0, dp(3), 0) })
-        top.addView(action("▣") { toast("Proyecto guardado en esta sesión.") },
+        top.addView(action("▣") { saveCurrentProject() },
             LinearLayout.LayoutParams(dp(42), dp(40)).apply { setMargins(dp(3), 0, dp(3), 0) })
         export = action("⇧ Exportar") { exportTrim() }
         top.addView(export, LinearLayout.LayoutParams(dp(92), dp(40)))
@@ -647,8 +701,11 @@ class MainActivity : Activity() {
                     try { mp.playbackParams = mp.playbackParams.setSpeed(previewSpeed) } catch (_: Exception) { }
                 }
                 durationMs = mp.duration.coerceAtLeast(1)
-                trimStartMs = 0
-                trimEndMs = durationMs
+                val restore = projectToRestore
+                trimStartMs = restore?.trimStartMs?.coerceIn(0, durationMs - 1) ?: 0
+                trimEndMs = restore?.trimEndMs?.coerceIn(trimStartMs + 1, durationMs) ?: durationMs
+                selectedAspect = restore?.aspect ?: "Original"
+                projectToRestore = null
                 timeline.max = durationMs
                 refreshRange()
                 position.text = "00:00 / ${clock(durationMs)}"
