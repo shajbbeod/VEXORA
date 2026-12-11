@@ -507,7 +507,8 @@ class MainActivity : Activity() {
                 trimEndMs = trimEndMs.coerceIn(trimStartMs + 1, durationMs),
                 aspect = selectedAspect,
                 updatedAt = System.currentTimeMillis(),
-                musicUri = musicUri?.toString()
+                musicUri = musicUri?.toString(),
+                musicVolume = musicVolume
             )
             projectStore.save(project)
             status.text = "Proyecto guardado en este dispositivo."
@@ -881,6 +882,8 @@ class MainActivity : Activity() {
                 trimStartMs = restore?.trimStartMs?.coerceIn(0, durationMs - 1) ?: 0
                 trimEndMs = restore?.trimEndMs?.coerceIn(trimStartMs + 1, durationMs) ?: durationMs
                 selectedAspect = restore?.aspect ?: "Original"
+                musicVolume = restore?.musicVolume ?: 80
+                applyAspectPreview()
                 val savedMusic = restore?.musicUri?.let { Uri.parse(it) }
                 if (savedMusic != null && savedMusic != musicUri) loadMusicTrack(savedMusic, false)
                 projectToRestore = null
@@ -1345,11 +1348,8 @@ class MainActivity : Activity() {
                 section("Relación de aspecto")
                 choices("Original", "9:16", "16:9", "1:1") {
                     selectedAspect = it
-                    val frame = previewContainer ?: return@choices
-                    frame.layoutParams = frame.layoutParams.apply {
-                        height = when (it) { "9:16" -> dp(300); "16:9" -> dp(170); "1:1" -> dp(230); else -> dp(260) }
-                    }
-                    frame.requestLayout()
+                    applyAspectPreview()
+                    saveCurrentProject()
                 }
             }
         }
@@ -1383,6 +1383,19 @@ class MainActivity : Activity() {
             previewPlayer?.let { it.playbackParams = it.playbackParams.setSpeed(previewSpeed) }
             status.text = "Vista previa a " + "%.2f".format(previewSpeed) + "×."
         } catch (_: Exception) { toast("No se pudo aplicar la velocidad.") }
+    }
+
+    private fun applyAspectPreview() {
+        val frame = previewContainer ?: return
+        frame.layoutParams = frame.layoutParams.apply {
+            height = when (selectedAspect) {
+                "9:16" -> dp(300)
+                "16:9" -> dp(170)
+                "1:1" -> dp(230)
+                else -> dp(260)
+            }
+        }
+        frame.requestLayout()
     }
 
     private fun applyPreviewTransform() {
