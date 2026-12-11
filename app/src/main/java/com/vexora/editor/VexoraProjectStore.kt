@@ -16,7 +16,8 @@ data class VexoraProject(
     val aspect: String,
     val updatedAt: Long,
     val musicUri: String? = null,
-    val musicVolume: Int = 80
+    val musicVolume: Int = 80,
+    val splitPointsMs: List<Int> = emptyList()
 )
 
 class VexoraProjectStore(context: Context) {
@@ -39,7 +40,10 @@ class VexoraProjectStore(context: Context) {
                     aspect = item.optString("aspect", "Original"),
                     updatedAt = item.optLong("updatedAt"),
                     musicUri = item.optString("musicUri").takeIf { it.isNotBlank() },
-                    musicVolume = item.optInt("musicVolume", 80).coerceIn(0, 100)
+                    musicVolume = item.optInt("musicVolume", 80).coerceIn(0, 100),
+                    splitPointsMs = item.optJSONArray("splitPointsMs")?.let { points ->
+                        (0 until points.length()).map { points.optInt(it) }.filter { it > 0 }
+                    } ?: emptyList()
                 ).takeIf { it.id.isNotBlank() && it.sourceUri.isNotBlank() }
             }.sortedByDescending { it.updatedAt }
         } catch (_: Exception) {
@@ -64,6 +68,8 @@ class VexoraProjectStore(context: Context) {
                 put("updatedAt", p.updatedAt)
                 put("musicUri", p.musicUri ?: "")
                 put("musicVolume", p.musicVolume)
+                put("splitPointsMs", JSONArray().apply { p.splitPointsMs.forEach { put(it) } })
+                put("splitPointsMs", JSONArray().apply { p.splitPointsMs.forEach { put(it) } })
                 put("musicVolume", p.musicVolume)
             })
         }
