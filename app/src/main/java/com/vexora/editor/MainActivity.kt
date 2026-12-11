@@ -284,7 +284,7 @@ class MainActivity : Activity() {
             savedProjects.take(12).forEachIndexed { index, project ->
                 val colors = intArrayOf(Color.rgb(45, 30, 90), Color.rgb(10, 105, 130), Color.rgb(65, 45, 100), Color.rgb(35, 45, 110))
                 val card = TextView(this).apply {
-                    text = "▶\\n${project.name}\\n${clock(project.durationMs)}"
+                    text = "▶\n${project.name}\n${clock(project.durationMs)}"
                     textSize = 13f
                     setTextColor(Color.WHITE)
                     gravity = Gravity.CENTER
