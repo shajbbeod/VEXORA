@@ -69,8 +69,6 @@ class VexoraProjectStore(context: Context) {
                 put("musicUri", p.musicUri ?: "")
                 put("musicVolume", p.musicVolume)
                 put("splitPointsMs", JSONArray().apply { p.splitPointsMs.forEach { put(it) } })
-                put("splitPointsMs", JSONArray().apply { p.splitPointsMs.forEach { put(it) } })
-                put("musicVolume", p.musicVolume)
             })
         }
         val temp = File(file.parentFile, file.name + ".tmp")
@@ -88,6 +86,8 @@ class VexoraProjectStore(context: Context) {
                 put("durationMs", p.durationMs); put("trimStartMs", p.trimStartMs)
                 put("trimEndMs", p.trimEndMs); put("aspect", p.aspect); put("updatedAt", p.updatedAt)
                 put("musicUri", p.musicUri ?: "")
+                put("musicVolume", p.musicVolume)
+                put("splitPointsMs", JSONArray().apply { p.splitPointsMs.forEach { put(it) } })
             })
         }
         file.writeText(array.toString())
