@@ -264,7 +264,7 @@ class MainActivity : Activity() {
         projectsTitle.addView(label("🔥 Tus Proyectos", 20f, Color.WHITE).apply {
             setTypeface(null, android.graphics.Typeface.BOLD)
         }, LinearLayout.LayoutParams(0, -2, 1f))
-        projectsTitle.addView(label("Ver todos  ›", 14f, Color.WHITE))
+        projectsTitle.addView(action("Ver todos  ›") { showProjects() })
         page.addView(projectsTitle)
 
         val projectStrip = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -325,13 +325,119 @@ class MainActivity : Activity() {
                 setTextColor(if (index == 0) accent else Color.LTGRAY)
                 setPadding(0, dp(3), 0, dp(3))
                 setOnClickListener {
-                    if (index == 2) toast("Tus proyectos aparecerán aquí.")
-                    else if (index != 0) toast("$title: próximamente")
+                    when (index) {
+                        0 -> showHome()
+                        1 -> showTemplates()
+                        2 -> showProjects()
+                        3 -> showProfile()
+                    }
                 }
             }
             nav.addView(item, LinearLayout.LayoutParams(0, dp(48), 1f))
         }
         root.addView(nav)
+        setContentView(root)
+    }
+
+    private fun showProjects() {
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(16), dp(16), dp(18))
+            setBackgroundColor(Color.BLACK)
+        }
+        val header = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        header.addView(action("‹") { showHome() })
+        header.addView(label("  Mis proyectos", 23f, Color.WHITE).apply {
+            setTypeface(null, android.graphics.Typeface.BOLD)
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        header.addView(action("+ Nuevo") { pickVideo() })
+        root.addView(header)
+        root.addView(label("Tus ediciones guardadas en este dispositivo", 12f, Color.LTGRAY)
+            .apply { setPadding(0, dp(10), 0, dp(12)) })
+        val scroll = ScrollView(this)
+        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val projects = projectStore.all()
+        if (projects.isEmpty()) {
+            list.addView(label("Aún no hay proyectos. Pulsa Nuevo para importar un vídeo.", 14f, Color.LTGRAY)
+                .apply { setPadding(dp(8), dp(24), dp(8), dp(24)) })
+        }
+        projects.forEach { project ->
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(13), dp(12), dp(13), dp(12))
+                background = GradientDrawable().apply {
+                    setColor(Color.rgb(24, 22, 34)); cornerRadius = dp(12).toFloat()
+                    setStroke(dp(1), Color.rgb(70, 54, 96))
+                }
+            }
+            card.addView(label(project.name, 16f, Color.WHITE).apply {
+                setTypeface(null, android.graphics.Typeface.BOLD)
+            })
+            card.addView(label("Duración " + clock(project.durationMs) + " · Recorte " +
+                clock(project.trimStartMs) + "–" + clock(project.trimEndMs) + " · " + project.aspect, 11f, Color.LTGRAY))
+            val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            actions.addView(action("Abrir") { openProject(project) }, LinearLayout.LayoutParams(0, dp(40), 1f))
+            actions.addView(action("Eliminar") {
+                android.app.AlertDialog.Builder(this@MainActivity)
+                    .setTitle("Eliminar proyecto")
+                    .setMessage("Se eliminará el proyecto guardado, no el vídeo original.")
+                    .setNegativeButton("Cancelar", null)
+                    .setPositiveButton("Eliminar") { _, _ -> projectStore.delete(project.id); showProjects() }
+                    .show()
+            }, LinearLayout.LayoutParams(0, dp(40), 1f).apply { setMargins(dp(8), 0, 0, 0) })
+            card.addView(actions, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, dp(9), 0, 0) })
+            list.addView(card, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 0, 0, dp(10)) })
+        }
+        scroll.addView(list)
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        root.addView(action("Volver al inicio") { showHome() })
+        setContentView(root)
+    }
+
+    private fun showTemplates() {
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(16), dp(16), dp(18))
+            setBackgroundColor(Color.BLACK)
+        }
+        root.addView(action("‹ Volver") { showHome() })
+        root.addView(label("Plantillas de edición", 24f, Color.WHITE).apply {
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            setPadding(0, dp(18), 0, dp(6))
+        })
+        root.addView(label("Guías de montaje para aplicar desde las herramientas del editor.", 12f, Color.LTGRAY))
+        val templates = listOf(
+            "Cinemático" to "Recorte pausado, tonos fríos y títulos discretos.",
+            "Dinámico" to "Clips breves, cortes frecuentes y música marcada.",
+            "Vertical social" to "Lienzo 9:16 para contenido móvil.",
+            "Recuerdos" to "Secuencia tranquila con subtítulos."
+        )
+        templates.forEach { item ->
+            root.addView(action(item.first + "\n" + item.second) {
+                toast("Guía seleccionada: " + item.first + ". Importa un vídeo para comenzar.")
+                pickVideo()
+            }, LinearLayout.LayoutParams(-1, dp(72)).apply { setMargins(0, dp(10), 0, 0) })
+        }
+        setContentView(root)
+    }
+
+    private fun showProfile() {
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(18), dp(18), dp(18))
+            setBackgroundColor(Color.BLACK)
+        }
+        root.addView(action("‹ Volver") { showHome() })
+        root.addView(label("Perfil local", 25f, Color.WHITE).apply {
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            setPadding(0, dp(22), 0, dp(8))
+        })
+        root.addView(label("VEXORA · Editor de vídeo", 15f, Color.WHITE))
+        root.addView(label("Tus proyectos se guardan en este dispositivo. No necesitas crear una cuenta para editar.", 12f, Color.LTGRAY)
+            .apply { setPadding(0, dp(8), 0, dp(18)) })
+        root.addView(action("Ajustes de VEXORA") { showSettings() })
+        root.addView(action("Información y estado de funciones") { showProInfo() },
+            LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, dp(8), 0, 0) })
         setContentView(root)
     }
 
