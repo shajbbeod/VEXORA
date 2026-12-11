@@ -79,6 +79,14 @@ class MainActivity : Activity() {
         showHome()
     }
 
+    override fun onBackPressed() {
+        if (sourceUri != null && ::preview.isInitialized) {
+            leaveEditor()
+        } else {
+            super.onBackPressed()
+        }
+    }
+
     override fun onDestroy() {
         worker.shutdown()
         thumbnailWorker.shutdown()
@@ -339,6 +347,14 @@ class MainActivity : Activity() {
         setContentView(root)
     }
 
+    private fun leaveEditor() {
+        saveCurrentProject()
+        releasePreview()
+        sourceUri = null
+        projectToRestore = null
+        showHome()
+    }
+
     private fun showProjects() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -583,7 +599,7 @@ class MainActivity : Activity() {
             setPadding(dp(8), dp(7), dp(8), dp(8))
         }
         val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        top.addView(action("‹") { saveCurrentProject(); releasePreview(); showHome() }, LinearLayout.LayoutParams(dp(42), dp(42)))
+        top.addView(action("‹") { leaveEditor() }, LinearLayout.LayoutParams(dp(42), dp(42)))
         val brand = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         brand.addView(label("VEXORA", 19f, Color.WHITE).apply { setTypeface(null, android.graphics.Typeface.BOLD) })
         brand.addView(label("Professional Video Editor", 9f, Color.LTGRAY))
