@@ -460,7 +460,7 @@ class MainActivity : Activity() {
                     cornerRadius = dp(5).toFloat()
                 }
             }
-            track.addView(clip, LinearLayout.LayoutParams(dp(360), dp(27)).apply {
+            track.addView(clip, LinearLayout.LayoutParams(dp(16 * 64), dp(27)).apply {
                 setMargins(dp(2), 0, dp(2), 0)
             })
             track.addView(View(this), LinearLayout.LayoutParams(side, dp(1)))
@@ -689,7 +689,7 @@ class MainActivity : Activity() {
             try {
                 retriever = MediaMetadataRetriever()
                 retriever.setDataSource(this, uri)
-                val count = 8
+                val count = 16
                 for (i in 0 until count) {
                     val timeUs = (duration.coerceAtLeast(1).toLong() * 1000L * i) / count
                     val original = retriever.getFrameAtTime(timeUs, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
