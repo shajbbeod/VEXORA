@@ -26,6 +26,7 @@ import android.widget.HorizontalScrollView
 import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.TextView
+import android.widget.EditText
 import java.io.File
 import java.io.FileInputStream
 import java.util.concurrent.Executors
@@ -56,6 +57,16 @@ class MainActivity : Activity() {
     private val splitPointsMs = mutableListOf<Int>()
     private val trimHistory = ArrayDeque<Pair<Int, Int>>()
     private val redoHistory = ArrayDeque<Pair<Int, Int>>()
+    private var previewContainer: FrameLayout? = null
+    private var filterOverlay: View? = null
+    private var captionOverlay: TextView? = null
+    private var pipPreview: VideoView? = null
+    private var musicPlayer: MediaPlayer? = null
+    private var previewRotation = 0f
+    private var previewMirrored = false
+    private var volumeLevel = 100
+    private var brightnessLevel = 0
+    private var selectedAspect = "Original"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -66,6 +77,8 @@ class MainActivity : Activity() {
         worker.shutdown()
         thumbnailWorker.shutdown()
         releasePreview()
+        try { musicPlayer?.release() } catch (_: Exception) { }
+        try { pipPreview?.stopPlayback() } catch (_: Exception) { }
         super.onDestroy()
     }
 
@@ -310,6 +323,22 @@ class MainActivity : Activity() {
     @Deprecated("Legacy callback for broad Android compatibility")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (resultCode == RESULT_OK && data?.data != null && requestCode == 101) {
+            try { contentResolver.takePersistableUriPermission(data.data!!, Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (_: Exception) { }
+            addPipPreview(data.data!!)
+            return
+        }
+        if (resultCode == RESULT_OK && data?.data != null && requestCode == 102) {
+            try { contentResolver.takePersistableUriPermission(data.data!!, Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (_: Exception) { }
+            try { musicPlayer?.release() } catch (_: Exception) { }
+            musicPlayer = MediaPlayer().apply {
+                setDataSource(this@MainActivity, data.data!!)
+                setOnPreparedListener { player -> player.isLooping = true; player.start(); status.text = "Pista musical reproduciéndose en la vista previa." }
+                setOnErrorListener { _, _, _ -> status.text = "No se pudo reproducir la pista musical."; true }
+                prepareAsync()
+            }
+            return
+        }
         if (requestCode == 100 && resultCode == RESULT_OK) data?.data?.let { uri ->
             try { contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
             catch (_: Exception) { }
@@ -358,6 +387,9 @@ class MainActivity : Activity() {
             keepScreenOn = true
         }
         previewFrame.addView(preview, FrameLayout.LayoutParams(-1, -1, Gravity.CENTER))
+        previewContainer = previewFrame
+        filterOverlay = View(this).apply { setBackgroundColor(Color.TRANSPARENT); isClickable = false }
+        previewFrame.addView(filterOverlay, FrameLayout.LayoutParams(-1, -1))
         root.addView(previewFrame, LinearLayout.LayoutParams(-1, dp(260)).apply {
             setMargins(0, 0, 0, dp(5))
         })
@@ -570,20 +602,8 @@ class MainActivity : Activity() {
                 isClickable = true
                 isFocusable = true
                 setOnClickListener {
-                    when (index) {
-                        0 -> toast("Clip principal seleccionado.")
-                        1 -> addSplitPoint()
-                        2 -> toast("Marca inicio y final; puedes deshacer los cambios.")
-                        3 -> cyclePreviewSpeed()
-                        4 -> togglePreviewVolume()
-                        5 -> toast("Animaciones: pendientes de integración.")
-                        6 -> toast("Filtros: pendientes de integración.")
-                        7 -> toast("Ajustes de imagen: pendientes de integración.")
-                        8 -> clearSplitPoints()
-                        9 -> toast("La inversión requiere procesamiento de exportación.")
-                        10 -> toast("PIP: pendiente de integración.")
-                        else -> showMoreTools()
-                    }
+                    val names = listOf("Editar", "Dividir", "Recortar", "Velocidad", "Volumen", "Animación", "Filtros", "Ajustar", "Eliminar", "Invertir", "PIP", "Más")
+                    showToolCenter(names[index])
                 }
             }
             item.addView(TextView(this).apply {
@@ -828,6 +848,303 @@ class MainActivity : Activity() {
         val volume = if (previewMuted) 0f else 1f
         try { previewPlayer?.setVolume(volume, volume) } catch (_: Exception) { }
         status.text = if (previewMuted) "Audio silenciado en la vista previa." else "Audio de vista previa activado."
+    }
+
+
+    private fun showToolCenter(tool: String) {
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(14), dp(16), dp(18))
+            setBackgroundColor(Color.rgb(15, 14, 23))
+        }
+        val scroll = ScrollView(this).apply { isFillViewport = true; addView(content) }
+        fun section(title: String, hint: String? = null) {
+            content.addView(label(title.uppercase(), 11f, accent).apply {
+                setTypeface(null, android.graphics.Typeface.BOLD)
+                setPadding(0, dp(13), 0, dp(5))
+            })
+            if (hint != null) content.addView(label(hint, 11f, Color.LTGRAY))
+        }
+        fun chip(text: String, onClick: () -> Unit) {
+            content.addView(action(text, onClick).apply {
+                textSize = 12f
+                background = GradientDrawable().apply {
+                    setColor(Color.rgb(43, 37, 59))
+                    cornerRadius = dp(9).toFloat()
+                    setStroke(dp(1), Color.rgb(83, 68, 111))
+                }
+            }, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, dp(4), 0, dp(4)) })
+        }
+        fun slider(title: String, maxValue: Int, initial: Int, suffix: String = "", changed: (Int) -> Unit) {
+            val value = label(title + ": " + initial + suffix, 12f, Color.WHITE)
+            content.addView(value)
+            content.addView(SeekBar(this).apply {
+                max = maxValue
+                progress = initial.coerceIn(0, maxValue)
+                progressTintList = android.content.res.ColorStateList.valueOf(accent)
+                thumbTintList = android.content.res.ColorStateList.valueOf(Color.rgb(213, 180, 255))
+                setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                    override fun onStartTrackingTouch(seekBar: SeekBar?) {}
+                    override fun onStopTrackingTouch(seekBar: SeekBar?) {}
+                    override fun onProgressChanged(seekBar: SeekBar?, amount: Int, fromUser: Boolean) {
+                        value.text = title + ": " + amount + suffix
+                        if (fromUser) changed(amount)
+                    }
+                })
+            })
+        }
+        fun choices(vararg options: String, onPick: (String) -> Unit) {
+            val line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            options.forEach { option ->
+                line.addView(TextView(this).apply {
+                    text = option
+                    textSize = 11f
+                    gravity = Gravity.CENTER
+                    setTextColor(Color.WHITE)
+                    setPadding(dp(5), dp(12), dp(5), dp(12))
+                    background = GradientDrawable().apply {
+                        setColor(if (option == selectedAspect) accent else Color.rgb(43, 37, 59))
+                        cornerRadius = dp(8).toFloat()
+                    }
+                    setOnClickListener { onPick(option) }
+                }, LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(2), dp(3), dp(2), dp(3)) })
+            }
+            content.addView(line)
+        }
+        content.addView(label(tool, 22f, Color.WHITE).apply { setTypeface(null, android.graphics.Typeface.BOLD) })
+        content.addView(label("Centro de control · Ajustes de esta herramienta", 11f, Color.LTGRAY))
+        when (tool) {
+            "Editar", "Dividir", "Recortar" -> {
+                section("Edición del clip", "Ajusta el fragmento y los puntos de corte de la línea de tiempo.")
+                chip("Marcar inicio en el cabezal") {
+                    rememberTrim()
+                    trimStartMs = currentPosition().coerceIn(0, (trimEndMs - 1).coerceAtLeast(0))
+                    refreshRange()
+                }
+                chip("Marcar final en el cabezal") {
+                    rememberTrim()
+                    trimEndMs = currentPosition().coerceIn((trimStartMs + 1).coerceAtMost(durationMs), durationMs)
+                    refreshRange()
+                }
+                chip("Dividir en la posición actual") { addSplitPoint() }
+                chip("Quitar marcadores de división") { clearSplitPoints() }
+                section("Fragmento seleccionado", "Inicio " + clock(trimStartMs) + " · Final " + clock(trimEndMs))
+                slider("Inicio (segundos)", (durationMs / 1000).coerceAtLeast(1), trimStartMs / 1000) {
+                    rememberTrim(); trimStartMs = (it * 1000).coerceIn(0, (trimEndMs - 1).coerceAtLeast(0)); refreshRange()
+                }
+                slider("Final (segundos)", (durationMs / 1000).coerceAtLeast(1), trimEndMs / 1000) {
+                    rememberTrim(); trimEndMs = (it * 1000).coerceIn((trimStartMs + 1).coerceAtMost(durationMs), durationMs); refreshRange()
+                }
+                chip("Deshacer") { undoTrim() }
+                chip("Rehacer") { redoTrim() }
+            }
+            "Velocidad" -> {
+                section("Velocidad de reproducción", "Se aplica a la vista previa; la exportación conserva la velocidad original.")
+                slider("Velocidad", 175, ((previewSpeed - 0.25f) * 100).toInt(), "×") {
+                    previewSpeed = (0.25f + it / 100f).coerceIn(0.25f, 2f); applyPreviewSpeed()
+                }
+                choices("0.5×", "1×", "1.5×", "2×") {
+                    previewSpeed = it.removeSuffix("×").toFloat(); applyPreviewSpeed()
+                }
+            }
+            "Volumen" -> {
+                section("Audio original", "Controla el sonido del vídeo durante la vista previa.")
+                slider("Volumen", 100, volumeLevel, "%") {
+                    volumeLevel = it; previewMuted = it == 0
+                    try { previewPlayer?.setVolume(it / 100f, it / 100f) } catch (_: Exception) { }
+                }
+                chip("Silenciar / activar audio") {
+                    previewMuted = !previewMuted; volumeLevel = if (previewMuted) 0 else 100
+                    try { previewPlayer?.setVolume(volumeLevel / 100f, volumeLevel / 100f) } catch (_: Exception) { }
+                }
+                chip("Añadir pista de música") {
+                    val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE); type = "audio/*"
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+                    }
+                    startActivityForResult(intent, 102)
+                }
+            }
+            "Filtros" -> {
+                section("Estilos de color", "El filtro se aplica como capa de color en la vista previa.")
+                listOf("Original" to Color.TRANSPARENT, "Cálido" to 0x44ff8a35, "Frío" to 0x443c8dff,
+                    "Cine" to 0x553c235f, "Vintage" to 0x44b77a38, "B/N" to 0x55000000).forEach { preset ->
+                    chip(preset.first) { setPreviewTint(preset.second.toInt()); status.text = "Filtro " + preset.first + " aplicado." }
+                }
+                slider("Intensidad", 100, 55, "%") {
+                    val base = (filterOverlay?.tag as? Int ?: Color.TRANSPARENT) and 0x00ffffff
+                    setPreviewTint(((it * 0.85f).toInt().coerceIn(0, 220) shl 24) or base)
+                }
+            }
+            "Ajustar" -> {
+                section("Imagen", "Ajustes rápidos de previsualización.")
+                slider("Brillo", 100, brightnessLevel + 50, "%") {
+                    brightnessLevel = it - 50
+                    val alpha = kotlin.math.abs(brightnessLevel) * 2
+                    setPreviewTint(if (brightnessLevel >= 0) (alpha shl 24) or 0x00ffffff else (alpha shl 24))
+                }
+                slider("Rotación", 360, (previewRotation.toInt() + 360) % 360, "°") {
+                    previewRotation = it.toFloat(); applyPreviewTransform()
+                }
+                chip("Espejo horizontal") { previewMirrored = !previewMirrored; applyPreviewTransform() }
+                chip("Restablecer imagen") {
+                    brightnessLevel = 0; previewRotation = 0f; previewMirrored = false
+                    setPreviewTint(Color.TRANSPARENT); applyPreviewTransform()
+                }
+            }
+            "Animación" -> {
+                section("Movimiento", "Ajusta escala y opacidad del clip en la vista previa.")
+                slider("Escala", 150, 100, "%") { preview.scaleX = it / 100f; preview.scaleY = it / 100f }
+                slider("Opacidad", 100, 100, "%") { preview.alpha = it / 100f }
+                choices("Suave", "Zoom", "Giro") {
+                    when (it) {
+                        "Suave" -> preview.alpha = 0.65f
+                        "Zoom" -> { preview.scaleX = 1.12f; preview.scaleY = 1.12f }
+                        else -> preview.rotation = previewRotation + 8f
+                    }
+                }
+                chip("Restablecer animación") {
+                    preview.alpha = 1f; preview.scaleX = 1f; preview.scaleY = 1f; applyPreviewTransform()
+                }
+            }
+            "Eliminar" -> {
+                section("Eliminar elementos", "El archivo original no se borra.")
+                chip("Eliminar marcador más cercano") {
+                    if (splitPointsMs.isEmpty()) toast("No hay marcadores.")
+                    else {
+                        val nearest = splitPointsMs.minByOrNull { kotlin.math.abs(it - currentPosition()) }
+                        if (nearest != null) splitPointsMs.remove(nearest)
+                        status.text = "Marcador eliminado."
+                    }
+                }
+                chip("Eliminar todos los marcadores") { clearSplitPoints() }
+            }
+            "Invertir" -> {
+                section("Transformación", "Gira o refleja el vídeo en la vista previa.")
+                chip("Girar 90°") { previewRotation = (previewRotation + 90f) % 360f; applyPreviewTransform() }
+                chip("Girar 180°") { previewRotation = (previewRotation + 180f) % 360f; applyPreviewTransform() }
+                chip("Espejo horizontal") { previewMirrored = !previewMirrored; applyPreviewTransform() }
+                chip("Restablecer") { previewRotation = 0f; previewMirrored = false; applyPreviewTransform() }
+                content.addView(label("La transformación aún no se incorpora al archivo exportado.", 10f, Color.LTGRAY))
+            }
+            "PIP" -> {
+                section("Vídeo sobre vídeo", "Añade un segundo vídeo flotante a la vista previa.")
+                chip("Seleccionar vídeo PIP") {
+                    val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE); type = "video/*"
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+                    }
+                    startActivityForResult(intent, 101)
+                }
+                slider("Tamaño PIP", 100, 35, "%") {
+                    pipPreview?.let { pip ->
+                        (pip.layoutParams as? FrameLayout.LayoutParams)?.let { params ->
+                            params.width = dp(90 + it * 2); params.height = dp(60 + it); pip.layoutParams = params
+                        }
+                    }
+                }
+                chip("Quitar PIP") {
+                    previewContainer?.let { container -> pipPreview?.let { container.removeView(it) } }; pipPreview = null
+                }
+                content.addView(label("PIP se muestra en la vista previa; falta incorporarlo a la exportación.", 10f, Color.LTGRAY))
+            }
+            "Más" -> {
+                section("Herramientas adicionales")
+                chip("Añadir texto / subtítulo") { showToolCenter("Texto") }
+                chip("Añadir sticker") { showToolCenter("Stickers") }
+                chip("Lienzo y proporción") { showToolCenter("Lienzo") }
+                chip("Exportar fragmento") { exportTrim() }
+            }
+            "Texto" -> {
+                section("Texto sobre el vídeo")
+                val editor = EditText(this).apply {
+                    setText(captionOverlay?.text ?: ""); hint = "Escribe tu texto"
+                    setTextColor(Color.WHITE); setHintTextColor(Color.LTGRAY)
+                    setPadding(dp(12), dp(10), dp(12), dp(10))
+                    background = GradientDrawable().apply { setColor(Color.rgb(38, 35, 50)); cornerRadius = dp(8).toFloat() }
+                }
+                content.addView(editor)
+                chip("Aplicar texto a la vista previa") {
+                    val container = previewContainer ?: return@chip
+                    val caption = captionOverlay ?: TextView(this).also { captionOverlay = it; container.addView(it) }
+                    caption.text = editor.text.toString(); caption.textSize = 22f
+                    caption.setTextColor(Color.WHITE); caption.setShadowLayer(dp(3).toFloat(), 1f, 1f, Color.BLACK)
+                    caption.gravity = Gravity.CENTER; caption.setPadding(dp(8), dp(5), dp(8), dp(5))
+                    caption.layoutParams = FrameLayout.LayoutParams(-1, -2, Gravity.CENTER); caption.bringToFront()
+                }
+                content.addView(label("El texto aparece en la vista previa; falta renderizarlo en exportación.", 10f, Color.LTGRAY))
+            }
+            "Stickers" -> {
+                section("Pegatinas")
+                choices("⭐", "🔥", "❤️", "✨") {
+                    val container = previewContainer ?: return@choices
+                    val sticker = captionOverlay ?: TextView(this).also { captionOverlay = it; container.addView(it) }
+                    sticker.text = it; sticker.textSize = 42f; sticker.gravity = Gravity.CENTER
+                    sticker.setShadowLayer(dp(3).toFloat(), 1f, 1f, Color.BLACK); sticker.bringToFront()
+                }
+            }
+            "Lienzo" -> {
+                section("Relación de aspecto")
+                choices("Original", "9:16", "16:9", "1:1") {
+                    selectedAspect = it
+                    val frame = previewContainer ?: return@choices
+                    frame.layoutParams = frame.layoutParams.apply {
+                        height = when (it) { "9:16" -> dp(300); "16:9" -> dp(170); "1:1" -> dp(230); else -> dp(260) }
+                    }
+                    frame.requestLayout()
+                }
+            }
+        }
+        val dialog = android.app.AlertDialog.Builder(this).setView(scroll)
+            .setNegativeButton("Cerrar", null).setPositiveButton("Restablecer", null).create()
+        dialog.setOnShowListener {
+            dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                when (tool) {
+                    "Velocidad" -> { previewSpeed = 1f; applyPreviewSpeed() }
+                    "Volumen" -> { volumeLevel = 100; previewMuted = false; try { previewPlayer?.setVolume(1f, 1f) } catch (_: Exception) { } }
+                    "Filtros", "Ajustar" -> { brightnessLevel = 0; setPreviewTint(Color.TRANSPARENT) }
+                    "Animación" -> { preview.alpha = 1f; preview.scaleX = 1f; preview.scaleY = 1f }
+                    "Invertir" -> { previewRotation = 0f; previewMirrored = false; applyPreviewTransform() }
+                }
+            }
+        }
+        dialog.show()
+        dialog.window?.setLayout(-1, (resources.displayMetrics.heightPixels * 0.72f).toInt())
+    }
+
+    private fun setPreviewTint(color: Int) {
+        filterOverlay?.tag = color
+        filterOverlay?.setBackgroundColor(color)
+        filterOverlay?.bringToFront()
+        captionOverlay?.bringToFront()
+    }
+
+    private fun applyPreviewSpeed() {
+        if (Build.VERSION.SDK_INT < 23) { toast("La velocidad requiere Android 6 o superior."); return }
+        try {
+            previewPlayer?.let { it.playbackParams = it.playbackParams.setSpeed(previewSpeed) }
+            status.text = "Vista previa a " + "%.2f".format(previewSpeed) + "×."
+        } catch (_: Exception) { toast("No se pudo aplicar la velocidad.") }
+    }
+
+    private fun applyPreviewTransform() {
+        if (!::preview.isInitialized) return
+        preview.rotation = previewRotation
+        preview.scaleX = if (previewMirrored) -1f else 1f
+        preview.scaleY = 1f
+    }
+
+    private fun addPipPreview(uri: Uri) {
+        val container = previewContainer ?: return
+        pipPreview?.let { container.removeView(it) }
+        val pip = VideoView(this).apply {
+            setBackgroundColor(Color.BLACK); setVideoURI(uri)
+            setOnPreparedListener { player -> try { player.setVolume(0f, 0f) } catch (_: Exception) { }; start() }
+        }
+        container.addView(pip, FrameLayout.LayoutParams(dp(126), dp(84), Gravity.RIGHT or Gravity.TOP).apply {
+            setMargins(0, dp(12), dp(12), 0)
+        })
+        pipPreview = pip; pip.bringToFront(); captionOverlay?.bringToFront()
     }
 
     private fun showMoreTools() {
