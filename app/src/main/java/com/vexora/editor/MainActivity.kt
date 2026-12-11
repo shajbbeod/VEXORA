@@ -900,6 +900,7 @@ class MainActivity : Activity() {
                         try {
                             preview.seekTo(1)
                             preview.start()
+                            startMusicAt(currentPosition())
                         } catch (_: Exception) {
                             status.text = "No se pudo iniciar la reproducción."
                         }
@@ -932,6 +933,11 @@ class MainActivity : Activity() {
                     val current = currentPosition().coerceAtLeast(0)
                     timeline.progress = current.coerceAtMost(timeline.max)
                     position.text = "${clock(current)} / ${clock(durationMs)}"
+                    try {
+                        musicPlayer?.let { track ->
+                            if (track.isPlaying && kotlin.math.abs(track.currentPosition - current) > 450) track.seekTo(current)
+                        }
+                    } catch (_: Exception) { }
                     if (::filmstripScroll.isInitialized && !scrubbingFilmstrip && durationMs > 0) {
                         val maxOffset = (filmstripScroll.getChildAt(0)?.width ?: 0) - filmstripScroll.width
                         if (maxOffset > 0) {
@@ -1449,6 +1455,7 @@ class MainActivity : Activity() {
 
     private fun releasePreview() {
         previewPlayer = null
+        try { musicPlayer?.pause() } catch (_: Exception) { }
         try { if (::preview.isInitialized) preview.stopPlayback() } catch (_: Exception) { }
     }
 
