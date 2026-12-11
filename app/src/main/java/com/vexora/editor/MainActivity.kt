@@ -1553,10 +1553,11 @@ class MainActivity : Activity() {
                     val start = boundaries[index].toLong() * 1000L
                     val end = boundaries[index + 1].toLong() * 1000L
                     if (end <= start) continue
-                    temp = File(cacheDir, "vexora_split_${System.currentTimeMillis()}_${index}.mp4")
-                    remuxClip(input, temp, start, end)
-                    saveVideo(temp, "VEXORA_Parte_${index + 1}_${System.currentTimeMillis()}.mp4")
-                    temp.delete()
+                    val outputFile = File(cacheDir, "vexora_split_${System.currentTimeMillis()}_${index}.mp4")
+                    temp = outputFile
+                    remuxClip(input, outputFile, start, end)
+                    saveVideo(outputFile, "VEXORA_Parte_${index + 1}_${System.currentTimeMillis()}.mp4")
+                    outputFile.delete()
                     temp = null
                     completed++
                 }
