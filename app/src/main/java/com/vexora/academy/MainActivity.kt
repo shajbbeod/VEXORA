@@ -197,66 +197,103 @@ private fun Header() {
 
 @Composable
 private fun HomeScreen(done: Int, nextLesson: String, open: (String) -> Unit, courses: () -> Unit) {
+    val progress = (done.toFloat() / lessons.size).coerceIn(0f, 1f)
     Page {
         Header()
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Tu próxima gran edición empieza aquí.", color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold)
-            Text("Aprende desde cero, practica en tu editor móvil y mejora una técnica a la vez.", color = Muted, fontSize = 14.sp)
+        Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            Text("EDITA MEJOR. CREA SIN LÍMITES.", color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
+            Text("Tus ideas merecen una gran edición.", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 32.sp)
+            Text("Aprende técnicas reales para crear videos desde tu teléfono.", color = Muted, fontSize = 14.sp)
         }
-        Card(colors = CardDefaults.cardColors(containerColor = PanelAlt), shape = RoundedCornerShape(22.dp)) {
-            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("TU CAMINO COMO EDITOR", color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-                Text(if (done == 0) "Empieza con una base sólida." else "Sigue construyendo tus habilidades.", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                Text(done.toString() + " de " + lessons.size + " lecciones completadas", color = Muted, fontSize = 12.sp)
-                LinearProgressIndicator(progress = { done.toFloat() / lessons.size }, modifier = Modifier.fillMaxWidth(), color = Mint)
-                Button(onClick = { open(nextLesson) }, colors = ButtonDefaults.buttonColors(containerColor = Mint, contentColor = Ink)) {
-                    Text(if (done == 0) "Comenzar aprendizaje" else if (done == lessons.size) "Repasar primera clase" else "Continuar aprendiendo", fontWeight = FontWeight.Bold)
+        Card(colors = CardDefaults.cardColors(containerColor = PanelAlt), shape = RoundedCornerShape(24.dp)) {
+            Column(Modifier.fillMaxWidth().padding(19.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text("TU RUTA DE APRENDIZAJE", color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                    Text("${(progress * 100).toInt()}%", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                }
+                Text(if (done == 0) "Comienza desde cero" else "Vas construyendo tu nivel", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                Text("$done de ${lessons.size} lecciones completadas", color = Muted, fontSize = 12.sp)
+                LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().height(7.dp), color = Mint, trackColor = Panel)
+                Button(onClick = { open(nextLesson) }, modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = Mint, contentColor = Ink),
+                    shape = RoundedCornerShape(13.dp)) {
+                    Text(if (done == 0) "EMPEZAR A APRENDER  →" else if (done >= lessons.size) "REPASAR LECCIONES  →" else "CONTINUAR MI RUTA  →", fontWeight = FontWeight.Bold)
                 }
             }
         }
-        Heading("Explora VEXORA", "Aprende a tu ritmo")
-        listOf(
-            "Cursos por niveles" to "Desde principiante hasta avanzado",
-            "Tutoriales paso a paso" to "Aprende mirando y practicando",
-            "Consejos de edición" to "Pequeños cambios, mejores videos",
-            "Prácticas y retos" to "Aplica lo que acabas de aprender"
-        ).forEachIndexed { index, item ->
-            Card(Modifier.fillMaxWidth().clickable { if (index == 0) courses() else open(lessons[(index + 1).coerceAtMost(lessons.lastIndex)].id) },
-                colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(16.dp)) {
-                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("0" + (index + 1), color = Mint, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.width(14.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(item.first, color = Color.White, fontWeight = FontWeight.SemiBold)
-                        Text(item.second, color = Muted, fontSize = 12.sp)
-                    }
-                    Text("›", color = Mint, fontSize = 26.sp)
-                }
-            }
+        Heading("Explora por objetivo", "Elige qué quieres mejorar hoy")
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            HomeAction("Cursos", "Rutas por nivel", "▤", Modifier.weight(1f)) { courses() }
+            HomeAction("Técnicas", "Edición práctica", "✂", Modifier.weight(1f)) { open("cut") }
         }
-        Heading("Continúa aprendiendo", if (done == 0) "Una buena base hace la diferencia" else "La siguiente clase de tu ruta")
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            HomeAction("Audio y color", "Mejora el acabado", "♫", Modifier.weight(1f)) { open("color") }
+            HomeAction("Animación", "Keyframes y movimiento", "✧", Modifier.weight(1f)) { open("keyframes") }
+        }
+        Heading("Sigue aprendiendo", "Una lección recomendada para ti")
         LessonCard(lessons.firstOrNull { it.id == nextLesson } ?: lessons.first()) { open(nextLesson) }
-        InfoCard("CONSEJO RÁPIDO", "Antes de añadir efectos, organiza los clips, limpia el audio y revisa que la historia se entienda. Una edición clara empieza por lo esencial.")
+        Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(18.dp)) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("RETO VEXORA", color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                Text("Crea una edición de 15 segundos", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                Text("Usa tres clips, un título legible y música equilibrada. Practica con las herramientas que ya tienes.", color = Muted, fontSize = 12.sp)
+                TextButton(onClick = { open("story") }, contentPadding = PaddingValues(0.dp)) {
+                    Text("APRENDER A DAR RITMO  →", color = Mint, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+        InfoCard("CONSEJO DE HOY", "Primero cuenta bien tu historia. Después añade efectos: una edición clara siempre empieza con buenos cortes, audio equilibrado y un objetivo.")
+    }
+}
+
+@Composable
+private fun HomeAction(title: String, subtitle: String, symbol: String, modifier: Modifier = Modifier, click: () -> Unit) {
+    Card(modifier.clickable(onClick = click), colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(17.dp)) {
+        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Text(symbol, color = Mint, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+            Text(title, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Text(subtitle, color = Muted, fontSize = 10.sp)
+        }
     }
 }
 
 @Composable
 private fun CoursesScreen(open: (String) -> Unit) {
+    var selectedApp by rememberSaveable { mutableStateOf("Todas") }
+    val apps = listOf("Todas", "CapCut", "Alight Motion", "VN", "KineMaster", "PowerDirector")
+    val filtered = lessons.filter { selectedApp == "Todas" || it.app.contains(selectedApp, ignoreCase = true) }
     Page {
         Header()
         Text("Tu ruta de aprendizaje", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
-        Text("Avanza a tu ritmo. Cada nivel prepara las habilidades del siguiente.", color = Muted, fontSize = 13.sp)
+        Text("Filtra por aplicación y aprende a tu ritmo, desde lo esencial hasta técnicas avanzadas.", color = Muted, fontSize = 13.sp)
+        Heading("Elige tu editor", "Muestra las lecciones compatibles")
+        apps.chunked(3).forEach { rowApps ->
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                rowApps.forEach { app ->
+                    FilterChip(
+                        selected = selectedApp == app,
+                        onClick = { selectedApp = app },
+                        label = { Text(app, fontSize = 10.sp) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = Mint,
+                            selectedLabelColor = Ink,
+                            labelColor = Muted
+                        )
+                    )
+                }
+            }
+        }
+        Text("${filtered.size} lecciones disponibles", color = Mint, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
         listOf("Principiante", "Básico", "Intermedio", "Avanzado").forEach { level ->
-            val group = lessons.filter { it.level == level }
+            val group = filtered.filter { it.level == level }
             if (group.isNotEmpty()) {
                 Heading(level, group.size.toString() + " lección(es)")
                 group.forEach { LessonCard(it) { open(it.id) } }
             }
         }
-        Heading("Más aplicaciones", "Aprende herramientas móviles")
-        listOf("CapCut", "Alight Motion", "VN Video Editor", "KineMaster", "PowerDirector").forEach {
-            InfoCard(it, "Tutoriales organizados según las herramientas de cada editor")
-        }
+        if (filtered.isEmpty()) InfoCard("Próximamente", "Todavía no hay lecciones específicas para este editor. Estamos ampliando el catálogo.")
+        Heading("Editores compatibles", "Contenido para aprender en móvil")
+        Text("CapCut · Alight Motion · VN Video Editor · KineMaster · PowerDirector", color = Muted, fontSize = 12.sp)
     }
 }
 
