@@ -21,6 +21,9 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import androidx.media3.transformer.EditedMediaItem
+import androidx.media3.transformer.Effects
+import androidx.media3.effect.SpeedChangeEffect
+import androidx.media3.effect.ScaleAndRotateTransformation
 import androidx.media3.transformer.ExportException
 import androidx.media3.transformer.ExportResult
 import androidx.media3.transformer.Transformer
@@ -43,6 +46,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var startBar: SeekBar
     private lateinit var endBar: SeekBar
     private lateinit var exportButton: Button
+    private lateinit var speedLabel: TextView
+    private var playbackSpeed = 1.0f
+    private var rotationDegrees = 0
 
     private val pickVideo = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
@@ -114,6 +120,38 @@ class MainActivity : AppCompatActivity() {
             setOnSeekBarChangeListener(seekListener(false))
         }
         root.addView(endBar, matchWrap())
+        speedLabel = label("Velocidad: 1.0x")
+        root.addView(speedLabel)
+        val speedBar = SeekBar(this).apply {
+            max = 150
+            progress = 50
+            isEnabled = false
+            progressTintList = android.content.res.ColorStateList.valueOf(0xFFA78BFA.toInt())
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(bar: SeekBar?, progress: Int, fromUser: Boolean) {
+                    if (!fromUser) return
+                    playbackSpeed = 0.5f + progress / 100f
+                    speedLabel.text = "Velocidad: ${String.format(Locale.US, "%.2f", playbackSpeed)}x"
+                    player?.setPlaybackSpeed(playbackSpeed)
+                }
+                override fun onStartTrackingTouch(bar: SeekBar?) {}
+                override fun onStopTrackingTouch(bar: SeekBar?) {}
+            })
+        }
+        root.addView(speedBar, matchWrap())
+        val editTools = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val rotateButton = makeButton("Girar 90°") {
+            rotationDegrees = (rotationDegrees + 90) % 360
+            status.text = "Rotación de exportación: ${rotationDegrees}°"
+        }
+        editTools.addView(rotateButton, LinearLayout.LayoutParams(0, dp(50), 1f))
+        editTools.addView(makeButton("Velocidad normal") {
+            playbackSpeed = 1f
+            speedBar.progress = 50
+            player?.setPlaybackSpeed(1f)
+            speedLabel.text = "Velocidad: 1.00x"
+        }, LinearLayout.LayoutParams(0, dp(50), 1f))
+        root.addView(editTools)
         val controls = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         controls.addView(makeButton("Restablecer") { resetTrim() }, LinearLayout.LayoutParams(0, dp(50), 1f))
         exportButton = makeButton("Exportar MP4") { exportTrimmedVideo() }
@@ -163,6 +201,7 @@ class MainActivity : AppCompatActivity() {
         startBar.progress = 0
         endBar.progress = 1000
         exportButton.isEnabled = true
+        speedBarEnable(true)
         startLabel.text = "Inicio: ${formatTime(trimStartMs)}"
         endLabel.text = "Final: ${formatTime(trimEndMs)}"
         status.text = "Vídeo cargado · ${formatTime(durationMs)} · Ajusta inicio y final"
@@ -171,7 +210,7 @@ class MainActivity : AppCompatActivity() {
         player?.playWhenReady = true
     }
 
-    private fun resetTrim() {
+    private fun speedBarEnable(enabled: Boolean) {\n        speedLabel.isEnabled = enabled\n    }\n\n    private fun resetTrim() {
         if (sourceUri == null) return
         trimStartMs = 0L
         trimEndMs = durationMs
@@ -198,7 +237,7 @@ class MainActivity : AppCompatActivity() {
                     .setEndPositionMs(trimEndMs)
                     .build()
             ).build()
-        val edited = EditedMediaItem.Builder(clipped).build()
+        val videoEffects = mutableListOf<androidx.media3.common.Effect>()\n        if (playbackSpeed != 1.0f) videoEffects.add(SpeedChangeEffect(playbackSpeed))\n        if (rotationDegrees != 0) videoEffects.add(ScaleAndRotateTransformation.Builder().setRotationDegrees(rotationDegrees.toFloat()).build())\n        val edited = EditedMediaItem.Builder(clipped).setEffects(Effects(emptyList(), videoEffects)).build()
         val transformer = Transformer.Builder(this)
             .addListener(object : Transformer.Listener {
                 override fun onCompleted(composition: androidx.media3.transformer.Composition, exportResult: ExportResult) {
