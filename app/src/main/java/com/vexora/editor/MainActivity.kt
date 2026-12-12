@@ -975,6 +975,10 @@ class MainActivity : Activity() {
         trimStartMs = previous.first
         trimEndMs = previous.second
         refreshRange()
+        refreshFilmstripMarkers()
+        seekPreview(trimStartMs)
+        if (::timeline.isInitialized) timeline.progress = trimStartMs.coerceIn(0, timeline.max)
+        if (::position.isInitialized) position.text = "${clock(trimStartMs)} / ${clock(durationMs)}"
         toast("Cambio deshecho.")
     }
 
@@ -988,6 +992,10 @@ class MainActivity : Activity() {
         trimStartMs = next.first
         trimEndMs = next.second
         refreshRange()
+        refreshFilmstripMarkers()
+        seekPreview(trimStartMs)
+        if (::timeline.isInitialized) timeline.progress = trimStartMs.coerceIn(0, timeline.max)
+        if (::position.isInitialized) position.text = "${clock(trimStartMs)} / ${clock(durationMs)}"
         toast("Cambio restaurado.")
     }
 
