@@ -38,6 +38,8 @@ class MainActivity : Activity() {
     private var durationMs = 0
     private var trimStartMs = 0
     private var trimEndMs = 0
+    private val trimHistory = ArrayList<Pair<Int, Int>>()
+    private val trimRedoHistory = ArrayList<Pair<Int, Int>>()
     private var seeking = false
     private lateinit var preview: VideoView
     private lateinit var filmstrip: LinearLayout
@@ -332,6 +334,17 @@ class MainActivity : Activity() {
         top.addView(export, LinearLayout.LayoutParams(dp(92), dp(40)))
         root.addView(top)
 
+        // Controles compactos de historial, fuera del área de vista previa.
+        val historyBar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(4), dp(2), dp(4), dp(2))
+        }
+        historyBar.addView(label("HISTORIAL", 9f, Color.LTGRAY), LinearLayout.LayoutParams(0, dp(30), 1f))
+        historyBar.addView(action("↶") { undoTrim() }, LinearLayout.LayoutParams(dp(38), dp(30)).apply { setMargins(dp(3), 0, dp(3), 0) })
+        historyBar.addView(action("↷") { redoTrim() }, LinearLayout.LayoutParams(dp(38), dp(30)).apply { setMargins(dp(3), 0, 0, 0) })
+        root.addView(historyBar)
+
         root.addView(label("VISTA PREVIA", 10f, accent).apply { setPadding(dp(4), dp(8), 0, dp(4)) })
         val previewFrame = FrameLayout(this).apply {
             setBackgroundColor(Color.rgb(3, 3, 7))
@@ -524,9 +537,11 @@ class MainActivity : Activity() {
         root.addView(range)
         val trimActions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         trimActions.addView(action("Marcar inicio") {
+            recordTrimHistory()
             trimStartMs = currentPosition().coerceIn(0, trimEndMs); refreshRange()
         }, LinearLayout.LayoutParams(0, dp(39), 1f).apply { setMargins(0, 0, dp(4), 0) })
         trimActions.addView(action("Marcar final") {
+            recordTrimHistory()
             trimEndMs = currentPosition().coerceIn(trimStartMs, durationMs); refreshRange()
         }, LinearLayout.LayoutParams(0, dp(39), 1f).apply { setMargins(dp(4), 0, 0, 0) })
         root.addView(trimActions)
@@ -609,6 +624,8 @@ class MainActivity : Activity() {
                 durationMs = mp.duration.coerceAtLeast(1)
                 trimStartMs = 0
                 trimEndMs = durationMs
+                trimHistory.clear()
+                trimRedoHistory.clear()
                 timeline.max = durationMs
                 refreshRange()
                 position.text = "00:00 / ${clock(durationMs)}"
@@ -754,6 +771,38 @@ class MainActivity : Activity() {
     private fun clock(ms: Int): String {
         val seconds = (ms / 1000).coerceAtLeast(0)
         return "%02d:%02d".format(seconds / 60, seconds % 60)
+    }
+
+    private fun recordTrimHistory() {
+        trimHistory.add(trimStartMs to trimEndMs)
+        if (trimHistory.size > 50) trimHistory.removeAt(0)
+        trimRedoHistory.clear()
+    }
+
+    private fun undoTrim() {
+        if (trimHistory.isEmpty()) {
+            toast("No hay cambios para deshacer.")
+            return
+        }
+        trimRedoHistory.add(trimStartMs to trimEndMs)
+        val previous = trimHistory.removeAt(trimHistory.lastIndex)
+        trimStartMs = previous.first
+        trimEndMs = previous.second
+        refreshRange()
+        toast("Cambio deshecho.")
+    }
+
+    private fun redoTrim() {
+        if (trimRedoHistory.isEmpty()) {
+            toast("No hay cambios para rehacer.")
+            return
+        }
+        trimHistory.add(trimStartMs to trimEndMs)
+        val next = trimRedoHistory.removeAt(trimRedoHistory.lastIndex)
+        trimStartMs = next.first
+        trimEndMs = next.second
+        refreshRange()
+        toast("Cambio restaurado.")
     }
 
     private fun refreshRange() {
