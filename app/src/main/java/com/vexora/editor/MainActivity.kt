@@ -1555,6 +1555,7 @@ class MainActivity : Activity() {
 
     private var activeExportTransformer: androidx.media3.transformer.Transformer? = null
 
+    @OptIn(androidx.media3.common.util.UnstableApi::class)
     private fun exportTrim() {
         val input = sourceUri ?: return
         if (trimEndMs <= trimStartMs) {
