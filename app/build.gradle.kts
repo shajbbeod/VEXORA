@@ -15,7 +15,7 @@ android {
         versionName = "1.0-foundation"
     }
 
-    testOptions {\n        unitTests.isReturnDefaultValues = true\n    }\n\n    buildFeatures {
+    buildFeatures {
         viewBinding = false
     }
 
@@ -26,4 +26,8 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+}
+
+dependencies {
+    testImplementation("junit:junit:4.13.2")
 }
