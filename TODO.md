@@ -13,7 +13,7 @@
 - [ ] Línea de tiempo visual con miniaturas y pista de audio.
 - [ ] Dividir, duplicar, reordenar y eliminar clips.
 - [ ] Deshacer y rehacer cambios.
-- [ ] Ajuste de velocidad y reproducción inversa.
+- [x] Control de velocidad (0.50x–2.00x) en vista previa y exportación.\n- [ ] Reproducción inversa.
 
 ## Audio
 - [ ] Añadir música y efectos de sonido.
