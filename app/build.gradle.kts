@@ -11,8 +11,8 @@ android {
         applicationId = "com.vexora.editor"
         minSdk = 23
         targetSdk = 35
-        versionCode = 3
-        versionName = "1.2-editor"
+        versionCode = 4
+        versionName = "1.3-editor"
     }
 
     buildFeatures {
