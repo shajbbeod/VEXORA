@@ -22,7 +22,7 @@ class TimelineMathTest {
         val (left, right) = TimelineMath.split(ClipRange(0, 10_000), 4_000)
         assertEquals(ClipRange(0, 4_000), left)
         assertEquals(ClipRange(4_000, 10_000), right)
-        assertEquals(10_000, left.durationMs + right.durationMs)
+        assertEquals(10_000L, left.durationMs + right.durationMs)
     }
 
     @Test
