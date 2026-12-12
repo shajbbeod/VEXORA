@@ -8,7 +8,7 @@ VEXORA se considera terminada cuando se cumplen todos estos puntos:
 - [ ] Interfaz completa en español, usable con una mano, con estados vacíos, carga, progreso y errores claros.
 - [ ] Importar uno o varios videos desde galería/archivos; conservar permisos URI cuando el proveedor lo permita.
 - [ ] Reproductor de vista previa estable, sincronizado con una línea de tiempo real y selección de clip.
-- [ ] Cortar por rango y exportar montaje completo. El panel de clips ya permite seleccionar, dividir, eliminar y reordenar segmentos en la sesión; falta sincronizar la línea de tiempo visual y renderizar el montaje en la exportación.
+- [x] Seleccionar miniaturas de la línea de tiempo para marcar principio y final del recorte por toques consecutivos; mostrar límites visuales y actualizar la posición de vista previa.\n- [ ] Cortar por rango y exportar montaje completo. El panel de clips ya permite seleccionar, dividir, eliminar y reordenar segmentos en la sesión; falta sincronizar la línea de tiempo visual y renderizar el montaje en la exportación.
 - [ ] Composición de varios clips con continuidad y gestión de pistas.
 - [ ] Agregar y editar texto superpuesto con posición y duración (modelo de datos y validación implementados; UI y render pendientes).
 - [ ] Agregar pista musical, recortar audio y controlar volumen de video/audio (modelo y validación implementados; reproducción/mezcla pendiente).
