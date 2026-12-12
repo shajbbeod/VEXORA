@@ -66,6 +66,8 @@ class MainActivity : Activity() {
     private var previewMirrored = false
     private var volumeLevel = 100
     private var brightnessLevel = 0
+    private var animationScale = 1f
+    private var animationOpacity = 1f
     private var selectedAspect = "Original"
     private val projectStore by lazy { VexoraProjectStore(this) }
     private var activeProjectId: String? = null
@@ -525,7 +527,17 @@ class MainActivity : Activity() {
                 updatedAt = System.currentTimeMillis(),
                 musicUri = musicUri?.toString(),
                 musicVolume = musicVolume,
-                splitPointsMs = splitPointsMs.toList()
+                splitPointsMs = splitPointsMs.toList(),
+                previewSpeed = previewSpeed,
+                sourceVolume = volumeLevel,
+                muted = previewMuted,
+                rotation = previewRotation,
+                mirrored = previewMirrored,
+                brightness = brightnessLevel,
+                filterColor = filterOverlay?.tag as? Int ?: Color.TRANSPARENT,
+                caption = captionOverlay?.text?.toString() ?: "",
+                animationScale = animationScale,
+                animationOpacity = animationOpacity
             )
             projectStore.save(project)
             status.text = "Proyecto guardado en este dispositivo."
@@ -901,9 +913,31 @@ class MainActivity : Activity() {
                 trimEndMs = restore?.trimEndMs?.coerceIn(trimStartMs + 1, durationMs) ?: durationMs
                 selectedAspect = restore?.aspect ?: "Original"
                 musicVolume = restore?.musicVolume ?: 80
+                previewSpeed = restore?.previewSpeed ?: 1f
+                volumeLevel = restore?.sourceVolume ?: 100
+                previewMuted = restore?.muted ?: false
+                previewRotation = restore?.rotation ?: 0f
+                previewMirrored = restore?.mirrored ?: false
+                brightnessLevel = restore?.brightness ?: 0
+                animationScale = restore?.animationScale ?: 1f
+                animationOpacity = restore?.animationOpacity ?: 1f
                 splitPointsMs.clear()
                 splitPointsMs.addAll(restore?.splitPointsMs.orEmpty().filter { it in 1 until durationMs }.distinct().sorted())
                 applyAspectPreview()
+                applyPreviewTransform()
+                setPreviewTint(restore?.filterColor ?: Color.TRANSPARENT)
+                if (!restore?.caption.isNullOrBlank()) {
+                    val caption = TextView(this).apply {
+                        text = restore?.caption ?: ""
+                        textSize = 22f
+                        setTextColor(Color.WHITE)
+                        setShadowLayer(dp(3).toFloat(), 1f, 1f, Color.BLACK)
+                        gravity = Gravity.CENTER
+                        setPadding(dp(8), dp(5), dp(8), dp(5))
+                    }
+                    previewContainer?.addView(caption, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
+                    captionOverlay = caption
+                }
                 val savedMusic = restore?.musicUri?.let { Uri.parse(it) }
                 if (savedMusic != null && savedMusic != musicUri) loadMusicTrack(savedMusic, false)
                 projectToRestore = null
@@ -1226,6 +1260,7 @@ class MainActivity : Activity() {
                 slider("Volumen", 100, volumeLevel, "%") {
                     volumeLevel = it; previewMuted = it == 0
                     try { previewPlayer?.setVolume(it / 100f, it / 100f) } catch (_: Exception) { }
+                    saveCurrentProject()
                 }
                 chip("Silenciar / activar audio") {
                     previewMuted = !previewMuted; volumeLevel = if (previewMuted) 0 else 100
@@ -1253,7 +1288,7 @@ class MainActivity : Activity() {
                 section("Estilos de color", "El filtro se aplica como capa de color en la vista previa.")
                 listOf("Original" to Color.TRANSPARENT, "Cálido" to 0x44ff8a35, "Frío" to 0x443c8dff,
                     "Cine" to 0x553c235f, "Vintage" to 0x44b77a38, "B/N" to 0x55000000).forEach { preset ->
-                    chip(preset.first) { setPreviewTint(preset.second.toInt()); status.text = "Filtro " + preset.first + " aplicado." }
+                    chip(preset.first) { setPreviewTint(preset.second.toInt()); saveCurrentProject(); status.text = "Filtro " + preset.first + " aplicado." }
                 }
                 slider("Intensidad", 100, 55, "%") {
                     val base = (filterOverlay?.tag as? Int ?: Color.TRANSPARENT) and 0x00ffffff
@@ -1268,9 +1303,9 @@ class MainActivity : Activity() {
                     setPreviewTint(if (brightnessLevel >= 0) (alpha shl 24) or 0x00ffffff else (alpha shl 24))
                 }
                 slider("Rotación", 360, (previewRotation.toInt() + 360) % 360, "°") {
-                    previewRotation = it.toFloat(); applyPreviewTransform()
+                    previewRotation = it.toFloat(); applyPreviewTransform(); saveCurrentProject()
                 }
-                chip("Espejo horizontal") { previewMirrored = !previewMirrored; applyPreviewTransform() }
+                chip("Espejo horizontal") { previewMirrored = !previewMirrored; applyPreviewTransform(); saveCurrentProject() }
                 chip("Restablecer imagen") {
                     brightnessLevel = 0; previewRotation = 0f; previewMirrored = false
                     setPreviewTint(Color.TRANSPARENT); applyPreviewTransform()
@@ -1278,8 +1313,8 @@ class MainActivity : Activity() {
             }
             "Animación" -> {
                 section("Movimiento", "Ajusta escala y opacidad del clip en la vista previa.")
-                slider("Escala", 150, 100, "%") { preview.scaleX = it / 100f; preview.scaleY = it / 100f }
-                slider("Opacidad", 100, 100, "%") { preview.alpha = it / 100f }
+                slider("Escala", 150, 100, "%") { animationScale = it / 100f; preview.scaleX = animationScale; preview.scaleY = animationScale; saveCurrentProject() }
+                slider("Opacidad", 100, 100, "%") { animationOpacity = it / 100f; preview.alpha = animationOpacity; saveCurrentProject() }
                 choices("Suave", "Zoom", "Giro") {
                     when (it) {
                         "Suave" -> preview.alpha = 0.65f
@@ -1352,7 +1387,8 @@ class MainActivity : Activity() {
                 chip("Aplicar texto a la vista previa") {
                     val container = previewContainer ?: return@chip
                     val caption = captionOverlay ?: TextView(this).also { captionOverlay = it; container.addView(it) }
-                    caption.text = editor.text.toString(); caption.textSize = 22f
+                    caption.text = editor.text.toString().trim(); caption.textSize = 22f
+                    saveCurrentProject()
                     caption.setTextColor(Color.WHITE); caption.setShadowLayer(dp(3).toFloat(), 1f, 1f, Color.BLACK)
                     caption.gravity = Gravity.CENTER; caption.setPadding(dp(8), dp(5), dp(8), dp(5))
                     caption.layoutParams = FrameLayout.LayoutParams(-1, -2, Gravity.CENTER); caption.bringToFront()
@@ -1587,11 +1623,12 @@ class MainActivity : Activity() {
                 rotation = metadata.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)?.toIntOrNull() ?: 0
             } finally { metadata.release() }
             muxer = MediaMuxer(file.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
-            if (rotation != 0) muxer.setOrientationHint(rotation)
+            val outputRotation = ((rotation + previewRotation.toInt()) % 360 + 360) % 360
+            if (outputRotation != 0) muxer.setOrientationHint(outputRotation)
             for (index in 0 until extractor.trackCount) {
                 val format = extractor.getTrackFormat(index)
                 val mime = format.getString(MediaFormat.KEY_MIME) ?: continue
-                if (mime.startsWith("video/") || mime.startsWith("audio/")) {
+                if (mime.startsWith("video/") || (mime.startsWith("audio/") && volumeLevel > 0)) {
                     tracks[index] = muxer.addTrack(format)
                 }
             }
