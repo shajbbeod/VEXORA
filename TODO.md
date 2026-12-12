@@ -75,3 +75,8 @@ VEXORA se considera terminada cuando se cumplen todos estos puntos:
 - Al restaurar un estado, se actualiza la selección si el clip seleccionado ya no existe.
 - El historial de recorte y el historial de clips todavía son independientes; falta unificarlos y sincronizarlos con la línea de tiempo y la exportación.
 - Validación CI de este cambio pendiente.
+
+### 2026-12-12 — sincronización del historial de recorte
+- Corregido el refresco visual al deshacer y rehacer el recorte: ahora se actualizan los marcadores de miniaturas, el rango, la posición del reproductor y el cabezal de la línea de tiempo.
+- El historial de clips y el historial de recorte siguen siendo independientes; no se declara terminado el historial unificado.
+- Validación de compilación y pruebas automatizadas pendiente para este cambio.
