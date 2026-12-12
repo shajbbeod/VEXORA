@@ -8,7 +8,7 @@ VEXORA se considera terminada cuando se cumplen todos estos puntos:
 - [ ] Interfaz completa en español, usable con una mano, con estados vacíos, carga, progreso y errores claros.
 - [ ] Importar uno o varios videos desde galería/archivos; conservar permisos URI cuando el proveedor lo permita.
 - [ ] Reproductor de vista previa estable, sincronizado con una línea de tiempo real y selección de clip.
-- [ ] Cortar por rango, dividir en la posición actual, eliminar segmentos y reordenar clips (modelo de dominio implementado; falta conectarlo a la interfaz y exportación).
+- [ ] Cortar por rango y exportar montaje completo. El panel de clips ya permite seleccionar, dividir, eliminar y reordenar segmentos en la sesión; falta sincronizar la línea de tiempo visual y renderizar el montaje en la exportación.
 - [ ] Composición de varios clips con continuidad y gestión de pistas.
 - [ ] Agregar y editar texto superpuesto con posición y duración (modelo de datos y validación implementados; UI y render pendientes).
 - [ ] Agregar pista musical, recortar audio y controlar volumen de video/audio (modelo y validación implementados; reproducción/mezcla pendiente).
@@ -35,7 +35,7 @@ VEXORA se considera terminada cuando se cumplen todos estos puntos:
 - [x] Suite JVM inicial añadida para recorte, división y eliminación de rangos (resultado CI pendiente de confirmar).
 - [ ] No existe Gradle Wrapper en el repositorio; CI usa Gradle 8.9 instalado por setup-gradle.
 - [ ] El código actual usa Android Views/VideoView; no está migrado a Jetpack Compose/Media3.
-- [ ] Dividir, eliminar, reordenar, composición de varios clips, texto, música, filtros y volumen no están integrados de extremo a extremo.
+- [ ] La selección/división/eliminación/reordenamiento ya tienen controles conectados al modelo de proyecto en la sesión; aún no se reflejan en la pista visual de miniaturas ni en el archivo exportado. Composición multipista, texto, música, filtros y volumen siguen pendientes.
 - [ ] No se ha verificado el flujo completo en un dispositivo real.
 
 ## Plan incremental
@@ -62,3 +62,9 @@ VEXORA se considera terminada cuando se cumplen todos estos puntos:
 - No se pudo ejecutar Gradle localmente porque el entorno de trabajo no pudo resolver `github.com` y no tiene checkout local del repositorio.
 - Añadido `EditorProject.kt`: modelo de clips, split/remove/move, overlays de texto, pista de audio, volumen, ajustes de imagen e historial undo/redo limitado.
 - Añadidas pruebas para el modelo, orden de clips, división, historial y validaciones. Resultado CI pendiente.
+
+### 2026-12-12 — primera integración de clips en el editor
+- Añadido un panel de clips de proyecto con selección visual, división en la posición actual, eliminación con protección del último clip y reordenamiento anterior/siguiente.
+- Las operaciones actualizan el modelo de proyecto y su historial interno; todavía no se conectan al render/exportación ni sustituyen la pista visual de miniaturas original.
+- Los accesos rápidos Dividir y Eliminar ya no anuncian que la función está en desarrollo y remiten al panel funcional.
+- Pendiente: validar compilación CI y probar interacción en un Android real; no marcar la edición multipista como terminada hasta completar sincronización y exportación.
