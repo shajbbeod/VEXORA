@@ -1306,7 +1306,7 @@ class MainActivity : Activity() {
                 }
             }
             "Ajustar" -> {
-                section("Imagen", "Ajustes rápidos de previsualización.")
+                section("Imagen", "Brillo, giro y espejo se procesan al exportar el MP4.")
                 slider("Brillo", 100, brightnessLevel + 50, "%") {
                     brightnessLevel = it - 50
                     val alpha = kotlin.math.abs(brightnessLevel) * 2
@@ -1351,7 +1351,7 @@ class MainActivity : Activity() {
                 chip("Eliminar todos los marcadores") { clearSplitPoints() }
             }
             "Invertir" -> {
-                section("Transformación", "Gira o refleja el vídeo en la vista previa.")
+                section("Transformación", "El giro y el espejo se incorporan al MP4 exportado.")
                 chip("Girar 90°") { previewRotation = (previewRotation + 90f) % 360f; applyPreviewTransform() }
                 chip("Girar 180°") { previewRotation = (previewRotation + 180f) % 360f; applyPreviewTransform() }
                 chip("Espejo horizontal") { previewMirrored = !previewMirrored; applyPreviewTransform() }
@@ -1404,7 +1404,7 @@ class MainActivity : Activity() {
                     caption.gravity = Gravity.CENTER; caption.setPadding(dp(8), dp(5), dp(8), dp(5))
                     caption.layoutParams = FrameLayout.LayoutParams(-1, -2, Gravity.CENTER); caption.bringToFront()
                 }
-                content.addView(label("El texto aparece en la vista previa; falta renderizarlo en exportación.", 10f, Color.LTGRAY))
+                content.addView(label("El texto se incorpora al MP4 exportado.", 10f, Color.LTGRAY))
             }
             "Stickers" -> {
                 section("Pegatinas")
@@ -1553,6 +1553,8 @@ class MainActivity : Activity() {
             "Fragmento: ${clock(trimStartMs)} – ${clock(trimEndMs)}"
     }
 
+    private var activeExportTransformer: androidx.media3.transformer.Transformer? = null
+
     private fun exportTrim() {
         val input = sourceUri ?: return
         if (trimEndMs <= trimStartMs) {
@@ -1560,25 +1562,43 @@ class MainActivity : Activity() {
             return
         }
         export.isEnabled = false
-        status.text = "Exportando… Mantén VEXORA abierto."
-        val startUs = trimStartMs * 1000L
-        val endUs = trimEndMs * 1000L
-        worker.execute {
-            var temp: File? = null
-            try {
-                temp = File(cacheDir, "vexora_${System.currentTimeMillis()}.mp4")
-                remuxClip(input, temp, startUs, endUs)
-                saveVideo(temp)
+        status.text = "Renderizando MP4 con tus ajustes…"
+        val output = File(cacheDir, "vexora_render_${System.currentTimeMillis()}.mp4")
+        try {
+            activeExportTransformer = VexoraExportEngine(this).export(
+                source = input,
+                destination = output,
+                startMs = trimStartMs,
+                endMs = trimEndMs,
+                brightness = brightnessLevel,
+                rotation = previewRotation,
+                mirrored = previewMirrored,
+                caption = captionOverlay?.text?.toString().orEmpty(),
+                muted = previewMuted || volumeLevel <= 0
+            ) { result ->
                 runOnUiThread {
-                    status.text = "Exportado en la galería: Movies/VEXORA."
-                    export.isEnabled = true
+                    activeExportTransformer = null
+                    result.onSuccess { rendered ->
+                        try {
+                            saveVideo(rendered)
+                            status.text = "Video renderizado y guardado en Movies/VEXORA."
+                        } catch (error: Exception) {
+                            status.text = "El render terminó, pero no se pudo guardar: ${error.message ?: "error"}"
+                        } finally {
+                            rendered.delete()
+                            export.isEnabled = true
+                        }
+                    }.onFailure { error ->
+                        output.delete()
+                        status.text = "Falló el render: ${error.message ?: "formato no compatible"}"
+                        export.isEnabled = true
+                    }
                 }
-            } catch (error: Exception) {
-                runOnUiThread {
-                    status.text = "No se pudo exportar: ${error.message ?: "archivo incompatible"}"
-                    export.isEnabled = true
-                }
-            } finally { temp?.delete() }
+            }
+        } catch (error: Exception) {
+            output.delete()
+            status.text = "No se pudo iniciar el render: ${error.message ?: "error"}"
+            export.isEnabled = true
         }
     }
 
