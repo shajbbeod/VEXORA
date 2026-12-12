@@ -13,7 +13,7 @@ VEXORA se considera terminada cuando se cumplen todos estos puntos:
 - [ ] Agregar y editar texto superpuesto con posición y duración (modelo de datos y validación implementados; UI y render pendientes).
 - [ ] Agregar pista musical, recortar audio y controlar volumen de video/audio (modelo y validación implementados; reproducción/mezcla pendiente).
 - [ ] Filtros básicos: brillo, contraste y blanco/negro, visibles en la previsualización y aplicados al archivo exportado (modelo de ajustes implementado; procesamiento pendiente).
-- [ ] Historial de deshacer/rehacer para todas las operaciones editables principales, no solo para el recorte (motor de historial de proyecto implementado y probado en CI; integración con UI pendiente).
+- [ ] Historial unificado para todas las operaciones editables. El panel de clips ya tiene deshacer/rehacer para split, delete y reorder; el historial de recorte sigue separado.
 - [ ] Exportar MP4, mostrar progreso, gestionar cancelación/errores y guardar correctamente en Movies/VEXORA mediante MediaStore.
 - [ ] Validar archivos dañados/no compatibles y espacio insuficiente sin bloquear la interfaz ni dejar archivos incompletos.
 - [ ] Pruebas unitarias para línea de tiempo, operaciones de edición, historial y validaciones; pruebas de integración para importación/exportación cuando el entorno lo permita.
@@ -68,3 +68,10 @@ VEXORA se considera terminada cuando se cumplen todos estos puntos:
 - Las operaciones actualizan el modelo de proyecto y su historial interno; todavía no se conectan al render/exportación ni sustituyen la pista visual de miniaturas original.
 - Los accesos rápidos Dividir y Eliminar ya no anuncian que la función está en desarrollo y remiten al panel funcional.
 - Pendiente: validar compilación CI y probar interacción en un Android real; no marcar la edición multipista como terminada hasta completar sincronización y exportación.
+
+
+### 2026-12-12 — historial visible para edición de clips
+- Añadidos controles independientes de deshacer/rehacer en el panel de clips, conectados al historial del proyecto.
+- Al restaurar un estado, se actualiza la selección si el clip seleccionado ya no existe.
+- El historial de recorte y el historial de clips todavía son independientes; falta unificarlos y sincronizarlos con la línea de tiempo y la exportación.
+- Validación CI de este cambio pendiente.
