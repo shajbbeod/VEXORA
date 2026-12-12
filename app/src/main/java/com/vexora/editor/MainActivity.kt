@@ -511,7 +511,7 @@ class MainActivity : Activity() {
             }.show()
     }
 
-    private fun saveCurrentProject() {
+    private fun saveCurrentProject(showToast: Boolean = true) {
         val uri = sourceUri ?: run { toast("Primero importa un vídeo."); return }
         if (durationMs <= 0) { toast("Espera a que termine de cargar el vídeo."); return }
         try {
@@ -541,7 +541,7 @@ class MainActivity : Activity() {
             )
             projectStore.save(project)
             status.text = "Proyecto guardado en este dispositivo."
-            toast("Proyecto guardado.")
+            if (showToast) toast("Proyecto guardado.")
         } catch (error: Exception) {
             status.text = "No se pudo guardar: ${error.message ?: "error"}"
         }
@@ -1249,10 +1249,10 @@ class MainActivity : Activity() {
             "Velocidad" -> {
                 section("Velocidad de reproducción", "La velocidad se aplica a la vista previa. El archivo exportado conserva la velocidad original por ahora.")
                 slider("Velocidad", 175, ((previewSpeed - 0.25f) * 100).toInt(), "×") {
-                    previewSpeed = (0.25f + it / 100f).coerceIn(0.25f, 2f); applyPreviewSpeed()
+                    previewSpeed = (0.25f + it / 100f).coerceIn(0.25f, 2f); applyPreviewSpeed(); saveCurrentProject(false)
                 }
                 choices("0.5×", "1×", "1.5×", "2×") {
-                    previewSpeed = it.removeSuffix("×").toFloat(); applyPreviewSpeed()
+                    previewSpeed = it.removeSuffix("×").toFloat(); applyPreviewSpeed(); saveCurrentProject(false)
                 }
             }
             "Volumen" -> {
@@ -1260,7 +1260,7 @@ class MainActivity : Activity() {
                 slider("Volumen", 100, volumeLevel, "%") {
                     volumeLevel = it; previewMuted = it == 0
                     try { previewPlayer?.setVolume(it / 100f, it / 100f) } catch (_: Exception) { }
-                    saveCurrentProject()
+                    saveCurrentProject(false)
                 }
                 chip("Silenciar / activar audio") {
                     previewMuted = !previewMuted; volumeLevel = if (previewMuted) 0 else 100
@@ -1288,7 +1288,7 @@ class MainActivity : Activity() {
                 section("Estilos de color", "El filtro se aplica como capa de color en la vista previa.")
                 listOf("Original" to Color.TRANSPARENT, "Cálido" to 0x44ff8a35, "Frío" to 0x443c8dff,
                     "Cine" to 0x553c235f, "Vintage" to 0x44b77a38, "B/N" to 0x55000000).forEach { preset ->
-                    chip(preset.first) { setPreviewTint(preset.second.toInt()); saveCurrentProject(); status.text = "Filtro " + preset.first + " aplicado." }
+                    chip(preset.first) { setPreviewTint(preset.second.toInt()); saveCurrentProject(false); status.text = "Filtro " + preset.first + " aplicado." }
                 }
                 slider("Intensidad", 100, 55, "%") {
                     val base = (filterOverlay?.tag as? Int ?: Color.TRANSPARENT) and 0x00ffffff
@@ -1301,11 +1301,12 @@ class MainActivity : Activity() {
                     brightnessLevel = it - 50
                     val alpha = kotlin.math.abs(brightnessLevel) * 2
                     setPreviewTint(if (brightnessLevel >= 0) (alpha shl 24) or 0x00ffffff else (alpha shl 24))
+                    saveCurrentProject(false)
                 }
                 slider("Rotación", 360, (previewRotation.toInt() + 360) % 360, "°") {
-                    previewRotation = it.toFloat(); applyPreviewTransform(); saveCurrentProject()
+                    previewRotation = it.toFloat(); applyPreviewTransform(); saveCurrentProject(false)
                 }
-                chip("Espejo horizontal") { previewMirrored = !previewMirrored; applyPreviewTransform(); saveCurrentProject() }
+                chip("Espejo horizontal") { previewMirrored = !previewMirrored; applyPreviewTransform(); saveCurrentProject(false) }
                 chip("Restablecer imagen") {
                     brightnessLevel = 0; previewRotation = 0f; previewMirrored = false
                     setPreviewTint(Color.TRANSPARENT); applyPreviewTransform()
@@ -1313,8 +1314,8 @@ class MainActivity : Activity() {
             }
             "Animación" -> {
                 section("Movimiento", "Ajusta escala y opacidad del clip en la vista previa.")
-                slider("Escala", 150, 100, "%") { animationScale = it / 100f; preview.scaleX = animationScale; preview.scaleY = animationScale; saveCurrentProject() }
-                slider("Opacidad", 100, 100, "%") { animationOpacity = it / 100f; preview.alpha = animationOpacity; saveCurrentProject() }
+                slider("Escala", 150, 100, "%") { animationScale = it / 100f; preview.scaleX = animationScale; preview.scaleY = animationScale; saveCurrentProject(false) }
+                slider("Opacidad", 100, 100, "%") { animationOpacity = it / 100f; preview.alpha = animationOpacity; saveCurrentProject(false) }
                 choices("Suave", "Zoom", "Giro") {
                     when (it) {
                         "Suave" -> preview.alpha = 0.65f
