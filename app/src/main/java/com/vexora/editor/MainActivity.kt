@@ -487,7 +487,7 @@ class MainActivity : Activity() {
     private fun showExportSettings() {
         android.app.AlertDialog.Builder(this)
             .setTitle("Exportación")
-            .setMessage("La exportación disponible conserva la resolución, el códec y la frecuencia de imagen del vídeo original. Actualmente puedes recortar el fragmento y guardarlo como MP4 en Movies/VEXORA.")
+            .setMessage("La exportación actual recorta el vídeo y conserva sus pistas compatibles. También aplica la rotación y omite el audio original si lo silencias. Los filtros, textos, stickers, PIP, velocidad, mezcla de música y proporción todavía requieren el motor de renderizado para quedar incorporados al MP4.")
             .setPositiveButton("Entendido", null).show()
     }
 
@@ -540,8 +540,10 @@ class MainActivity : Activity() {
                 animationOpacity = animationOpacity
             )
             projectStore.save(project)
-            status.text = "Proyecto guardado en este dispositivo."
-            if (showToast) toast("Proyecto guardado.")
+            if (showToast) {
+                status.text = "Proyecto guardado en este dispositivo."
+                toast("Proyecto guardado.")
+            }
         } catch (error: Exception) {
             status.text = "No se pudo guardar: ${error.message ?: "error"}"
         }
@@ -925,6 +927,10 @@ class MainActivity : Activity() {
                 splitPointsMs.addAll(restore?.splitPointsMs.orEmpty().filter { it in 1 until durationMs }.distinct().sorted())
                 applyAspectPreview()
                 applyPreviewTransform()
+                applyPreviewSpeed()
+                preview.scaleX = if (previewMirrored) -animationScale else animationScale
+                preview.scaleY = animationScale
+                preview.alpha = animationOpacity
                 setPreviewTint(restore?.filterColor ?: Color.TRANSPARENT)
                 if (!restore?.caption.isNullOrBlank()) {
                     val caption = TextView(this).apply {
@@ -1484,9 +1490,9 @@ class MainActivity : Activity() {
         android.app.AlertDialog.Builder(this).setTitle("Más herramientas")
             .setItems(options) { _, which ->
                 when (which) {
-                    0 -> toast("La pista de audio adicional está pendiente de integración.")
-                    1 -> toast("La pista de texto está pendiente de integración.")
-                    2 -> toast("Los formatos de lienzo están pendientes de integración.")
+                    0 -> showToolCenter("Volumen")
+                    1 -> showToolCenter("Texto")
+                    2 -> showToolCenter("Lienzo")
                     3 -> exportTrim()
                 }
             }.show()
