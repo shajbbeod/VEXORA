@@ -10,6 +10,8 @@ El repositorio contiene una primera versión Android basada en vistas tradiciona
 
 Consulta [TODO.md](TODO.md) para el criterio de terminado y el estado detallado.
 
+Al deshacer o rehacer un recorte, la interfaz vuelve a sincronizar los límites visuales, la vista previa y el cabezal de la línea de tiempo. El historial general de todas las herramientas todavía está pendiente.
+
 ## Requisitos
 
 - Android 8.0 (API 26) o superior como objetivo mínimo del proyecto.
