@@ -6,7 +6,7 @@ VEXORA es un proyecto de editor de video para Android (Kotlin). El objetivo es o
 
 El repositorio contiene una primera versión Android basada en vistas tradicionales, `VideoView`, `MediaExtractor`, `MediaMuxer` y `MediaStore`. Incluye selección de un video, vista previa, miniaturas, línea de tiempo básica, marcadores de recorte, historial limitado a esos marcadores y exportación básica.
 
-**Importante:** esta base todavía no equivale al editor completo descrito en el plan. Dividir/eliminar/reordenar clips, unir varios videos, texto, música, filtros, control de volumen e historial general todavía requieren implementación y pruebas. La migración a Jetpack Compose y Media3 (ExoPlayer/Transformer) está pendiente; no se afirma que ya estén integrados.
+**Importante:** esta base todavía no equivale al editor completo descrito en el plan. La sesión de edición ya permite seleccionar, dividir, eliminar y reordenar segmentos, con deshacer/rehacer para esas operaciones. Esos segmentos aún no están sincronizados con la pista visual ni se unen al exportar. Unir varios videos, texto, música, filtros, control de volumen e historial unificado todavía requieren implementación y pruebas. La migración a Jetpack Compose y Media3 (ExoPlayer/Transformer) está pendiente; no se afirma que ya estén integrados.
 
 Consulta [TODO.md](TODO.md) para el criterio de terminado y el estado detallado.
 
