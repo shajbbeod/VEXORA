@@ -15,7 +15,7 @@ android {
         versionName = "1.0-foundation"
     }
 
-    buildFeatures {
+    testOptions {\n        unitTests.isReturnDefaultValues = true\n    }\n\n    buildFeatures {
         viewBinding = false
     }
 
