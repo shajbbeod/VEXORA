@@ -7,21 +7,25 @@
 - [x] Añadir búsqueda.
 - [x] Guardar favoritos y progreso local.
 - [x] Añadir instrucciones, consejos y prácticas.
-- [ ] Ejecutar compilación Android y revisar el APK.
 
-## Etapa 2 — Experiencia audiovisual
-- [ ] Integrar reproductor de video por lección.
-- [ ] Añadir demostraciones originales y capturas explicativas.
-- [ ] Añadir controles de reproducción y pantalla completa.
+## Etapa 2 — Experiencia de aprendizaje
+- [x] Ampliar el catálogo a 14 lecciones desde principiante hasta avanzado.
+- [x] Mejorar el inicio para continuar automáticamente con la siguiente lección pendiente.
+- [x] Ampliar la búsqueda para incluir pasos y ejercicios.
+- [x] Hacer explícito que los videos demostrativos aún no están disponibles.
+- [ ] Añadir videos demostrativos reales, originales y con controles de reproducción.
+- [ ] Añadir imágenes/capturas anotadas para explicar las herramientas de cada editor.
 
 ## Etapa 3 — Academia completa
-- [ ] Ampliar cursos de CapCut, Alight Motion, VN, KineMaster y PowerDirector.
-- [ ] Añadir cuestionarios y retos prácticos.
+- [ ] Crear rutas de aprendizaje específicas para CapCut, Alight Motion, VN, KineMaster y PowerDirector.
+- [ ] Añadir cuestionarios con retroalimentación.
+- [ ] Añadir retos prácticos por nivel y proyectos guiados.
 - [ ] Añadir filtros por aplicación, nivel y duración.
-- [ ] Mejorar seguimiento del aprendizaje.
+- [ ] Mejorar seguimiento del aprendizaje con objetivos y estadísticas.
 
 ## Etapa 4 — Calidad y publicación
-- [ ] Pruebas de navegación y persistencia.
+- [ ] Ejecutar compilación Android y revisar el APK de esta versión.
+- [ ] Probar navegación, búsqueda, favoritos y progreso en un dispositivo Android.
 - [ ] Revisar accesibilidad y tamaños de pantalla.
 - [ ] Optimizar rendimiento y tamaño del APK.
 - [ ] Preparar versión de lanzamiento.
