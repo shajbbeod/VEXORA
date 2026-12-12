@@ -47,6 +47,8 @@ class MainActivity : Activity() {
     private lateinit var filmstrip: LinearLayout
     private lateinit var filmstripScroll: HorizontalScrollView
     private var scrubbingFilmstrip = false
+    private var nextThumbnailMarkIsStart = true
+    private val filmstripThumbs = ArrayList<ImageView>()
     private var syncingFilmstrip = false
     private val thumbnailWorker = Executors.newSingleThreadExecutor()
     private lateinit var status: TextView
@@ -741,6 +743,7 @@ class MainActivity : Activity() {
                 durationMs = mp.duration.coerceAtLeast(1)
                 trimStartMs = 0
                 trimEndMs = durationMs
+                nextThumbnailMarkIsStart = true
                 trimHistory.clear()
                 trimRedoHistory.clear()
                 projectHistory = EditorHistory()
@@ -855,18 +858,24 @@ class MainActivity : Activity() {
                     return@runOnUiThread
                 }
                 filmstrip.removeAllViews()
+                filmstripThumbs.clear()
                 if (bitmaps.isEmpty()) {
                     filmstrip.addView(label("Clip de vídeo", 11f, Color.WHITE))
                 } else {
-                    bitmaps.forEach { bitmap ->
+                    bitmaps.forEachIndexed { index, bitmap ->
                         val thumb = ImageView(this).apply {
                             scaleType = ImageView.ScaleType.CENTER_CROP
                             setImageBitmap(bitmap)
+                            isClickable = true
+                            isFocusable = true
+                            setOnClickListener { markTrimFromThumbnail(index) }
                         }
+                        filmstripThumbs.add(thumb)
                         filmstrip.addView(thumb, LinearLayout.LayoutParams(dp(62), dp(54)).apply {
                             setMargins(dp(1), 0, dp(1), 0)
                         })
                     }
+                    refreshFilmstripMarkers()
                 }
                 filmstripScroll.post {
                     if (sourceUri == uri && filmstrip.childCount > 0) {
@@ -880,6 +889,58 @@ class MainActivity : Activity() {
         }
         } catch (_: java.util.concurrent.RejectedExecutionException) {
             // La actividad se está cerrando; no se inicia trabajo nuevo.
+        }
+    }
+
+    private fun markTrimFromThumbnail(index: Int) {
+        if (filmstripThumbs.isEmpty() || durationMs <= 0) return
+        val tappedTime = if (filmstripThumbs.size == 1) 0
+            else (durationMs.toLong() * index / (filmstripThumbs.size - 1)).toInt()
+
+        recordTrimHistory()
+        if (nextThumbnailMarkIsStart) {
+            trimStartMs = tappedTime.coerceIn(0, (durationMs - 1).coerceAtLeast(0))
+            if (trimEndMs <= trimStartMs) trimEndMs = durationMs
+            nextThumbnailMarkIsStart = false
+            toast("Principio marcado: ${clock(trimStartMs)}. Toca otra miniatura para marcar el final.")
+        } else {
+            val selectedEnd = tappedTime.coerceIn(1, durationMs)
+            if (selectedEnd > trimStartMs) {
+                trimEndMs = selectedEnd
+            } else {
+                val previousStart = trimStartMs
+                trimStartMs = selectedEnd.coerceAtMost((durationMs - 1).coerceAtLeast(0))
+                trimEndMs = previousStart.coerceAtLeast(trimStartMs + 1)
+            }
+            nextThumbnailMarkIsStart = true
+            toast("Fragmento marcado: ${clock(trimStartMs)} – ${clock(trimEndMs)}")
+        }
+        refreshRange()
+        refreshFilmstripMarkers()
+        seekPreview(tappedTime)
+        if (::timeline.isInitialized) timeline.progress = tappedTime.coerceIn(0, timeline.max)
+        if (::position.isInitialized) position.text = "${clock(tappedTime)} / ${clock(durationMs)}"
+        try { if (::preview.isInitialized) preview.pause() } catch (_: Exception) { }
+    }
+
+    private fun refreshFilmstripMarkers() {
+        if (filmstripThumbs.isEmpty() || durationMs <= 0) return
+        val lastIndex = (filmstripThumbs.size - 1).coerceAtLeast(1)
+        filmstripThumbs.forEachIndexed { index, thumb ->
+            val time = (durationMs.toLong() * index / lastIndex).toInt()
+            val isStart = kotlin.math.abs(time - trimStartMs) <= durationMs / lastIndex / 2
+            val isEnd = kotlin.math.abs(time - trimEndMs) <= durationMs / lastIndex / 2
+            val stroke = when {
+                isStart -> Color.rgb(0, 220, 150)
+                isEnd -> Color.rgb(255, 170, 55)
+                else -> Color.TRANSPARENT
+            }
+            thumb.setPadding(dp(2), dp(2), dp(2), dp(2))
+            thumb.background = GradientDrawable().apply {
+                setColor(Color.TRANSPARENT)
+                cornerRadius = dp(4).toFloat()
+                setStroke(dp(if (isStart || isEnd) 3 else 0), stroke)
+            }
         }
     }
 
