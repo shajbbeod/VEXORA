@@ -12,7 +12,6 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.effect.Brightness
 import androidx.media3.effect.OverlayEffect
 import androidx.media3.effect.ScaleAndRotateTransformation
-import androidx.media3.effect.StaticOverlaySettings
 import androidx.media3.effect.TextOverlay
 import androidx.media3.transformer.EditedMediaItem
 import androidx.media3.transformer.Effects
@@ -72,11 +71,7 @@ class VexoraExportEngine(context: Context) {
                     Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
                 )
             }
-            val settings = StaticOverlaySettings.Builder()
-                .setOverlayFrameAnchor(0f, -0.82f)
-                .setBackgroundFrameAnchor(0f, -0.82f)
-                .build()
-            videoEffects.add(OverlayEffect(listOf(TextOverlay.createStaticTextOverlay(text, settings))))
+            videoEffects.add(OverlayEffect(listOf(TextOverlay.createStaticTextOverlay(text))))
         }
 
         val editedItem = EditedMediaItem.Builder(mediaItem)
