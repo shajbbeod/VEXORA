@@ -576,14 +576,14 @@ class MainActivity : Activity() {
                 setOnClickListener {
                     when (index) {
                         0 -> toast("Editar clip seleccionado.")
-                        1 -> toast("Dividir clips: función en desarrollo.")
+                        1 -> toast("Divide el clip desde el panel Clips del proyecto.")
                         2 -> toast("Usa Marcar inicio y Marcar final para recortar.")
                         3 -> toast("Velocidad: función en desarrollo.")
                         4 -> toast("Volumen: función en desarrollo.")
                         5 -> toast("Animación: función en desarrollo.")
                         6 -> toast("Filtros: función en desarrollo.")
                         7 -> toast("Ajustes: función en desarrollo.")
-                        8 -> toast("Eliminar clip: función en desarrollo.")
+                        8 -> toast("Elimina el clip desde el panel Clips del proyecto.")
                         9 -> toast("Invertir vídeo: función en desarrollo.")
                         10 -> toast("PIP: función en desarrollo.")
                         else -> toast("Más herramientas próximamente.")
