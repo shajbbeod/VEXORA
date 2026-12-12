@@ -2,17 +2,24 @@
 
 VEXORA es una aplicación Android educativa para aprender edición de video desde el celular, desde nivel principiante hasta avanzado.
 
-## Primera entrega
-- Inicio con ruta de aprendizaje.
-- Cursos agrupados por nivel.
-- Catálogo inicial de lecciones.
-- Búsqueda de tutoriales.
-- Lecciones con instrucciones paso a paso, consejos y prácticas.
+## Funciones actuales
+- Inicio con progreso y acceso directo a la siguiente lección pendiente.
+- Catálogo de 14 lecciones agrupadas por nivel.
+- Búsqueda por título, aplicación, nivel, conceptos, pasos y ejercicios.
+- Guías paso a paso con consejos y prácticas.
 - Favoritos y progreso guardados localmente.
-- Espacios preparados para integrar demostraciones en video.
+- Interfaz oscura con acento verde menta, diseñada para pantallas móviles.
+
+## Contenido incluido
+Fundamentos de línea de tiempo, cortes y divisiones, música y volumen, textos y subtítulos, velocidad, keyframes, composición, transiciones, corrección de color, limpieza de voz, capas, exportación, ritmo narrativo y animación con curvas.
 
 ## Aplicaciones
-CapCut, Alight Motion, VN Video Editor, KineMaster, PowerDirector y otras herramientas móviles.
+Las lecciones incluyen ejemplos para CapCut, Alight Motion, VN Video Editor, KineMaster y PowerDirector. La disponibilidad y el nombre de cada herramienta pueden variar según la versión y la aplicación.
+
+## Limitaciones conocidas
+- Las lecciones son actualmente guías escritas; todavía no hay videos demostrativos integrados.
+- Aún faltan cuestionarios, filtros avanzados y rutas completas independientes para cada aplicación.
+- El progreso se guarda localmente en el dispositivo.
 
 ## Tecnología
 Kotlin, Jetpack Compose, Material 3, Android SDK 35 y Java 17.
@@ -23,4 +30,4 @@ Con Android SDK 35 y Gradle 8.9 instalado: `gradle assembleDebug`.
 El APK se genera en `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Estado
-Primera base de la academia en desarrollo. Los videos demostrativos reales se incorporarán por lección en una siguiente etapa; la guía escrita y las prácticas iniciales ya están incluidas.
+La academia inicial está en desarrollo. La compilación y las pruebas de esta actualización deben confirmarse en GitHub Actions antes de distribuir un APK nuevo.
