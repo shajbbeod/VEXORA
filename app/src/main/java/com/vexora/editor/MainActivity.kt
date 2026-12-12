@@ -944,6 +944,7 @@ class MainActivity : Activity() {
                     previewContainer?.addView(caption, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
                     captionOverlay = caption
                 }
+                try { mp.setVolume(if (previewMuted) 0f else volumeLevel / 100f, if (previewMuted) 0f else volumeLevel / 100f) } catch (_: Exception) { }
                 val savedMusic = restore?.musicUri?.let { Uri.parse(it) }
                 if (savedMusic != null && savedMusic != musicUri) loadMusicTrack(savedMusic, false)
                 projectToRestore = null
@@ -1152,9 +1153,11 @@ class MainActivity : Activity() {
 
     private fun togglePreviewVolume() {
         previewMuted = !previewMuted
+        volumeLevel = if (previewMuted) 0 else 100
         val volume = if (previewMuted) 0f else 1f
         try { previewPlayer?.setVolume(volume, volume) } catch (_: Exception) { }
-        status.text = if (previewMuted) "Audio silenciado en la vista previa." else "Audio de vista previa activado."
+        saveCurrentProject(false)
+        status.text = if (previewMuted) "Audio silenciado en la vista previa y en la próxima exportación." else "Audio de vista previa activado."
     }
 
 
@@ -1275,6 +1278,7 @@ class MainActivity : Activity() {
                 slider("Volumen de música", 100, musicVolume, "%") {
                     musicVolume = it
                     try { musicPlayer?.setVolume(it / 100f, it / 100f) } catch (_: Exception) { }
+                    saveCurrentProject(false)
                 }
                 chip("Quitar pista de música") {
                     try { musicPlayer?.stop(); musicPlayer?.release() } catch (_: Exception) { }
