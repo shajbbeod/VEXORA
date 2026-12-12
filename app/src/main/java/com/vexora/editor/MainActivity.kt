@@ -125,7 +125,6 @@ class MainActivity : AppCompatActivity() {
         val speedBar = SeekBar(this).apply {
             max = 150
             progress = 50
-            isEnabled = false
             progressTintList = android.content.res.ColorStateList.valueOf(0xFFA78BFA.toInt())
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(bar: SeekBar?, progress: Int, fromUser: Boolean) {
@@ -201,7 +200,6 @@ class MainActivity : AppCompatActivity() {
         startBar.progress = 0
         endBar.progress = 1000
         exportButton.isEnabled = true
-        speedBarEnable(true)
         startLabel.text = "Inicio: ${formatTime(trimStartMs)}"
         endLabel.text = "Final: ${formatTime(trimEndMs)}"
         status.text = "Vídeo cargado · ${formatTime(durationMs)} · Ajusta inicio y final"
@@ -210,7 +208,7 @@ class MainActivity : AppCompatActivity() {
         player?.playWhenReady = true
     }
 
-    private fun speedBarEnable(enabled: Boolean) {\n        speedLabel.isEnabled = enabled\n    }\n\n    private fun resetTrim() {
+    private fun resetTrim() {
         if (sourceUri == null) return
         trimStartMs = 0L
         trimEndMs = durationMs
@@ -237,7 +235,10 @@ class MainActivity : AppCompatActivity() {
                     .setEndPositionMs(trimEndMs)
                     .build()
             ).build()
-        val videoEffects = mutableListOf<androidx.media3.common.Effect>()\n        if (playbackSpeed != 1.0f) videoEffects.add(SpeedChangeEffect(playbackSpeed))\n        if (rotationDegrees != 0) videoEffects.add(ScaleAndRotateTransformation.Builder().setRotationDegrees(rotationDegrees.toFloat()).build())\n        val edited = EditedMediaItem.Builder(clipped).setEffects(Effects(emptyList(), videoEffects)).build()
+        val videoEffects = mutableListOf<androidx.media3.common.Effect>()
+        if (playbackSpeed != 1.0f) videoEffects.add(SpeedChangeEffect(playbackSpeed))
+        if (rotationDegrees != 0) videoEffects.add(ScaleAndRotateTransformation.Builder().setRotationDegrees(rotationDegrees.toFloat()).build())
+        val edited = EditedMediaItem.Builder(clipped).setEffects(Effects(emptyList(), videoEffects)).build()
         val transformer = Transformer.Builder(this)
             .addListener(object : Transformer.Listener {
                 override fun onCompleted(composition: androidx.media3.transformer.Composition, exportResult: ExportResult) {
