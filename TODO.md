@@ -32,15 +32,15 @@ VEXORA se considera terminada cuando se cumplen todos estos puntos:
 - [x] Guardado en MediaStore.
 - [x] Controles de deshacer/rehacer para los marcadores de recorte (no para el resto del editor).
 - [x] GitHub Actions compila y publica el APK debug como artefacto (estado histórico comprobado).
-- [ ] No existe todavía una suite de pruebas.
-- [ ] No existe Gradle Wrapper en el repositorio.
+- [x] Suite JVM inicial añadida para recorte, división y eliminación de rangos (resultado CI pendiente de confirmar).
+- [ ] No existe Gradle Wrapper en el repositorio; CI usa Gradle 8.9 instalado por setup-gradle.
 - [ ] El código actual usa Android Views/VideoView; no está migrado a Jetpack Compose/Media3.
 - [ ] Dividir, eliminar, reordenar, composición de varios clips, texto, música, filtros y volumen no están implementados de extremo a extremo.
 - [ ] No se ha verificado el flujo completo en un dispositivo real.
 
 ## Plan incremental
 
-1. **Base reproducible:** documentar estado y supuestos; configurar CI para ejecutar tests y assembleDebug; asegurar minSdk API 26.
+1. **Base reproducible:** documentación, CI con tests y assembleDebug, minSdk API 26 y primeras pruebas de lógica temporal añadidos; falta confirmar el resultado del workflow.
 2. **Arquitectura multimedia:** migrar progresivamente a Jetpack Compose y Media3 (ExoPlayer para preview y Transformer para exportación). Mantener la app compilable en cada paso.
 3. **Modelo de proyecto:** clips, pistas, rangos temporales, orden, overlays, audio y ajustes; separar lógica de UI y probarla.
 4. **Edición principal:** selección, trim, split, delete, reorder, varios clips y sincronización timeline/reproductor.
@@ -55,4 +55,8 @@ VEXORA se considera terminada cuando se cumplen todos estos puntos:
 - Inspeccionados estructura, configuración Gradle, manifiesto, workflow y MainActivity.
 - Detectado que el proyecto actual es una implementación inicial basada en Android Views, no Compose/Media3.
 - Detectados controles de herramientas que solo muestran avisos, ausencia de pruebas y ausencia de Gradle Wrapper.
-- Próximo paso: CI debe ejecutar `test` además de `assembleDebug`; documentar supuestos y el estado real.
+- README y TODO actualizados; CI ahora ejecuta `test` antes de `assembleDebug`.
+- minSdk actualizado de API 23 a API 26.
+- Añadido `TimelineMath` con validación de rangos, división y eliminación, más seis pruebas JVM.
+- Resultado de GitHub Actions para los commits nuevos: en ejecución al actualizar este registro; no marcar como aprobado hasta consultar el resultado final.
+- No se pudo ejecutar Gradle localmente porque el entorno de trabajo no pudo resolver `github.com` y no tiene checkout local del repositorio.
