@@ -62,7 +62,47 @@ private val lessons = listOf(
         "Los fotogramas clave permiten animar posición, escala y otros valores con el tiempo.",
         listOf("Selecciona una capa o clip compatible.", "Coloca el indicador en el punto inicial.", "Activa el control de fotograma clave.", "Avanza en el tiempo y cambia posición o escala.", "Reproduce la animación y ajusta el movimiento."),
         "Comienza con dos keyframes y movimientos pequeños; después añade precisión.",
-        "Anima un texto para que entre desde un lado y termine centrado.")
+        "Anima un texto para que entre desde un lado y termine centrado."),
+    Lesson("framing", "Encuadre y composición", "CapCut · VN · KineMaster", "Principiante", "5 min",
+        "Organiza lo que aparece en pantalla para dirigir la atención hacia el sujeto principal.",
+        listOf("Abre la vista previa del clip.", "Activa la cuadrícula si tu editor la incluye.", "Ubica el sujeto sin pegarlo siempre al borde.", "Deja espacio hacia donde mira o se mueve.", "Revisa que el horizonte y los elementos importantes estén bien colocados."),
+        "Un encuadre sencillo y claro suele funcionar mejor que uno lleno de elementos.",
+        "Graba el mismo objeto desde tres encuadres y compara cuál comunica mejor."),
+    Lesson("transitions", "Transiciones limpias", "CapCut · VN · Alight Motion", "Básico", "6 min",
+        "Conecta dos clips sin distraer al espectador de lo que está sucediendo.",
+        listOf("Coloca dos clips consecutivos.", "Abre el control de transición entre ellos.", "Prueba primero un fundido sencillo.", "Ajusta la duración para que no interrumpa la acción.", "Compara la transición con un corte directo."),
+        "No necesitas una transición llamativa en cada corte; la continuidad es lo más importante.",
+        "Crea una secuencia de cuatro clips y utiliza como máximo dos transiciones discretas."),
+    Lesson("color", "Corrección de color básica", "CapCut · VN · PowerDirector", "Intermedio", "8 min",
+        "Equilibra luz, contraste y temperatura para que la imagen se vea natural y consistente.",
+        listOf("Abre los ajustes de imagen del clip.", "Corrige primero la exposición.", "Ajusta el contraste sin perder detalle.", "Corrige la temperatura si la imagen se ve demasiado fría o cálida.", "Compara antes y después y repite ajustes coherentes en clips similares."),
+        "Haz cambios pequeños: subir todos los controles al máximo no mejora la imagen.",
+        "Corrige tres clips grabados en el mismo lugar para que parezcan parte de una sola escena."),
+    Lesson("voice", "Limpiar y equilibrar la voz", "CapCut · VN · KineMaster", "Básico", "7 min",
+        "Haz que la voz se entienda y mantenga un volumen estable durante el video.",
+        listOf("Escucha el audio original con auriculares.", "Baja la música mientras haya diálogo.", "Prueba la reducción de ruido si hay ruido constante.", "Ajusta el volumen para evitar saltos entre frases.", "Escucha el resultado también desde el altavoz del teléfono."),
+        "La claridad de la voz importa más que añadir muchos efectos.",
+        "Graba una frase, añade música suave y comprueba que cada palabra se entienda."),
+    Lesson("overlays", "Capas, imágenes y stickers", "CapCut · Alight Motion · KineMaster", "Intermedio", "8 min",
+        "Añade elementos sobre el video y controla cuándo aparecen y desaparecen.",
+        listOf("Importa tu video principal.", "Añade una imagen como superposición o capa.", "Ajusta su tamaño y posición en la vista previa.", "Recorta su duración en la línea de tiempo.", "Comprueba que no tape información importante."),
+        "Mantén alineados los elementos y evita llenar la pantalla de stickers.",
+        "Crea una etiqueta de texto que aparezca unos segundos y luego desaparezca."),
+    Lesson("export", "Exportar con buena calidad", "CapCut · VN · PowerDirector", "Intermedio", "6 min",
+        "Elige ajustes de exportación adecuados para compartir tu video.",
+        listOf("Abre las opciones de exportación.", "Elige la resolución según el material original y el destino.", "Mantén una frecuencia de fotogramas coherente con el proyecto.", "Comprueba que tengas espacio disponible.", "Reproduce el archivo exportado para revisar imagen y sonido."),
+        "Exportar a más resolución no recupera detalles que no existen en el original.",
+        "Exporta una prueba y revisa que no haya cortes, audio bajo ni textos fuera de pantalla."),
+    Lesson("story", "Dar ritmo y contar una historia", "CapCut · VN · KineMaster", "Intermedio", "9 min",
+        "Ordena tus planos para que el video tenga inicio, desarrollo y cierre.",
+        listOf("Define en una frase qué quieres comunicar.", "Elige un plano inicial que presente la idea.", "Ordena los clips para que cada uno aporte información.", "Elimina pausas que no añadan nada.", "Termina con una imagen o frase que cierre la idea."),
+        "Antes de añadir efectos, comprueba que la secuencia se entienda sin explicaciones.",
+        "Crea una historia de 20 segundos con inicio, desarrollo y cierre."),
+    Lesson("keyframes-motion", "Animar con keyframes y curvas", "Alight Motion · CapCut", "Avanzado", "10 min",
+        "Mejora el movimiento de textos y objetos controlando cómo aceleran y frenan.",
+        listOf("Selecciona una capa compatible.", "Crea un keyframe en la posición inicial.", "Avanza en el tiempo y cambia posición o escala.", "Abre el control de curvas o suavizado si está disponible.", "Prueba una entrada suave y revisa el resultado."),
+        "Los movimientos cortos y consistentes suelen verse más profesionales.",
+        "Anima un título con entrada suave, pausa y salida.")
 )
 
 private val tabs = listOf("Inicio", "Cursos", "Buscar", "Guardados", "Perfil")
@@ -124,7 +164,7 @@ private fun VexoraApp() {
                 LessonDetail(current, saved.contains(current.id), completed.contains(current.id),
                     { lessonId = null }, { toggleSave(current.id) }, { complete(current.id) })
             } else when (tab) {
-                "Inicio" -> HomeScreen(completed.size, { lessonId = it }, { tab = "Cursos" })
+                "Inicio" -> HomeScreen(completed.size, lessons.firstOrNull { it.id !in completed }?.id ?: "start", { lessonId = it }, { tab = "Cursos" })
                 "Cursos" -> CoursesScreen { lessonId = it }
                 "Buscar" -> SearchScreen(query, { query = it }) { lessonId = it }
                 "Guardados" -> SavedScreen(lessons.filter { saved.contains(it.id) }) { lessonId = it }
@@ -156,21 +196,21 @@ private fun Header() {
 }
 
 @Composable
-private fun HomeScreen(done: Int, open: (String) -> Unit, courses: () -> Unit) {
+private fun HomeScreen(done: Int, nextLesson: String, open: (String) -> Unit, courses: () -> Unit) {
     Page {
         Header()
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Aprende. Practica. Crea.", color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold)
-            Text("Domina la edición de video desde tu celular, paso a paso.", color = Muted, fontSize = 14.sp)
+            Text("Tu próxima gran edición empieza aquí.", color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold)
+            Text("Aprende desde cero, practica en tu editor móvil y mejora una técnica a la vez.", color = Muted, fontSize = 14.sp)
         }
         Card(colors = CardDefaults.cardColors(containerColor = PanelAlt), shape = RoundedCornerShape(22.dp)) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("TU CAMINO COMO EDITOR", color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-                Text("Cada gran editor comenzó aprendiendo lo básico.", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Text(if (done == 0) "Empieza con una base sólida." else "Sigue construyendo tus habilidades.", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                 Text(done.toString() + " de " + lessons.size + " lecciones completadas", color = Muted, fontSize = 12.sp)
-                LinearProgressIndicator(progress = done.toFloat() / lessons.size, modifier = Modifier.fillMaxWidth(), color = Mint)
-                Button(onClick = { open("start") }, colors = ButtonDefaults.buttonColors(containerColor = Mint, contentColor = Ink)) {
-                    Text("Comenzar primera clase", fontWeight = FontWeight.Bold)
+                LinearProgressIndicator(progress = { done.toFloat() / lessons.size }, modifier = Modifier.fillMaxWidth(), color = Mint)
+                Button(onClick = { open(nextLesson) }, colors = ButtonDefaults.buttonColors(containerColor = Mint, contentColor = Ink)) {
+                    Text(if (done == 0) "Comenzar aprendizaje" else if (done == lessons.size) "Repasar primera clase" else "Continuar aprendiendo", fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -194,8 +234,9 @@ private fun HomeScreen(done: Int, open: (String) -> Unit, courses: () -> Unit) {
                 }
             }
         }
-        Heading("Continúa aprendiendo", "Tu primera lección")
-        LessonCard(lessons.first()) { open(lessons.first().id) }
+        Heading("Continúa aprendiendo", if (done == 0) "Una buena base hace la diferencia" else "La siguiente clase de tu ruta")
+        LessonCard(lessons.firstOrNull { it.id == nextLesson } ?: lessons.first()) { open(nextLesson) }
+        InfoCard("CONSEJO RÁPIDO", "Antes de añadir efectos, organiza los clips, limpia el audio y revisa que la historia se entienda. Una edición clara empieza por lo esencial.")
     }
 }
 
@@ -221,7 +262,10 @@ private fun CoursesScreen(open: (String) -> Unit) {
 
 @Composable
 private fun SearchScreen(query: String, change: (String) -> Unit, open: (String) -> Unit) {
-    val found = lessons.filter { (it.title + it.app + it.level + it.summary).contains(query, ignoreCase = true) }
+    val found = lessons.filter { lesson ->
+        (lesson.title + lesson.app + lesson.level + lesson.summary + lesson.steps.joinToString(" ") + lesson.practice)
+            .contains(query.trim(), ignoreCase = true)
+    }
     Page {
         Header()
         Text("Encuentra una lección", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
@@ -272,15 +316,9 @@ private fun LessonDetail(lesson: Lesson, isSaved: Boolean, isDone: Boolean, back
         Text(lesson.summary, color = Color.White, fontSize = 15.sp)
         Card(colors = CardDefaults.cardColors(containerColor = PanelAlt), shape = RoundedCornerShape(18.dp)) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("VIDEO TUTORIAL", color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-                Box(Modifier.fillMaxWidth().height(150.dp).background(Ink, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("▶", color = Mint, fontSize = 38.sp)
-                        Text("Demostración audiovisual", color = Color.White, fontWeight = FontWeight.SemiBold)
-                        Text("El video de esta clase se incorporará en la siguiente etapa.", color = Muted, fontSize = 10.sp)
-                    }
-                }
-                Text("Mientras tanto, sigue la guía escrita y practica en tu editor.", color = Muted, fontSize = 11.sp)
+                Text("RECURSO DE LA CLASE", color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                Text("Guía práctica disponible", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                Text("Esta lección incluye instrucciones, un consejo y un ejercicio para practicar directamente en tu editor. Los videos demostrativos se añadirán cuando estén preparados.", color = Muted, fontSize = 12.sp)
             }
         }
         Heading("Paso a paso", lesson.steps.size.toString() + " pasos")
