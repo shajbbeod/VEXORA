@@ -43,7 +43,7 @@ app/build/outputs/apk/debug/app-debug.apk
 
 El APK de depuración es para pruebas; no es una publicación firmada para Play Store.
 
-## Permisos y almacenamiento
+## Selección de rango desde miniaturas\n\nEn la tira de miniaturas, el primer toque marca el inicio y el segundo marca el final del fragmento. Los límites se resaltan visualmente y la vista previa salta a la posición tocada. Los controles de recorte manual siguen disponibles.\n\n## Permisos y almacenamiento
 
 La importación usa el selector del sistema (`ACTION_OPEN_DOCUMENT`) para que el usuario elija el video sin solicitar acceso general a todos sus archivos. La exportación usa MediaStore. En Android 10 o superior guarda en `Movies/VEXORA`.
 
