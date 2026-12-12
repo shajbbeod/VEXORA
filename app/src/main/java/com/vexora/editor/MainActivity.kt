@@ -626,6 +626,26 @@ class MainActivity : Activity() {
             } else toast("Este clip ya está al final.")
         }, LinearLayout.LayoutParams(0, dp(34), 1f).apply { setMargins(dp(4), dp(4), 0, 0) })
         clipControls.addView(reorderActions)
+        val clipHistoryActions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        clipHistoryActions.addView(action("↶ Deshacer clip") {
+            if (projectHistory.undo()) {
+                if (projectHistory.current.clips.none { it.id == selectedClipId }) {
+                    selectedClipId = projectHistory.current.clips.minByOrNull { it.order }?.id
+                }
+                refreshClipList()
+                toast("Edición de clips deshecha.")
+            } else toast("No hay ediciones de clips para deshacer.")
+        }, LinearLayout.LayoutParams(0, dp(34), 1f).apply { setMargins(0, dp(4), dp(4), 0) })
+        clipHistoryActions.addView(action("↷ Rehacer clip") {
+            if (projectHistory.redo()) {
+                if (projectHistory.current.clips.none { it.id == selectedClipId }) {
+                    selectedClipId = projectHistory.current.clips.minByOrNull { it.order }?.id
+                }
+                refreshClipList()
+                toast("Edición de clips restaurada.")
+            } else toast("No hay ediciones de clips para rehacer.")
+        }, LinearLayout.LayoutParams(0, dp(34), 1f).apply { setMargins(dp(4), dp(4), 0, 0) })
+        clipControls.addView(clipHistoryActions)
         root.addView(clipControls, LinearLayout.LayoutParams(-1, -2).apply {
             setMargins(0, dp(4), 0, dp(5))
         })
