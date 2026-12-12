@@ -11,8 +11,8 @@ android {
         applicationId = "com.vexora.editor"
         minSdk = 23
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0-alpha"
+        versionCode = 4
+        versionName = "1.3-editor"
     }
 
     buildFeatures {
@@ -26,4 +26,10 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+}
+
+dependencies {
+    implementation("androidx.media3:media3-common:1.5.1")
+    implementation("androidx.media3:media3-effect:1.5.1")
+    implementation("androidx.media3:media3-transformer:1.5.1")
 }

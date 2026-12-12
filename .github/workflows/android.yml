@@ -2,6 +2,8 @@ name: Build VEXORA APK
 
 on:
   push:
+    branches: [ "main", "editor-tools-stage1" ]
+  pull_request:
     branches: [ "main" ]
   workflow_dispatch:
 
