@@ -1437,8 +1437,25 @@ class MainActivity : Activity() {
                 }
             }
         }
+        dialog.setCanceledOnTouchOutside(true)
         dialog.show()
-        dialog.window?.setLayout(-1, (resources.displayMetrics.heightPixels * 0.72f).toInt())
+        // Panel compacto anclado abajo: mantiene visible la vista previa y reduce
+        // la zona que tapa de la línea de tiempo mientras se ajusta una herramienta.
+        dialog.window?.apply {
+            setLayout(-1, (resources.displayMetrics.heightPixels * 0.44f).toInt())
+            setGravity(Gravity.BOTTOM)
+            setBackgroundDrawable(GradientDrawable().apply {
+                setColor(Color.rgb(15, 14, 23))
+                cornerRadii = floatArrayOf(
+                    dp(18).toFloat(), dp(18).toFloat(),
+                    dp(18).toFloat(), dp(18).toFloat(),
+                    0f, 0f, 0f, 0f
+                )
+                setStroke(dp(1), Color.rgb(83, 68, 111))
+            })
+            addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+            attributes = attributes.apply { dimAmount = 0.18f }
+        }
     }
 
     private fun setPreviewTint(color: Int) {
