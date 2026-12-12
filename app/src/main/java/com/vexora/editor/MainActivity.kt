@@ -1,6 +1,8 @@
 package com.vexora.editor
 
-import android.Manifest\nimport android.app.Activity\nimport android.content.pm.PackageManager
+import android.Manifest
+import android.app.Activity
+import android.content.pm.PackageManager
 import android.content.ContentValues
 import android.content.Intent
 import android.graphics.Color
@@ -51,7 +53,8 @@ class MainActivity : Activity() {
     private lateinit var position: TextView
     private lateinit var range: TextView
     private lateinit var timeline: SeekBar
-    private lateinit var export: TextView\n    private var waitingForStoragePermission = false
+    private lateinit var export: TextView
+    private var waitingForStoragePermission = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
