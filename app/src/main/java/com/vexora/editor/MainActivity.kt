@@ -55,6 +55,9 @@ class MainActivity : Activity() {
     private lateinit var timeline: SeekBar
     private lateinit var export: TextView
     private var waitingForStoragePermission = false
+    private var projectHistory = EditorHistory()
+    private var selectedClipId: String? = null
+    private var nextClipNumber = 1
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -536,6 +539,97 @@ class MainActivity : Activity() {
         }
         root.addView(panel, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, dp(5), 0, dp(6)) })
 
+        val clipControls = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(7), dp(6), dp(7), dp(6))
+            background = GradientDrawable().apply {
+                setColor(Color.rgb(19, 18, 29))
+                cornerRadius = dp(12).toFloat()
+                setStroke(dp(1), Color.rgb(62, 42, 91))
+            }
+        }
+        clipControls.addView(label("CLIPS DEL PROYECTO", 10f, accent))
+        val clipList = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        clipControls.addView(HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            addView(clipList)
+        })
+        fun refreshClipList() {
+            clipList.removeAllViews()
+            if (projectHistory.current.clips.isEmpty()) {
+                clipList.addView(label("Sin clips", 11f, Color.LTGRAY))
+                return
+            }
+            projectHistory.current.clips.sortedBy { it.order }.forEach { clip ->
+                val selected = clip.id == selectedClipId
+                clipList.addView(action("${if (selected) "● " else ""}Clip ${clip.order + 1} · ${clock(clip.durationMs.toInt())}") {
+                    selectedClipId = clip.id
+                    seekPreview(clip.sourceStartMs.toInt())
+                    refreshClipList()
+                }.apply {
+                    background = GradientDrawable().apply {
+                        setColor(if (selected) Color.rgb(92, 48, 155) else Color.rgb(43, 40, 55))
+                        cornerRadius = dp(8).toFloat()
+                    }
+                }, LinearLayout.LayoutParams(-2, dp(38)).apply { setMargins(0, 0, dp(5), 0) })
+            }
+        }
+        val clipActions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        clipActions.addView(action("✂ Dividir aquí") {
+            val clip = projectHistory.current.clips.firstOrNull { it.id == selectedClipId }
+            if (clip == null) toast("Selecciona un clip.")
+            else {
+                val splitAt = currentPosition().toLong() - clip.sourceStartMs
+                try {
+                    val rightId = "clip_${nextClipNumber++}"
+                    projectHistory.apply { it.splitClip(clip.id, splitAt, rightId) }
+                    selectedClipId = rightId
+                    refreshClipList()
+                    toast("Clip dividido en dos segmentos.")
+                } catch (error: IllegalArgumentException) {
+                    toast(error.message ?: "Coloca el cursor dentro del clip.")
+                }
+            }
+        }, LinearLayout.LayoutParams(0, dp(38), 1f).apply { setMargins(0, 0, dp(4), 0) })
+        clipActions.addView(action("Eliminar") {
+            val id = selectedClipId
+            if (id == null) toast("Selecciona un clip.")
+            else if (projectHistory.current.clips.size <= 1) toast("El proyecto debe conservar al menos un clip.")
+            else {
+                projectHistory.apply { it.removeClip(id) }
+                selectedClipId = projectHistory.current.clips.minByOrNull { it.order }?.id
+                refreshClipList()
+                toast("Clip eliminado del montaje.")
+            }
+        }, LinearLayout.LayoutParams(0, dp(38), 1f))
+        clipControls.addView(clipActions)
+        val reorderActions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        reorderActions.addView(action("← Mover") {
+            val id = selectedClipId
+            val clips = projectHistory.current.clips.sortedBy { it.order }
+            val index = clips.indexOfFirst { it.id == id }
+            if (index > 0) {
+                projectHistory.apply { it.moveClip(id!!, index - 1) }
+                refreshClipList()
+            } else toast("Este clip ya está al principio.")
+        }, LinearLayout.LayoutParams(0, dp(34), 1f).apply { setMargins(0, dp(4), dp(4), 0) })
+        reorderActions.addView(action("Mover →") {
+            val id = selectedClipId
+            val clips = projectHistory.current.clips.sortedBy { it.order }
+            val index = clips.indexOfFirst { it.id == id }
+            if (index >= 0 && index < clips.lastIndex) {
+                projectHistory.apply { it.moveClip(id!!, index + 1) }
+                refreshClipList()
+            } else toast("Este clip ya está al final.")
+        }, LinearLayout.LayoutParams(0, dp(34), 1f).apply { setMargins(dp(4), dp(4), 0, 0) })
+        clipControls.addView(reorderActions)
+        root.addView(clipControls, LinearLayout.LayoutParams(-1, -2).apply {
+            setMargins(0, dp(4), 0, dp(5))
+        })
+
         range = label("Fragmento: 00:00 – 00:00", 11f, accent)
         root.addView(range)
         val trimActions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -629,6 +723,14 @@ class MainActivity : Activity() {
                 trimEndMs = durationMs
                 trimHistory.clear()
                 trimRedoHistory.clear()
+                projectHistory = EditorHistory()
+                val initialClipId = "clip_0"
+                projectHistory.apply {
+                    it.addClip(EditorClip(initialClipId, uri.toString(), 0L, durationMs.toLong(), 0))
+                }
+                selectedClipId = initialClipId
+                nextClipNumber = 1
+                refreshClipList()
                 timeline.max = durationMs
                 refreshRange()
                 position.text = "00:00 / ${clock(durationMs)}"
