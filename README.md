@@ -5,6 +5,8 @@ VEXORA es una aplicación Android educativa para aprender edición de video desd
 ## Funciones actuales
 - Inicio con progreso y acceso directo a la siguiente lección pendiente.
 - Catálogo de 14 lecciones agrupadas por nivel, con filtros combinables por aplicación, nivel y duración.
+- Resumen de filtros y botón «Ver tutoriales» para aplicar la búsqueda.
+- Resultados agrupados por nivel y alternativas del catálogo cuando no hay coincidencias; no se inventan lecciones.
 - Búsqueda por título, aplicación, nivel, conceptos, pasos y ejercicios.
 - Guías paso a paso con consejos y prácticas.
 - Favoritos y progreso guardados localmente.
