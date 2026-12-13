@@ -198,51 +198,69 @@ private fun Header() {
 @Composable
 private fun HomeScreen(done: Int, nextLesson: String, open: (String) -> Unit, courses: () -> Unit) {
     val progress = (done.toFloat() / lessons.size).coerceIn(0f, 1f)
+    val next = lessons.firstOrNull { it.id == nextLesson } ?: lessons.first()
     Page {
         Header()
         Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-            Text("EDITA MEJOR. CREA SIN LÍMITES.", color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
-            Text("Tus ideas merecen una gran edición.", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 32.sp)
-            Text("Aprende técnicas reales para crear videos desde tu teléfono.", color = Muted, fontSize = 14.sp)
+            Text("BIENVENIDO A VEXORA", color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+            Text("¿Qué vamos a crear hoy?", color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 32.sp)
+            Text("Aprende a editar desde tu teléfono, practica a tu ritmo y convierte tus ideas en videos.", color = Muted, fontSize = 13.sp, lineHeight = 19.sp)
         }
         Card(colors = CardDefaults.cardColors(containerColor = PanelAlt), shape = RoundedCornerShape(24.dp)) {
-            Column(Modifier.fillMaxWidth().padding(19.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+            Column(Modifier.fillMaxWidth().padding(19.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("TU CAMINO COMO EDITOR", color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
+                Text(if (done == 0) "Empieza con lo esencial" else if (done >= lessons.size) "¡Has completado la ruta!" else "Cada lección te acerca a tu objetivo", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text("TU RUTA DE APRENDIZAJE", color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-                    Text("${(progress * 100).toInt()}%", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("$done de ${lessons.size} lecciones", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Tu progreso de aprendizaje", color = Muted, fontSize = 11.sp)
+                    }
+                    Text("${(progress * 100).toInt()}%", color = Mint, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
                 }
-                Text(if (done == 0) "Comienza desde cero" else "Vas construyendo tu nivel", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                Text("$done de ${lessons.size} lecciones completadas", color = Muted, fontSize = 12.sp)
-                LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().height(7.dp), color = Mint, trackColor = Panel)
-                Button(onClick = { open(nextLesson) }, modifier = Modifier.fillMaxWidth(),
+                LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().height(8.dp), color = Mint, trackColor = Panel)
+                Button(onClick = { open(next.id) }, modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(containerColor = Mint, contentColor = Ink),
                     shape = RoundedCornerShape(13.dp)) {
-                    Text(if (done == 0) "EMPEZAR A APRENDER  →" else if (done >= lessons.size) "REPASAR LECCIONES  →" else "CONTINUAR MI RUTA  →", fontWeight = FontWeight.Bold)
+                    Text(if (done == 0) "COMENZAR MI PRIMERA LECCIÓN  →" else if (done >= lessons.size) "REPASAR LECCIONES  →" else "CONTINUAR APRENDIENDO  →", fontWeight = FontWeight.Bold)
                 }
             }
         }
-        Heading("Explora por objetivo", "Elige qué quieres mejorar hoy")
+        Heading("¿Qué quieres mejorar?", "Accesos rápidos a las áreas de edición")
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            HomeAction("Cursos", "Rutas por nivel", "▤", Modifier.weight(1f)) { courses() }
-            HomeAction("Técnicas", "Edición práctica", "✂", Modifier.weight(1f)) { open("cut") }
+            HomeAction("Cortes y ritmo", "Domina la línea de tiempo", "✂", Modifier.weight(1f)) { open("cut") }
+            HomeAction("Textos y subtítulos", "Haz tu video más claro", "T", Modifier.weight(1f)) { open("text") }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             HomeAction("Audio y color", "Mejora el acabado", "♫", Modifier.weight(1f)) { open("color") }
             HomeAction("Animación", "Keyframes y movimiento", "✧", Modifier.weight(1f)) { open("keyframes") }
         }
-        Heading("Sigue aprendiendo", "Una lección recomendada para ti")
-        LessonCard(lessons.firstOrNull { it.id == nextLesson } ?: lessons.first()) { open(nextLesson) }
+        Heading("Retoma tu aprendizaje", "Lección sugerida para continuar")
+        Card(Modifier.fillMaxWidth().clickable { open(next.id) }, colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(18.dp)) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                Text("SIGUIENTE EN TU RUTA", color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                Text(next.title, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text(next.summary, color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text(next.level + " · " + next.duration, color = Muted, fontSize = 10.sp)
+                    Text("Abrir lección  ›", color = Mint, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
         Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(18.dp)) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 Text("RETO VEXORA", color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                 Text("Crea una edición de 15 segundos", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                Text("Usa tres clips, un título legible y música equilibrada. Practica con las herramientas que ya tienes.", color = Muted, fontSize = 12.sp)
+                Text("Combina tres clips, un título fácil de leer y música equilibrada. Practica con las herramientas que ya tienes.", color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
                 TextButton(onClick = { open("story") }, contentPadding = PaddingValues(0.dp)) {
                     Text("APRENDER A DAR RITMO  →", color = Mint, fontWeight = FontWeight.Bold)
                 }
             }
         }
-        InfoCard("CONSEJO DE HOY", "Primero cuenta bien tu historia. Después añade efectos: una edición clara siempre empieza con buenos cortes, audio equilibrado y un objetivo.")
+        InfoCard("CONSEJO DE HOY", "Primero cuenta bien tu historia. Después añade efectos: una edición clara empieza con buenos cortes, audio equilibrado y un objetivo.")
+        OutlinedButton(onClick = courses, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(13.dp),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = Mint)) {
+            Text("EXPLORAR TODOS LOS CURSOS")
+        }
     }
 }
 
