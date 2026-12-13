@@ -262,6 +262,7 @@ private fun CoursesScreen(open: (String) -> Unit) {
     var selectedApp by rememberSaveable { mutableStateOf("Todas") }
     var selectedLevel by rememberSaveable { mutableStateOf("Todos") }
     var selectedDuration by rememberSaveable { mutableStateOf("Cualquiera") }
+    var applied by rememberSaveable { mutableStateOf(false) }
     val apps = listOf("Todas", "CapCut", "Alight Motion", "VN", "KineMaster", "PowerDirector")
     val levels = listOf("Todos", "Principiante", "Básico", "Intermedio", "Avanzado")
     val durations = listOf("Cualquiera", "≤ 5 min", "6–8 min", "≥ 9 min")
@@ -276,24 +277,21 @@ private fun CoursesScreen(open: (String) -> Unit) {
                 else -> true
             }
     }
+    val alternatives = lessons.filter { lesson ->
+        selectedApp == "Todas" || lesson.app.contains(selectedApp, ignoreCase = true)
+    }.takeIf { it.isNotEmpty() } ?: lessons.take(4)
+
     Page {
         Header()
         Text("Tu ruta de aprendizaje", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
-        Text("Filtra por aplicación y aprende a tu ritmo, desde lo esencial hasta técnicas avanzadas.", color = Muted, fontSize = 13.sp)
+        Text("Elige tus preferencias y VEXORA preparará las lecciones que coincidan contigo.", color = Muted, fontSize = 13.sp)
         Heading("Elige tu editor", "Muestra las lecciones compatibles")
         apps.chunked(3).forEach { rowApps ->
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 rowApps.forEach { app ->
-                    FilterChip(
-                        selected = selectedApp == app,
-                        onClick = { selectedApp = app },
+                    FilterChip(selected = selectedApp == app, onClick = { selectedApp = app; applied = false },
                         label = { Text(app, fontSize = 10.sp) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Mint,
-                            selectedLabelColor = Ink,
-                            labelColor = Muted
-                        )
-                    )
+                        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Mint, selectedLabelColor = Ink, labelColor = Muted))
                 }
             }
         }
@@ -301,43 +299,53 @@ private fun CoursesScreen(open: (String) -> Unit) {
         levels.chunked(3).forEach { rowLevels ->
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 rowLevels.forEach { level ->
-                    FilterChip(
-                        selected = selectedLevel == level,
-                        onClick = { selectedLevel = level },
+                    FilterChip(selected = selectedLevel == level, onClick = { selectedLevel = level; applied = false },
                         label = { Text(level, fontSize = 10.sp) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Mint,
-                            selectedLabelColor = Ink,
-                            labelColor = Muted
-                        )
-                    )
+                        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Mint, selectedLabelColor = Ink, labelColor = Muted))
                 }
             }
         }
         Heading("Duración", "Tiempo aproximado de cada lección")
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             durations.forEach { duration ->
-                FilterChip(
-                    selected = selectedDuration == duration,
-                    onClick = { selectedDuration = duration },
+                FilterChip(selected = selectedDuration == duration, onClick = { selectedDuration = duration; applied = false },
                     label = { Text(duration, fontSize = 10.sp) },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = Mint,
-                        selectedLabelColor = Ink,
-                        labelColor = Muted
-                    )
-                )
+                    colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Mint, selectedLabelColor = Ink, labelColor = Muted))
             }
         }
-        Text("${filtered.size} lecciones disponibles", color = Mint, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-        listOf("Principiante", "Básico", "Intermedio", "Avanzado").forEach { level ->
-            val group = filtered.filter { it.level == level }
-            if (group.isNotEmpty()) {
-                Heading(level, group.size.toString() + " lección(es)")
-                group.forEach { LessonCard(it) { open(it.id) } }
+        Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(18.dp)) {
+            Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Text("RESUMEN DE TU BÚSQUEDA", color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                Text("Editor: $selectedApp", color = Color.White, fontSize = 13.sp)
+                Text("Nivel: $selectedLevel", color = Color.White, fontSize = 13.sp)
+                Text("Duración: $selectedDuration", color = Color.White, fontSize = 13.sp)
+                Button(onClick = { applied = true }, modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = Mint, contentColor = Ink), shape = RoundedCornerShape(13.dp)) {
+                    Text(if (applied) "Actualizar resultados" else "Ver tutoriales  →", fontWeight = FontWeight.Bold)
+                }
             }
         }
-        if (filtered.isEmpty()) InfoCard("Próximamente", "Todavía no hay lecciones específicas para este editor. Estamos ampliando el catálogo.")
+        if (applied) {
+            Heading("Resultados", "${filtered.size} lecciones encontradas")
+            if (filtered.isNotEmpty()) {
+                listOf("Principiante", "Básico", "Intermedio", "Avanzado").forEach { level ->
+                    val group = filtered.filter { it.level == level }
+                    if (group.isNotEmpty()) {
+                        Heading(level, "${group.size} lección(es)")
+                        group.forEach { LessonCard(it) { open(it.id) } }
+                    }
+                }
+            } else {
+                InfoCard("Aún no hay una lección con todos esos filtros", "No vamos a inventar cursos. Puedes revisar estas alternativas disponibles o modificar tus filtros.")
+                Heading("Alternativas disponibles", "Lecciones reales del catálogo")
+                alternatives.forEach { LessonCard(it) { open(it.id) } }
+                TextButton(onClick = { selectedLevel = "Todos"; selectedDuration = "Cualquiera"; applied = true }) {
+                    Text("Ver todas las lecciones de este editor", color = Mint)
+                }
+            }
+        } else {
+            Text("Selecciona tus preferencias y pulsa «Ver tutoriales» para consultar los resultados.", color = Muted, fontSize = 12.sp)
+        }
         Heading("Editores compatibles", "Contenido para aprender en móvil")
         Text("CapCut · Alight Motion · VN Video Editor · KineMaster · PowerDirector", color = Muted, fontSize = 12.sp)
     }
