@@ -20,7 +20,7 @@
 - [ ] Crear rutas de aprendizaje específicas para CapCut, Alight Motion, VN, KineMaster y PowerDirector.
 - [ ] Añadir cuestionarios con retroalimentación.
 - [ ] Añadir retos prácticos por nivel y proyectos guiados.
-- [ ] Añadir filtros por aplicación, nivel y duración.
+- [x] Añadir filtros por aplicación, nivel y duración en el catálogo.
 - [ ] Mejorar seguimiento del aprendizaje con objetivos y estadísticas.
 
 ## Etapa 4 — Calidad y publicación
