@@ -260,8 +260,22 @@ private fun HomeAction(title: String, subtitle: String, symbol: String, modifier
 @Composable
 private fun CoursesScreen(open: (String) -> Unit) {
     var selectedApp by rememberSaveable { mutableStateOf("Todas") }
+    var selectedLevel by rememberSaveable { mutableStateOf("Todos") }
+    var selectedDuration by rememberSaveable { mutableStateOf("Cualquiera") }
     val apps = listOf("Todas", "CapCut", "Alight Motion", "VN", "KineMaster", "PowerDirector")
-    val filtered = lessons.filter { selectedApp == "Todas" || it.app.contains(selectedApp, ignoreCase = true) }
+    val levels = listOf("Todos", "Principiante", "Básico", "Intermedio", "Avanzado")
+    val durations = listOf("Cualquiera", "≤ 5 min", "6–8 min", "≥ 9 min")
+    val filtered = lessons.filter { lesson ->
+        val minutes = lesson.duration.substringBefore(" ").toIntOrNull() ?: 0
+        (selectedApp == "Todas" || lesson.app.contains(selectedApp, ignoreCase = true)) &&
+            (selectedLevel == "Todos" || lesson.level == selectedLevel) &&
+            when (selectedDuration) {
+                "≤ 5 min" -> minutes <= 5
+                "6–8 min" -> minutes in 6..8
+                "≥ 9 min" -> minutes >= 9
+                else -> true
+            }
+    }
     Page {
         Header()
         Text("Tu ruta de aprendizaje", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
@@ -281,6 +295,38 @@ private fun CoursesScreen(open: (String) -> Unit) {
                         )
                     )
                 }
+            }
+        }
+        Heading("Filtrar por nivel", "Elige tu experiencia actual")
+        levels.chunked(3).forEach { rowLevels ->
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                rowLevels.forEach { level ->
+                    FilterChip(
+                        selected = selectedLevel == level,
+                        onClick = { selectedLevel = level },
+                        label = { Text(level, fontSize = 10.sp) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = Mint,
+                            selectedLabelColor = Ink,
+                            labelColor = Muted
+                        )
+                    )
+                }
+            }
+        }
+        Heading("Duración", "Tiempo aproximado de cada lección")
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            durations.forEach { duration ->
+                FilterChip(
+                    selected = selectedDuration == duration,
+                    onClick = { selectedDuration = duration },
+                    label = { Text(duration, fontSize = 10.sp) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = Mint,
+                        selectedLabelColor = Ink,
+                        labelColor = Muted
+                    )
+                )
             }
         }
         Text("${filtered.size} lecciones disponibles", color = Mint, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
