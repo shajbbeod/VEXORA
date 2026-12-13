@@ -13,11 +13,13 @@
 - [x] Renovar el inicio con bienvenida, progreso visual, accesos rápidos por objetivo, siguiente lección recomendada, reto práctico y acceso al catálogo.
 - [x] Ampliar la búsqueda para incluir pasos y ejercicios.
 - [x] Hacer explícito que los videos demostrativos aún no están disponibles.
+- [x] Incorporar demostraciones visuales ilustrativas dentro de las lecciones (líneas de tiempo, audio, texto, velocidad, keyframes, color y capas).
 - [ ] Añadir videos demostrativos reales, originales y con controles de reproducción.
-- [ ] Añadir imágenes/capturas anotadas para explicar las herramientas de cada editor.
+- [ ] Añadir capturas anotadas reales de cada editor móvil.
 
 ## Etapa 3 — Academia completa
 - [ ] Crear rutas de aprendizaje específicas para CapCut, Alight Motion, VN, KineMaster y PowerDirector.
+- [x] Añadir ejercicios prácticos verificables mediante una lista de comprobación por lección.
 - [ ] Añadir cuestionarios con retroalimentación.
 - [ ] Añadir retos prácticos por nivel y proyectos guiados.
 - [x] Añadir filtros por aplicación, nivel y duración en el catálogo.
