@@ -417,20 +417,18 @@ private fun ProfileScreen(done: Int) {
 
 @Composable
 private fun LessonDetail(lesson: Lesson, isSaved: Boolean, isDone: Boolean, back: () -> Unit, save: () -> Unit, finish: () -> Unit) {
+    var prep by rememberSaveable(lesson.id) { mutableStateOf(false) }
+    var apply by rememberSaveable(lesson.id) { mutableStateOf(false) }
+    var review by rememberSaveable(lesson.id) { mutableStateOf(false) }
+    val exerciseReady = prep && apply && review
     Page {
         TextButton(onClick = back) { Text("‹  Volver", color = Mint) }
         Text(lesson.app.uppercase(), color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
         Text(lesson.title, color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold)
         Text(lesson.level + "  ·  " + lesson.duration, color = Muted, fontSize = 12.sp)
         Text(lesson.summary, color = Color.White, fontSize = 15.sp)
-        Card(colors = CardDefaults.cardColors(containerColor = PanelAlt), shape = RoundedCornerShape(18.dp)) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("RECURSO DE LA CLASE", color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-                Text("Guía práctica disponible", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                Text("Esta lección incluye instrucciones, un consejo y un ejercicio para practicar directamente en tu editor. Los videos demostrativos se añadirán cuando estén preparados.", color = Muted, fontSize = 12.sp)
-            }
-        }
-        Heading("Paso a paso", lesson.steps.size.toString() + " pasos")
+        VisualDemo(lesson)
+        Heading("Aprende haciéndolo", "Sigue estos pasos en tu editor")
         lesson.steps.forEachIndexed { index, step ->
             Row(verticalAlignment = Alignment.Top) {
                 Box(Modifier.size(28.dp).background(PanelAlt, RoundedCornerShape(9.dp)), contentAlignment = Alignment.Center) {
@@ -441,14 +439,157 @@ private fun LessonDetail(lesson: Lesson, isSaved: Boolean, isDone: Boolean, back
             }
         }
         InfoCard("CONSEJO VEXORA", lesson.tip)
-        InfoCard("TU PRÁCTICA", lesson.practice)
+        Card(colors = CardDefaults.cardColors(containerColor = PanelAlt), shape = RoundedCornerShape(18.dp)) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("AHORA TE TOCA", color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                Text(lesson.practice, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                Text("Marca cada paso cuando lo hayas realizado en tu aplicación de edición.", color = Muted, fontSize = 12.sp)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = prep, onCheckedChange = { prep = it }, colors = CheckboxDefaults.colors(checkedColor = Mint))
+                    Text("Preparé mi clip o material", color = Color.White, fontSize = 12.sp)
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = apply, onCheckedChange = { apply = it }, colors = CheckboxDefaults.colors(checkedColor = Mint))
+                    Text("Apliqué la técnica de la lección", color = Color.White, fontSize = 12.sp)
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = review, onCheckedChange = { review = it }, colors = CheckboxDefaults.colors(checkedColor = Mint))
+                    Text("Reproduje y revisé mi resultado", color = Color.White, fontSize = 12.sp)
+                }
+                LinearProgressIndicator(
+                    progress = { listOf(prep, apply, review).count { it } / 3f },
+                    modifier = Modifier.fillMaxWidth(), color = Mint, trackColor = Panel
+                )
+                Text(if (exerciseReady) "¡Ejercicio verificado! Ya puedes registrar la lección." else "Ejercicio: ${listOf(prep, apply, review).count { it }} de 3 pasos", color = if (exerciseReady) Mint else Muted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            }
+        }
         Button(onClick = save, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = PanelAlt, contentColor = Mint)) {
             Text(if (isSaved) "♥  Guardado en favoritos" else "♡  Guardar lección")
         }
-        Button(onClick = finish, modifier = Modifier.fillMaxWidth(), enabled = !isDone,
+        Button(onClick = finish, modifier = Modifier.fillMaxWidth(), enabled = !isDone && exerciseReady,
             colors = ButtonDefaults.buttonColors(containerColor = Mint, contentColor = Ink)) {
-            Text(if (isDone) "Lección completada ✓" else "Marcar como completada", fontWeight = FontWeight.Bold)
+            Text(if (isDone) "Lección completada ✓" else "Completar ejercicio y guardar progreso", fontWeight = FontWeight.Bold)
         }
+    }
+}
+
+@Composable
+private fun VisualDemo(lesson: Lesson) {
+    Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(20.dp)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("DEMOSTRACIÓN VISUAL", color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
+            Text(when (lesson.id) {
+                "cut" -> "Un clip, tres momentos"
+                "music", "voice" -> "Equilibrio de sonido"
+                "text" -> "Texto dentro del encuadre"
+                "speed" -> "Compara el ritmo"
+                "keyframes", "keyframes-motion" -> "Movimiento con puntos clave"
+                "color" -> "Ajuste antes y después"
+                "transitions" -> "Conectar dos escenas"
+                "overlays" -> "Capas en la composición"
+                "export" -> "Revisión antes de exportar"
+                "framing" -> "Composición sencilla"
+                "story" -> "Orden de una historia"
+                else -> "Así se organiza tu edición"
+            }, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            when (lesson.id) {
+                "cut", "start", "story" -> {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        DemoBlock("INICIO", Mint, Modifier.weight(1f))
+                        DemoBlock("ACCIÓN", Color(0xFF4D9CE8), Modifier.weight(1f))
+                        DemoBlock("CIERRE", Color(0xFFB18AE8), Modifier.weight(1f))
+                    }
+                    Text("Línea de tiempo: cada bloque representa una parte del video. Ordena y recorta para contar mejor la idea.", color = Muted, fontSize = 12.sp)
+                }
+                "music", "voice" -> {
+                    DemoTrack("VOZ / AUDIO ORIGINAL", listOf(0.7f, 0.9f, 0.6f, 0.8f, 0.5f), Mint)
+                    DemoTrack("MÚSICA DE FONDO", listOf(0.25f, 0.3f, 0.2f, 0.28f, 0.22f), Color(0xFF4D9CE8))
+                    Text("La voz debe destacar. La música acompaña a un volumen más bajo.", color = Muted, fontSize = 12.sp)
+                }
+                "text" -> {
+                    Box(Modifier.fillMaxWidth().height(112.dp).background(Color(0xFF34465C), RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("TU VIDEO", color = Color.White.copy(alpha = 0.65f), fontSize = 10.sp)
+                            Text("UN TÍTULO CLARO", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Black)
+                            Text("Subtítulo fácil de leer", color = Mint, fontSize = 11.sp)
+                        }
+                    }
+                    Text("Contraste alto, pocas palabras y espacio alrededor del texto.", color = Muted, fontSize = 12.sp)
+                }
+                "speed" -> {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        DemoBlock("1×\nNORMAL", Mint, Modifier.weight(1f))
+                        DemoBlock("2×\nRÁPIDO", Color(0xFF4D9CE8), Modifier.weight(1f))
+                        DemoBlock("0.5×\nLENTO", Color(0xFFB18AE8), Modifier.weight(1f))
+                    }
+                    Text("La velocidad cambia la duración y la sensación del movimiento.", color = Muted, fontSize = 12.sp)
+                }
+                "keyframes", "keyframes-motion" -> {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        DemoPoint("INICIO", "●")
+                        Text("················", color = Muted)
+                        DemoPoint("FINAL", "◆")
+                    }
+                    Text("Define un valor al inicio y otro después. El editor interpola el movimiento entre ambos.", color = Muted, fontSize = 12.sp)
+                }
+                "color" -> {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        DemoBlock("ANTES\nFRÍO", Color(0xFF5D7894), Modifier.weight(1f))
+                        DemoBlock("DESPUÉS\nEQUILIBRADO", Color(0xFFB58B62), Modifier.weight(1f))
+                    }
+                    Text("Ajusta poco a poco exposición, contraste y temperatura. Compara siempre el resultado.", color = Muted, fontSize = 12.sp)
+                }
+                "transitions" -> {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        DemoBlock("ESCENA A", Mint, Modifier.weight(1f))
+                        Text("  ⇢  ", color = Color.White, fontSize = 18.sp)
+                        DemoBlock("ESCENA B", Color(0xFF4D9CE8), Modifier.weight(1f))
+                    }
+                    Text("Prueba un corte directo y un fundido corto. Elige el que mantenga mejor la continuidad.", color = Muted, fontSize = 12.sp)
+                }
+                "overlays" -> {
+                    DemoBlock("CAPA SUPERIOR: TEXTO / IMAGEN", Color(0xFFB18AE8), Modifier.fillMaxWidth())
+                    DemoBlock("VIDEO PRINCIPAL", Mint, Modifier.fillMaxWidth())
+                    Text("Las capas se apilan y pueden tener posiciones y duraciones diferentes.", color = Muted, fontSize = 12.sp)
+                }
+                else -> {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        DemoBlock("PREPARAR", Mint, Modifier.weight(1f))
+                        DemoBlock("EDITAR", Color(0xFF4D9CE8), Modifier.weight(1f))
+                        DemoBlock("REVISAR", Color(0xFFB18AE8), Modifier.weight(1f))
+                    }
+                    Text("Observa el ejemplo y reproduce el mismo proceso en tu editor móvil.", color = Muted, fontSize = 12.sp)
+                }
+            }
+            Text("Ejemplo ilustrativo · Los nombres de botones pueden variar según la aplicación.", color = Muted, fontSize = 10.sp)
+        }
+    }
+}
+
+@Composable
+private fun DemoBlock(label: String, color: Color, modifier: Modifier = Modifier) {
+    Box(modifier.height(58.dp).background(color.copy(alpha = 0.22f), RoundedCornerShape(10.dp)).padding(7.dp), contentAlignment = Alignment.Center) {
+        Text(label, color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+    }
+}
+
+@Composable
+private fun DemoTrack(label: String, levels: List<Float>, color: Color) {
+    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        Text(label, color = Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+        Row(Modifier.fillMaxWidth().height(28.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+            levels.forEach { level ->
+                Box(Modifier.weight(1f).fillMaxHeight(level).background(color, RoundedCornerShape(4.dp)))
+            }
+        }
+    }
+}
+
+@Composable
+private fun DemoPoint(label: String, symbol: String) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(symbol, color = Mint, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+        Text(label, color = Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
     }
 }
 
