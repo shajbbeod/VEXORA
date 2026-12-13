@@ -21,6 +21,8 @@
 - [ ] Añadir cuestionarios con retroalimentación.
 - [ ] Añadir retos prácticos por nivel y proyectos guiados.
 - [x] Añadir filtros por aplicación, nivel y duración en el catálogo.
+- [x] Añadir resumen de filtros y botón para aplicar la búsqueda de tutoriales.
+- [x] Mostrar resultados reales y alternativas del catálogo cuando no haya coincidencias.
 - [ ] Mejorar seguimiento del aprendizaje con objetivos y estadísticas.
 
 ## Etapa 4 — Calidad y publicación
