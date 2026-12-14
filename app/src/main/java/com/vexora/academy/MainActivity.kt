@@ -544,6 +544,7 @@ private fun LessonDetail(lesson: Lesson, isSaved: Boolean, isDone: Boolean, back
         Text(lesson.title, color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold)
         Text(lesson.level + "  ·  " + lesson.duration, color = Muted, fontSize = 12.sp)
         Text(lesson.summary, color = Color.White, fontSize = 15.sp)
+        InteractiveWorkshop(lesson)
         MobileEditingGuide(lesson)
         VisualDemo(lesson)
         KnowledgeCheck(lesson)
@@ -710,6 +711,68 @@ private fun tutorialVideoFor(lessonId: String): TutorialVideoInfo {
         else -> "Tutorial general"
     }
     return TutorialVideoInfo("3IDgHdkCj4c", start, chapter)
+}
+
+@Composable
+private fun InteractiveWorkshop(lesson: Lesson) {
+    var selectedStage by rememberSaveable(lesson.id) { mutableIntStateOf(0) }
+    var playhead by rememberSaveable(lesson.id) { mutableFloatStateOf(0.35f) }
+    val stages = when (lesson.id) {
+        "cut" -> listOf("Antes del corte", "Dividir el clip", "Revisar la unión")
+        "music", "voice" -> listOf("Escuchar audio", "Equilibrar niveles", "Comprobar mezcla")
+        "text" -> listOf("Añadir título", "Ajustar posición", "Sincronizar duración")
+        "speed" -> listOf("Velocidad normal", "Cambiar velocidad", "Comparar ritmo")
+        "keyframes", "keyframes-motion" -> listOf("Punto inicial", "Cambiar posición", "Previsualizar movimiento")
+        "color" -> listOf("Imagen original", "Ajustar luz", "Comparar resultado")
+        "transitions" -> listOf("Primer clip", "Elegir transición", "Reproducir unión")
+        "overlays" -> listOf("Video principal", "Añadir capa", "Ajustar duración")
+        "export" -> listOf("Preparar proyecto", "Elegir exportación", "Revisar archivo")
+        "framing" -> listOf("Ver encuadre", "Ajustar formato", "Comprobar sujeto")
+        "story" -> listOf("Inicio", "Desarrollo", "Cierre")
+        else -> listOf("Preparar", "Editar", "Revisar")
+    }
+    val explanations = when (lesson.id) {
+        "cut" -> listOf("Ubica el momento exacto donde quieres separar la toma.", "La herramienta Dividir crea dos segmentos en el indicador.", "Reproduce unos segundos antes y después para comprobar continuidad.")
+        "music", "voice" -> listOf("Escucha primero la voz y el sonido original.", "Baja la música hasta que acompañe sin cubrir lo importante.", "Comprueba la mezcla con el altavoz del teléfono y auriculares.")
+        "text" -> listOf("Escribe una frase breve que aporte información.", "Coloca el texto en una zona libre y con buen contraste.", "Ajusta el bloque de texto para que coincida con la frase hablada.")
+        "speed" -> listOf("Observa la duración y el movimiento originales.", "Cambia la velocidad del clip y observa cómo cambia su duración.", "Compara ambas versiones y conserva la que comunique mejor.")
+        "keyframes", "keyframes-motion" -> listOf("Define el estado inicial de la capa.", "Avanza en el tiempo y modifica posición o escala para crear otro punto clave.", "Reproduce y ajusta el movimiento para que sea fluido.")
+        "color" -> listOf("Observa la exposición y el balance de color originales.", "Corrige primero la luz y después el contraste y la temperatura.", "Compara antes y después sin perder detalles.")
+        "transitions" -> listOf("Coloca dos clips consecutivos en la línea de tiempo.", "Añade una transición discreta si ayuda a conectar las escenas.", "Compara con un corte directo y evita efectos innecesarios.")
+        "overlays" -> listOf("Mantén el video principal como pista base.", "Añade una imagen, texto o video en una pista superior.", "Ajusta posición y duración de la capa.")
+        "export" -> listOf("Revisa que el montaje y el audio estén completos.", "Selecciona una resolución y frecuencia coherentes con el material.", "Reproduce el archivo exportado para verificarlo.")
+        "framing" -> listOf("Identifica el sujeto y los elementos que deben permanecer visibles.", "Selecciona la proporción del proyecto y ajusta escala y posición.", "Comprueba que no se corte información importante.")
+        "story" -> listOf("Presenta la idea con un plano que sitúe al espectador.", "Ordena los planos para desarrollar la idea sin pausas innecesarias.", "Cierra con una imagen o frase que complete el mensaje.")
+        else -> listOf("Prepara el clip o proyecto que vas a trabajar.", "Aplica el ajuste principal de esta lección.", "Reproduce el resultado y corrige lo necesario.")
+    }
+    Card(colors = CardDefaults.cardColors(containerColor = PanelAlt), shape = RoundedCornerShape(20.dp)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+            Text("TALLER INTERACTIVO", color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+            Text("Explora el proceso", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text("Simulación didáctica: toca cada etapa y mueve el indicador para entender cómo se organiza una edición. No controla tu editor real.", color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                stages.forEachIndexed { index, stage ->
+                    Column(Modifier.weight(1f).background(if (selectedStage == index) Panel else Ink, RoundedCornerShape(10.dp)).clickable { selectedStage = index }.padding(9.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("0${index + 1}", color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Text(stage, color = Color.White, fontSize = 10.sp, lineHeight = 13.sp)
+                    }
+                }
+            }
+            Text("VISTA DE LÍNEA DE TIEMPO", color = Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+            Row(Modifier.fillMaxWidth().height(24.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Box(Modifier.weight(0.38f).fillMaxHeight().background(Mint.copy(alpha = 0.75f), RoundedCornerShape(5.dp)))
+                Box(Modifier.weight(0.34f).fillMaxHeight().background(Color(0xFF4D9CE8), RoundedCornerShape(5.dp)))
+                Box(Modifier.weight(0.28f).fillMaxHeight().background(Color(0xFFB18AE8), RoundedCornerShape(5.dp)))
+            }
+            Text("Posición del indicador: ${(playhead * 100).toInt()}%", color = Muted, fontSize = 11.sp)
+            Slider(value = playhead, onValueChange = { playhead = it }, colors = SliderDefaults.colors(thumbColor = Mint, activeTrackColor = Mint))
+            InfoCard(stages[selectedStage], explanations[selectedStage])
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                TextButton(onClick = { selectedStage = (selectedStage - 1).coerceAtLeast(0) }, enabled = selectedStage > 0) { Text("Anterior", color = Mint) }
+                TextButton(onClick = { selectedStage = (selectedStage + 1).coerceAtMost(2) }, enabled = selectedStage < 2) { Text("Siguiente", color = Mint) }
+            }
+        }
+    }
 }
 
 @Composable
