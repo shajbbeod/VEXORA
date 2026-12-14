@@ -21,7 +21,7 @@
 - [ ] Crear rutas de aprendizaje específicas para CapCut, Alight Motion, VN, KineMaster y PowerDirector.
 - [x] Convertir los ejercicios en retos guiados específicos por lección, con cuatro tareas y guardado automático del avance.
 - [x] Añadir una pregunta de comprobación por lección con respuesta correcta, reintento y explicación breve.
-- [ ] Añadir proyectos guiados completos por nivel, desde la idea hasta la exportación.
+- [x] Añadir tres proyectos guiados completos (principiante, intermedio y avanzado), con etapas marcables y guardado automático del avance.
 - [x] Añadir filtros por aplicación, nivel y duración en el catálogo.
 - [x] Añadir resumen de filtros y botón para aplicar la búsqueda de tutoriales.
 - [x] Mostrar resultados reales y alternativas del catálogo cuando no haya coincidencias.
