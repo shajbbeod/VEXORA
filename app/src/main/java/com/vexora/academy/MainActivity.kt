@@ -714,12 +714,9 @@ private fun VisualDemo(lesson: Lesson) {
                 }
                 "speed" -> {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        DemoBlock("1×
-NORMAL", Mint, Modifier.weight(1f))
-                        DemoBlock("2×
-RÁPIDO", Color(0xFF4D9CE8), Modifier.weight(1f))
-                        DemoBlock("0.5×
-LENTO", Color(0xFFB18AE8), Modifier.weight(1f))
+                        DemoBlock("1×\nNORMAL", Mint, Modifier.weight(1f))
+                        DemoBlock("2×\nRÁPIDO", Color(0xFF4D9CE8), Modifier.weight(1f))
+                        DemoBlock("0.5×\nLENTO", Color(0xFFB18AE8), Modifier.weight(1f))
                     }
                     Text("La velocidad cambia la duración y la sensación del movimiento.", color = Muted, fontSize = 12.sp)
                 }
@@ -733,10 +730,8 @@ LENTO", Color(0xFFB18AE8), Modifier.weight(1f))
                 }
                 "color" -> {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        DemoBlock("ANTES
-FRÍO", Color(0xFF5D7894), Modifier.weight(1f))
-                        DemoBlock("DESPUÉS
-EQUILIBRADO", Color(0xFFB58B62), Modifier.weight(1f))
+                        DemoBlock("ANTES\nFRÍO", Color(0xFF5D7894), Modifier.weight(1f))
+                        DemoBlock("DESPUÉS\nEQUILIBRADO", Color(0xFFB58B62), Modifier.weight(1f))
                     }
                     Text("Ajusta poco a poco exposición, contraste y temperatura. Compara siempre el resultado.", color = Muted, fontSize = 12.sp)
                 }
