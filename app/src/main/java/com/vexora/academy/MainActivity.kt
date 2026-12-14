@@ -150,7 +150,8 @@ private fun VexoraApp() {
     var saved by remember { mutableStateOf(prefs.getStringSet("saved", emptySet())?.toSet() ?: emptySet()) }
     var completed by remember { mutableStateOf(prefs.getStringSet("completed", emptySet())?.toSet() ?: emptySet()) }
     var tab by rememberSaveable { mutableStateOf("Inicio") }
-    var lessonId by rememberSaveable { mutableStateOf<String?>(null) }\n    var projectId by rememberSaveable { mutableStateOf<String?>(null) }
+    var lessonId by rememberSaveable { mutableStateOf<String?>(null) }
+    var projectId by rememberSaveable { mutableStateOf<String?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
 
     fun toggleSave(id: String) {
@@ -164,7 +165,8 @@ private fun VexoraApp() {
         prefs.edit().putStringSet("completed", next).apply()
     }
 
-    val current = lessons.firstOrNull { it.id == lessonId }\n    val currentProject = guidedProjects.firstOrNull { it.id == projectId }
+    val current = lessons.firstOrNull { it.id == lessonId }
+    val currentProject = guidedProjects.firstOrNull { it.id == projectId }
     Scaffold(
         containerColor = Ink,
         bottomBar = {
@@ -181,12 +183,15 @@ private fun VexoraApp() {
         }
     ) { padding ->
         Surface(Modifier.fillMaxSize().padding(padding), color = Ink) {
-            if (current != null) {
+            if (currentProject != null) {
+                GuidedProjectDetail(currentProject, prefs, { projectId = null })
+            } else if (current != null) {
                 LessonDetail(current, saved.contains(current.id), completed.contains(current.id),
                     { lessonId = null }, { toggleSave(current.id) }, { complete(current.id) })
             } else when (tab) {
                 "Inicio" -> HomeScreen(completed.size, lessons.firstOrNull { it.id !in completed }?.id ?: "start", { lessonId = it }, { tab = "Cursos" })
-                "Cursos" -> CoursesScreen { lessonId = it }\n                "Proyectos" -> GuidedProjectsScreen { projectId = it }
+                "Cursos" -> CoursesScreen { lessonId = it }
+                "Proyectos" -> GuidedProjectsScreen { projectId = it }
                 "Buscar" -> SearchScreen(query, { query = it }) { lessonId = it }
                 "Guardados" -> SavedScreen(lessons.filter { saved.contains(it.id) }) { lessonId = it }
                 else -> ProfileScreen(completed.size)
@@ -255,7 +260,14 @@ private fun HomeScreen(done: Int, nextLesson: String, open: (String) -> Unit, co
             HomeAction("Audio y color", "Mejora el acabado", "♫", Modifier.weight(1f)) { open("color") }
             HomeAction("Animación", "Keyframes y movimiento", "✧", Modifier.weight(1f)) { open("keyframes") }
         }
-        Card(Modifier.fillMaxWidth().clickable { courses() }, colors = CardDefaults.cardColors(containerColor = PanelAlt), shape = RoundedCornerShape(18.dp)) {\n            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {\n                Text("PROYECTOS GUIADOS", color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold)\n                Text("Aprende creando videos completos", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)\n                Text("De la idea a la exportación, paso a paso.", color = Muted, fontSize = 12.sp)\n            }\n        }\n        Heading("Retoma tu aprendizaje", "Lección sugerida para continuar")
+        Card(Modifier.fillMaxWidth().clickable { courses() }, colors = CardDefaults.cardColors(containerColor = PanelAlt), shape = RoundedCornerShape(18.dp)) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("PROYECTOS GUIADOS", color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Text("Aprende creando videos completos", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                Text("De la idea a la exportación, paso a paso.", color = Muted, fontSize = 12.sp)
+            }
+        }
+        Heading("Retoma tu aprendizaje", "Lección sugerida para continuar")
         Card(Modifier.fillMaxWidth().clickable { open(next.id) }, colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(18.dp)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 Text("SIGUIENTE EN TU RUTA", color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
@@ -702,9 +714,12 @@ private fun VisualDemo(lesson: Lesson) {
                 }
                 "speed" -> {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        DemoBlock("1×\nNORMAL", Mint, Modifier.weight(1f))
-                        DemoBlock("2×\nRÁPIDO", Color(0xFF4D9CE8), Modifier.weight(1f))
-                        DemoBlock("0.5×\nLENTO", Color(0xFFB18AE8), Modifier.weight(1f))
+                        DemoBlock("1×
+NORMAL", Mint, Modifier.weight(1f))
+                        DemoBlock("2×
+RÁPIDO", Color(0xFF4D9CE8), Modifier.weight(1f))
+                        DemoBlock("0.5×
+LENTO", Color(0xFFB18AE8), Modifier.weight(1f))
                     }
                     Text("La velocidad cambia la duración y la sensación del movimiento.", color = Muted, fontSize = 12.sp)
                 }
@@ -718,8 +733,10 @@ private fun VisualDemo(lesson: Lesson) {
                 }
                 "color" -> {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        DemoBlock("ANTES\nFRÍO", Color(0xFF5D7894), Modifier.weight(1f))
-                        DemoBlock("DESPUÉS\nEQUILIBRADO", Color(0xFFB58B62), Modifier.weight(1f))
+                        DemoBlock("ANTES
+FRÍO", Color(0xFF5D7894), Modifier.weight(1f))
+                        DemoBlock("DESPUÉS
+EQUILIBRADO", Color(0xFFB58B62), Modifier.weight(1f))
                     }
                     Text("Ajusta poco a poco exposición, contraste y temperatura. Compara siempre el resultado.", color = Muted, fontSize = 12.sp)
                 }
