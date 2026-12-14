@@ -198,7 +198,7 @@ private fun VexoraApp() {
                 "Proyectos" -> GuidedProjectsScreen { projectId = it }
                 "Buscar" -> SearchScreen(query, { query = it }) { lessonId = it }
                 "Guardados" -> SavedScreen(lessons.filter { saved.contains(it.id) }) { lessonId = it }
-                else -> ProfileScreen(completed.size)
+                else -> ProfileScreen(completed.size, saved.size)
             }
         }
     }
@@ -512,20 +512,66 @@ private fun SavedScreen(saved: List<Lesson>, open: (String) -> Unit) {
 }
 
 @Composable
-private fun ProfileScreen(done: Int) {
+private fun ProfileScreen(done: Int, savedCount: Int) {
+    val safeDone = done.coerceIn(0, lessons.size)
+    val progress = safeDone.toFloat() / lessons.size.toFloat()
+    val percent = (progress * 100).toInt()
+    val levelMessage = when {
+        safeDone == 0 -> "Principiante · empieza con los fundamentos"
+        safeDone < 4 -> "Principiante · estás construyendo tu base"
+        safeDone < 9 -> "Intermedio · ya dominas varias técnicas"
+        safeDone < lessons.size -> "Avanzando · sigue practicando y perfeccionando"
+        else -> "Ruta completada · puedes repasar y crear tus propios proyectos"
+    }
     Page {
         Header()
         Text("Mi aprendizaje", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
-        Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(18.dp)) {
-            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("PROGRESO GENERAL", color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                Text(done.toString() + " / " + lessons.size, color = Color.White, fontSize = 32.sp, fontWeight = FontWeight.Bold)
-                LinearProgressIndicator(progress = done.toFloat() / lessons.size, modifier = Modifier.fillMaxWidth(), color = Mint)
-                Text("Las lecciones completadas se guardan en este dispositivo.", color = Muted, fontSize = 12.sp)
+        Text("Tu espacio para seguir creciendo como editor móvil.", color = Muted, fontSize = 13.sp)
+        Card(colors = CardDefaults.cardColors(containerColor = PanelAlt), shape = RoundedCornerShape(20.dp)) {
+            Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                Text("TU PROGRESO GENERAL", color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("$safeDone de ${lessons.size}", color = Color.White, fontSize = 29.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("lecciones completadas", color = Muted, fontSize = 11.sp)
+                    }
+                    Text("$percent%", color = Mint, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold)
+                }
+                LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().height(8.dp), color = Mint, trackColor = Panel)
+                Text("El avance se conserva en este teléfono.", color = Muted, fontSize = 11.sp)
             }
         }
-        InfoCard("Nivel actual", if (done == 0) "Principiante · empieza con lo esencial" else "En formación · sigue practicando")
-        InfoCard("Objetivo de VEXORA", "Aprender técnicas reales y mejorar con cada proyecto.")
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Card(Modifier.weight(1f), colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(16.dp)) {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("GUARDADOS", color = Mint, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                    Text(savedCount.toString(), color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                    Text("Lecciones favoritas", color = Muted, fontSize = 10.sp)
+                }
+            }
+            Card(Modifier.weight(1f), colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(16.dp)) {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("PENDIENTES", color = Mint, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                    Text((lessons.size - safeDone).toString(), color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                    Text("Por aprender", color = Muted, fontSize = 10.sp)
+                }
+            }
+        }
+        InfoCard("Tu nivel de aprendizaje", levelMessage)
+        Heading("Tu ruta", "Técnicas incluidas en la academia")
+        listOf(
+            "Fundamentos" to lessons.count { it.level == "Principiante" || it.level == "Básico" },
+            "Edición intermedia" to lessons.count { it.level == "Intermedio" },
+            "Técnicas avanzadas" to lessons.count { it.level == "Avanzado" }
+        ).forEach { (label, total) ->
+            Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(13.dp)) {
+                Row(Modifier.fillMaxWidth().padding(13.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text(label, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text("$total lecciones", color = Mint, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+        InfoCard("Objetivo de VEXORA", "Aprender técnicas reales, practicar dentro de tu editor móvil y aplicar lo aprendido en proyectos completos.")
     }
 }
 
