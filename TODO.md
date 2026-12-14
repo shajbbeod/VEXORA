@@ -20,7 +20,7 @@
 ## Etapa 3 — Academia completa
 - [ ] Crear rutas de aprendizaje específicas para CapCut, Alight Motion, VN, KineMaster y PowerDirector.
 - [x] Añadir ejercicios prácticos verificables mediante una lista de comprobación por lección.
-- [ ] Añadir cuestionarios con retroalimentación.
+- [x] Añadir una pregunta de comprobación por lección con respuesta correcta, reintento y explicación breve.
 - [ ] Añadir retos prácticos por nivel y proyectos guiados.
 - [x] Añadir filtros por aplicación, nivel y duración en el catálogo.
 - [x] Añadir resumen de filtros y botón para aplicar la búsqueda de tutoriales.
