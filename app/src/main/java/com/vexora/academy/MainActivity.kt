@@ -132,7 +132,7 @@ private val guidedProjects = listOf(
         listOf("Elige una emoción o idea y reúne planos variados que la comuniquen.", "Ordena los planos en una progresión visual con inicio, desarrollo y cierre.", "Ajusta duración y cortes siguiendo la acción, evitando transiciones innecesarias.", "Revisa encuadres y continuidad entre planos.", "Corrige exposición y temperatura para mantener un color consistente.", "Añade ambiente o música y equilibra el sonido.", "Usa títulos o movimiento solo donde aporten a la historia.", "Reproduce el montaje completo, ajusta los detalles y exporta una versión final."))
 )
 
-private val tabs = listOf("Inicio", "Cursos", "Proyectos", "Buscar", "Guardados", "Perfil")
+private val tabs = listOf("Inicio", "Cursos", "Proyectos", "Kit", "Buscar", "Guardados", "Perfil")
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -181,7 +181,7 @@ private fun VexoraApp() {
                     NavigationBarItem(
                         selected = tab == item,
                         onClick = { tab = item },
-                        icon = { Text(when (item) { "Inicio" -> "⌂"; "Cursos" -> "▤"; "Proyectos" -> "▶"; "Buscar" -> "⌕"; "Guardados" -> "♡"; else -> "●" }, fontSize = 18.sp) },
+                        icon = { Text(when (item) { "Inicio" -> "⌂"; "Cursos" -> "▤"; "Proyectos" -> "▶"; "Buscar" -> "⌕"; "Guardados" -> "♡"; "Kit" -> "⚒"; else -> "●" }, fontSize = 18.sp) },
                         label = { Text(item, fontSize = 10.sp) }
                     )
                 }
@@ -200,6 +200,7 @@ private fun VexoraApp() {
                 "Proyectos" -> GuidedProjectsScreen { projectId = it }
                 "Buscar" -> SearchScreen(query, { query = it }) { lessonId = it }
                 "Guardados" -> SavedScreen(lessons.filter { saved.contains(it.id) }) { lessonId = it }
+                "Kit" -> ToolkitScreen(prefs)
                 else -> ProfileScreen(completed.size, saved.size)
             }
         }
@@ -582,6 +583,110 @@ private fun ProfileScreen(done: Int, savedCount: Int) {
             }
         }
         InfoCard("Objetivo de VEXORA", "Aprender técnicas reales, practicar dentro de tu editor móvil y aplicar lo aprendido en proyectos completos.")
+    }
+}
+
+@Composable
+private fun ToolkitScreen(prefs: android.content.SharedPreferences) {
+    val checklist = listOf(
+        "El video empieza directamente con algo interesante.",
+        "Los cortes no dejan pausas innecesarias.",
+        "La voz se entiende por encima de la música.",
+        "Los textos se leen y no quedan fuera del encuadre.",
+        "El color se ve coherente entre los clips.",
+        "No hay pantallas negras ni clips accidentales.",
+        "La resolución y los FPS son adecuados al material.",
+        "Vi el archivo exportado completo antes de compartirlo."
+    )
+    var checked by remember { mutableStateOf(prefs.getStringSet("export_checklist", emptySet())?.toSet() ?: emptySet()) }
+    var topic by rememberSaveable { mutableStateOf(prefs.getString("planner_topic", "") ?: "") }
+    var hook by rememberSaveable { mutableStateOf(prefs.getString("planner_hook", "") ?: "") }
+    var ending by rememberSaveable { mutableStateOf(prefs.getString("planner_ending", "") ?: "") }
+    var ideaIndex by rememberSaveable { mutableIntStateOf(0) }
+    var glossaryQuery by rememberSaveable { mutableStateOf("") }
+    val ideas = listOf(
+        "Antes y después: muestra el cambio y explica tres ajustes.",
+        "Error común: enseña el problema y luego la forma de corregirlo.",
+        "Un truco en 20 segundos: una técnica, una demostración y un resultado.",
+        "Detrás de la edición: muestra cómo organizaste los clips.",
+        "Reto creativo: cuenta una mini historia usando solo cinco planos.",
+        "Comparación: corte directo frente a transición suave."
+    )
+    val glossary = listOf(
+        "Línea de tiempo" to "Área donde ordenas video, audio, textos y capas.",
+        "Recorte" to "Ajustar el inicio o final de un clip sin dividirlo.",
+        "Dividir" to "Separar un clip en dos partes desde un punto elegido.",
+        "Keyframe" to "Punto que guarda un valor para animar cambios con el tiempo.",
+        "FPS" to "Cantidad de fotogramas mostrados por segundo.",
+        "Resolución" to "Cantidad de píxeles de ancho y alto del video.",
+        "Bitrate" to "Datos usados por segundo; influye en tamaño y calidad.",
+        "Máscara" to "Limita qué parte de una capa queda visible.",
+        "Croma" to "Permite retirar un color uniforme del fondo.",
+        "Wipe" to "Transición que revela una escena desplazando otra.",
+        "J-cut" to "El audio de la siguiente escena comienza antes del cambio visual.",
+        "L-cut" to "El audio de una escena continúa mientras ya vemos la siguiente."
+    )
+    val filteredGlossary = glossary.filter { (term, meaning) -> (term + meaning).contains(glossaryQuery.trim(), ignoreCase = true) }
+    Page {
+        Header()
+        Text("Kit del editor", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+        Text("Herramientas rápidas para planear, editar y revisar tus videos.", color = Muted, fontSize = 13.sp)
+        Heading("Checklist antes de exportar", "Marca cada punto después de comprobarlo en tu editor.")
+        Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(18.dp)) {
+            Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                LinearProgressIndicator(progress = { checked.size.coerceAtMost(checklist.size) / checklist.size.toFloat() }, modifier = Modifier.fillMaxWidth(), color = Mint, trackColor = PanelAlt)
+                Text("${checked.size.coerceAtMost(checklist.size)} de ${checklist.size} revisiones", color = Mint, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                checklist.forEachIndexed { index, item ->
+                    Row(Modifier.fillMaxWidth().clickable {
+                        val key = index.toString()
+                        val next = if (checked.contains(key)) checked - key else checked + key
+                        checked = next
+                        prefs.edit().putStringSet("export_checklist", next).apply()
+                    }.padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = checked.contains(index.toString()), onCheckedChange = { value ->
+                            val key = index.toString()
+                            val next = if (value) checked + key else checked - key
+                            checked = next
+                            prefs.edit().putStringSet("export_checklist", next).apply()
+                        }, colors = CheckboxDefaults.colors(checkedColor = Mint))
+                        Text(item, color = Color.White, fontSize = 12.sp, lineHeight = 17.sp)
+                    }
+                }
+                TextButton(onClick = { checked = emptySet(); prefs.edit().remove("export_checklist").apply() }) { Text("Reiniciar checklist", color = Mint) }
+            }
+        }
+        Heading("Planifica tu próximo video", "Guarda una idea antes de abrir tu editor.")
+        Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(18.dp)) {
+            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                OutlinedTextField(value = topic, onValueChange = { topic = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Tema del video") }, singleLine = true)
+                OutlinedTextField(value = hook, onValueChange = { hook = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Gancho inicial") }, minLines = 2)
+                OutlinedTextField(value = ending, onValueChange = { ending = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Cierre o llamada a la acción") }, minLines = 2)
+                Button(onClick = { prefs.edit().putString("planner_topic", topic).putString("planner_hook", hook).putString("planner_ending", ending).apply() }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Mint, contentColor = Ink)) {
+                    Text("GUARDAR MI PLAN", fontWeight = FontWeight.Bold)
+                }
+                Text("El borrador se guarda en este teléfono.", color = Muted, fontSize = 10.sp)
+            }
+        }
+        Heading("Generador de ideas", "Sugerencias para practicar distintas técnicas.")
+        Card(colors = CardDefaults.cardColors(containerColor = PanelAlt), shape = RoundedCornerShape(16.dp)) {
+            Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("IDEA PARA PROBAR", color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Text(ideas[ideaIndex], color = Color.White, fontSize = 14.sp, lineHeight = 20.sp)
+                OutlinedButton(onClick = { ideaIndex = (ideaIndex + 1) % ideas.size }, colors = ButtonDefaults.outlinedButtonColors(contentColor = Mint)) { Text("OTRA IDEA  ↻") }
+            }
+        }
+        Heading("Guía rápida de formatos", "Elige la proporción según dónde publicarás.")
+        listOf(
+            Triple("9:16 · Vertical", "Historias, Shorts y TikTok", "1080 × 1920 px como referencia"),
+            Triple("16:9 · Horizontal", "YouTube tradicional y pantallas", "1920 × 1080 px como referencia"),
+            Triple("1:1 · Cuadrado", "Publicaciones cuadradas", "1080 × 1080 px como referencia"),
+            Triple("4:5 · Retrato", "Publicaciones verticales de feed", "1080 × 1350 px como referencia")
+        ).forEach { item -> InfoCard(item.first, "${item.second}. ${item.third}. Comprueba siempre los requisitos actuales de la plataforma.") }
+        Heading("Glosario de edición", "Busca términos que aparecen en las herramientas.")
+        OutlinedTextField(value = glossaryQuery, onValueChange = { glossaryQuery = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Buscar un término") }, singleLine = true)
+        filteredGlossary.forEach { (term, meaning) -> InfoCard(term, meaning) }
+        if (filteredGlossary.isEmpty()) Text("No encontramos ese término. Prueba otra palabra.", color = Muted, fontSize = 12.sp)
+        InfoCard("Consejo profesional", "Guarda una copia del proyecto antes de hacer cambios grandes. Trabaja por etapas y revisa el resultado después de cada ajuste.")
     }
 }
 
