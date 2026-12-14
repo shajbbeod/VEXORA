@@ -42,3 +42,8 @@ El APK se genera en `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Estado
 La academia inicial está en desarrollo. La compilación y las pruebas de esta actualización deben confirmarse en GitHub Actions antes de distribuir un APK nuevo.
+
+
+## Dificultad identificada por colores
+
+Las lecciones y los proyectos muestran una etiqueta de dificultad con color: verde para Principiante/Básico, amarillo para Intermedio y rojo para Avanzado. La leyenda aparece en Cursos y los colores también se muestran en las tarjetas y pantallas de detalle.
