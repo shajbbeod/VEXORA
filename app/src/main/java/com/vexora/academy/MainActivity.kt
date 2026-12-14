@@ -417,10 +417,13 @@ private fun ProfileScreen(done: Int) {
 
 @Composable
 private fun LessonDetail(lesson: Lesson, isSaved: Boolean, isDone: Boolean, back: () -> Unit, save: () -> Unit, finish: () -> Unit) {
-    var prep by rememberSaveable(lesson.id) { mutableStateOf(false) }
-    var apply by rememberSaveable(lesson.id) { mutableStateOf(false) }
-    var review by rememberSaveable(lesson.id) { mutableStateOf(false) }
-    val exerciseReady = prep && apply && review
+    val context = LocalContext.current
+    val exercisePrefs = remember { context.getSharedPreferences("vexora_exercises", 0) }
+    val exerciseSteps = remember(lesson.id) { exerciseStepsFor(lesson.id) }
+    var checkedSteps by remember(lesson.id) {
+        mutableStateOf(exercisePrefs.getStringSet("steps_${lesson.id}", emptySet())?.toSet() ?: emptySet())
+    }
+    val exerciseReady = checkedSteps.size == exerciseSteps.size
     Page {
         TextButton(onClick = back) { Text("‹  Volver", color = Mint) }
         Text(lesson.app.uppercase(), color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
@@ -441,27 +444,45 @@ private fun LessonDetail(lesson: Lesson, isSaved: Boolean, isDone: Boolean, back
         }
         InfoCard("CONSEJO VEXORA", lesson.tip)
         Card(colors = CardDefaults.cardColors(containerColor = PanelAlt), shape = RoundedCornerShape(18.dp)) {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("AHORA TE TOCA", color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-                Text(lesson.practice, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                Text("Marca cada paso cuando lo hayas realizado en tu aplicación de edición.", color = Muted, fontSize = 12.sp)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(checked = prep, onCheckedChange = { prep = it }, colors = CheckboxDefaults.colors(checkedColor = Mint))
-                    Text("Preparé mi clip o material", color = Color.White, fontSize = 12.sp)
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(checked = apply, onCheckedChange = { apply = it }, colors = CheckboxDefaults.colors(checkedColor = Mint))
-                    Text("Apliqué la técnica de la lección", color = Color.White, fontSize = 12.sp)
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(checked = review, onCheckedChange = { review = it }, colors = CheckboxDefaults.colors(checkedColor = Mint))
-                    Text("Reproduje y revisé mi resultado", color = Color.White, fontSize = 12.sp)
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("PRÁCTICA GUIADA", color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                Text(lesson.practice, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Text("Realiza las tareas en tu editor móvil. Tu avance se guarda automáticamente en este teléfono.", color = Muted, fontSize = 12.sp)
+                exerciseSteps.forEachIndexed { index, instruction ->
+                    Row(
+                        Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(12.dp)).clickable {
+                            val key = index.toString()
+                            val next = if (checkedSteps.contains(key)) checkedSteps - key else checkedSteps + key
+                            checkedSteps = next
+                            exercisePrefs.edit().putStringSet("steps_${lesson.id}", next).apply()
+                        }.padding(10.dp),
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        Checkbox(
+                            checked = checkedSteps.contains(index.toString()),
+                            onCheckedChange = { checked ->
+                                val key = index.toString()
+                                val next = if (checked) checkedSteps + key else checkedSteps - key
+                                checkedSteps = next
+                                exercisePrefs.edit().putStringSet("steps_${lesson.id}", next).apply()
+                            },
+                            colors = CheckboxDefaults.colors(checkedColor = Mint)
+                        )
+                        Column(Modifier.weight(1f).padding(top = 9.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text("PASO ${index + 1}", color = Mint, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                            Text(instruction, color = Color.White, fontSize = 13.sp, lineHeight = 18.sp)
+                        }
+                    }
                 }
                 LinearProgressIndicator(
-                    progress = { listOf(prep, apply, review).count { it } / 3f },
+                    progress = { checkedSteps.size.coerceAtMost(exerciseSteps.size) / exerciseSteps.size.toFloat() },
                     modifier = Modifier.fillMaxWidth(), color = Mint, trackColor = Panel
                 )
-                Text(if (exerciseReady) "¡Ejercicio verificado! Ya puedes registrar la lección." else "Ejercicio: ${listOf(prep, apply, review).count { it }} de 3 pasos", color = if (exerciseReady) Mint else Muted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text(
+                    if (exerciseReady) "¡Reto completado! Ya puedes registrar esta lección."
+                    else "Progreso del reto: ${checkedSteps.size.coerceAtMost(exerciseSteps.size)} de ${exerciseSteps.size} pasos",
+                    color = if (exerciseReady) Mint else Muted, fontSize = 12.sp, fontWeight = FontWeight.Bold
+                )
             }
         }
         Button(onClick = save, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = PanelAlt, contentColor = Mint)) {
@@ -474,6 +495,25 @@ private fun LessonDetail(lesson: Lesson, isSaved: Boolean, isDone: Boolean, back
     }
 }
 
+
+
+
+private fun exerciseStepsFor(id: String): List<String> = when (id) {
+    "start" -> listOf("Crea un proyecto e importa un video corto de tu galería.", "Localiza la pista de video y mueve el cabezal hasta tres momentos distintos.", "Amplía la línea de tiempo y distingue el inicio y el final del clip.", "Reproduce el proyecto y confirma que puedes ubicar cada momento.")
+    "cut" -> listOf("Importa un clip de entre 15 y 30 segundos.", "Marca dos puntos donde quieras quitar pausas o partes repetidas.", "Divide el clip en esos puntos y elimina solo los fragmentos que sobran.", "Reproduce la unión de los cortes y ajusta si el movimiento salta.")
+    "music" -> listOf("Importa un video que tenga sonido original y añade una pista musical.", "Alinea la música con el comienzo de la secuencia.", "Baja la música hasta que acompañe sin cubrir la voz o el sonido importante.", "Escucha con auriculares y con el altavoz del teléfono para comprobar el equilibrio.")
+    "text" -> listOf("Elige una frase breve que resuma el video.", "Añade la frase como título y crea un subtítulo para una línea hablada.", "Ajusta tamaño, contraste y posición para no tapar al sujeto.", "Reproduce y comprueba que el texto aparezca y desaparezca a tiempo.")
+    "speed" -> listOf("Duplica un clip corto para conservar una versión original.", "En la primera copia deja la velocidad normal y en la segunda prueba una velocidad distinta.", "Compara cómo cambia la duración y la sensación del movimiento.", "Reproduce ambas versiones y elige la que mejor comunica la escena.")
+    "keyframes", "keyframes-motion" -> listOf("Añade un texto o una imagen como capa en tu proyecto.", "Coloca el cabezal al inicio y crea el primer fotograma clave.", "Avanza unos segundos y cambia ligeramente la posición o escala para crear el segundo.", "Reproduce la animación y suaviza el movimiento si tu editor ofrece curvas.")
+    "framing" -> listOf("Selecciona un clip donde se vea claramente el sujeto principal.", "Prueba un encuadre centrado y otro dejando espacio hacia la dirección del movimiento.", "Revisa que no cortes elementos importantes ni distraigas con el fondo.", "Compara las dos versiones y conserva la composición más clara.")
+    "transitions" -> listOf("Coloca cuatro clips en el orden de tu pequeña historia.", "Deja un corte directo entre dos clips y añade un fundido corto entre otros dos.", "Ajusta la duración para que la transición no frene la acción.", "Reproduce ambas uniones y conserva solo la transición que ayude a la continuidad.")
+    "color" -> listOf("Elige tres clips grabados en condiciones de luz parecidas.", "Corrige primero la exposición del clip que se vea más oscuro o claro.", "Ajusta contraste y temperatura con cambios pequeños en los otros clips.", "Compara antes y después para comprobar que los tres clips se vean coherentes.")
+    "voice" -> listOf("Graba una frase corta en un lugar tranquilo y añádela al proyecto.", "Coloca música de fondo en una pista separada.", "Ajusta los niveles para que cada palabra se entienda sin que la música desaparezca por completo.", "Escucha el resultado con auriculares y altavoz y corrige saltos de volumen.")
+    "overlays" -> listOf("Importa un video principal y añade una imagen o sticker como capa superior.", "Cambia el tamaño y coloca la capa sin ocultar lo importante.", "Recorta su duración para que aparezca solo durante el momento elegido.", "Reproduce la secuencia y verifica que la capa entre y salga correctamente.")
+    "export" -> listOf("Abre un proyecto terminado y revisa que no falten clips ni audio.", "Selecciona una resolución y una frecuencia de fotogramas adecuadas al material original.", "Exporta una versión de prueba con espacio suficiente en el teléfono.", "Reproduce el archivo exportado completo y revisa imagen, sonido y textos.")
+    "story" -> listOf("Elige una idea que puedas contar en unos 20 segundos.", "Ordena los clips en inicio, desarrollo y cierre.", "Recorta pausas que no aporten y conserva los momentos que expliquen la idea.", "Reproduce sin detenerte y comprueba que la historia se entienda.")
+    else -> listOf("Prepara un clip corto y crea un proyecto nuevo.", "Aplica la técnica principal que acabas de aprender.", "Ajusta el resultado con cambios pequeños y compara con el original.", "Reproduce el proyecto completo y anota qué mejorarías.")
+}
 
 
 private data class LessonQuiz(val question: String, val options: List<String>, val answer: Int, val explanation: String)
