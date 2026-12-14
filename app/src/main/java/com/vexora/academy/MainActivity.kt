@@ -544,7 +544,7 @@ private fun LessonDetail(lesson: Lesson, isSaved: Boolean, isDone: Boolean, back
         Text(lesson.title, color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold)
         Text(lesson.level + "  ·  " + lesson.duration, color = Muted, fontSize = 12.sp)
         Text(lesson.summary, color = Color.White, fontSize = 15.sp)
-        TutorialVideo(lesson)
+        MobileEditingGuide(lesson)
         VisualDemo(lesson)
         KnowledgeCheck(lesson)
         Heading("Aprende haciéndolo", "Sigue estos pasos en tu editor")
@@ -713,50 +713,38 @@ private fun tutorialVideoFor(lessonId: String): TutorialVideoInfo {
 }
 
 @Composable
-private fun TutorialVideo(lesson: Lesson) {
-    val context = LocalContext.current
-    val video = remember(lesson.id) { tutorialVideoFor(lesson.id) }
-    val html = remember(video) {
-        """
-        <!doctype html><html><head>
-        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-        <style>html,body{margin:0;padding:0;background:#0D111B;width:100%;height:100%;overflow:hidden}
-        .player{position:absolute;inset:0}iframe{width:100%;height:100%;border:0}</style>
-        </head><body><div class="player">
-        <iframe src="https://www.youtube-nocookie.com/embed/${video.videoId}?start=${video.startSeconds}&controls=1&rel=0&playsinline=1"
-        title="Tutorial de edición móvil" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-        referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-        </div></body></html>
-        """.trimIndent()
-    }
-    val webView = remember(lesson.id) {
-        WebView(context).apply {
-            settings.javaScriptEnabled = true
-            settings.domStorageEnabled = true
-            settings.mediaPlaybackRequiresUserGesture = true
-            webChromeClient = WebChromeClient()
-            webViewClient = WebViewClient()
-            loadDataWithBaseURL("https://www.youtube-nocookie.com", html, "text/html", "UTF-8", null)
-        }
-    }
-    DisposableEffect(webView) {
-        onDispose {
-            webView.stopLoading()
-            webView.destroy()
-        }
+private fun MobileEditingGuide(lesson: Lesson) {
+    val actions = when (lesson.id) {
+        "start" -> listOf("Pulsa Nuevo proyecto y elige un video de tu galería.", "Localiza la pista de video en la parte inferior.", "Arrastra el cabezal para recorrer el clip y toca el clip para seleccionarlo.")
+        "cut" -> listOf("Selecciona el clip en la línea de tiempo.", "Mueve el cabezal al punto del corte.", "Pulsa Dividir / Split; selecciona el fragmento sobrante y elimínalo.")
+        "music" -> listOf("Abre Audio o Música y añade una pista.", "Ajusta el inicio de la pista en la línea de tiempo.", "Selecciona la pista y baja su volumen hasta que no tape la voz.")
+        "text" -> listOf("Abre Texto y elige Añadir texto.", "Escribe una frase breve y ajusta tamaño, color y posición.", "Estira o recorta el bloque de texto para sincronizarlo con la voz.")
+        "speed" -> listOf("Selecciona el clip que quieres modificar.", "Abre Velocidad y elige Normal o Curva si está disponible.", "Previsualiza el resultado y comprueba que el movimiento se vea natural.")
+        "keyframes", "keyframes-motion" -> listOf("Selecciona un clip, texto o capa compatible.", "Coloca el cabezal al inicio y pulsa el icono de fotograma clave si aparece.", "Avanza en la línea de tiempo, cambia posición o escala y reproduce la animación.")
+        "framing" -> listOf("Selecciona el clip y abre Recortar / Formato.", "Elige la proporción del proyecto, por ejemplo 9:16 para video vertical.", "Ajusta escala y posición para mantener visible el sujeto; previsualiza antes de confirmar.")
+        "transitions" -> listOf("Coloca dos clips uno junto al otro.", "Pulsa el pequeño control entre ambos clips para abrir Transición.", "Prueba una transición sencilla, ajusta su duración y compara con un corte directo.")
+        "color" -> listOf("Selecciona un clip y abre Ajustar / Ajustes.", "Modifica exposición o brillo primero; después revisa contraste y temperatura.", "Compara antes y después y repite ajustes moderados en clips de la misma escena.")
+        "voice" -> listOf("Selecciona el audio o graba una voz en off desde Audio.", "Si existe la opción, prueba reducción de ruido con moderación.", "Ajusta el volumen de voz y música y escucha el resultado con el altavoz del teléfono.")
+        "overlays" -> listOf("Abre Superposición / Overlay o añade una nueva capa.", "Importa una imagen o video y ajusta tamaño y posición en la vista previa.", "Recorta la duración de esa capa desde su pista en la línea de tiempo.")
+        "export" -> listOf("Pulsa Exportar y revisa las opciones disponibles.", "Elige resolución y fotogramas por segundo compatibles con el material original.", "Guarda el archivo y reprodúcelo desde la galería para revisar imagen y sonido.")
+        "story" -> listOf("Ordena los clips para mostrar inicio, desarrollo y cierre.", "Recorta pausas y repeticiones desde la línea de tiempo.", "Reproduce la secuencia completa y comprueba que se entienda sin explicaciones.")
+        else -> listOf("Abre tu proyecto y selecciona el clip o capa que vas a editar.", "Busca la herramienta indicada en la barra inferior o menú de edición.", "Previsualiza el cambio antes de exportar.")
     }
     Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(20.dp)) {
-        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            Text("VIDEO TUTORIAL", color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
-            Text("Demostración en CapCut · ${video.chapter}", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-            AndroidView(
-                factory = { webView },
-                modifier = Modifier.fillMaxWidth().height(205.dp)
-            )
-            Text(
-                "Reproducción integrada desde YouTube. El video pertenece a su creador; los controles permiten pausar y continuar. Los nombres de herramientas pueden variar según la versión de CapCut.",
-                color = Muted, fontSize = 10.sp, lineHeight = 15.sp
-            )
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("TUTORIAL PARA EDITAR DESDE EL CELULAR", color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+            Text("Qué tocar en tu editor", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text("Guía práctica orientativa para CapCut, VN y editores móviles similares. La ubicación y el nombre de algunas herramientas pueden cambiar según la versión.", color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
+            actions.forEachIndexed { index, action ->
+                Row(Modifier.fillMaxWidth().background(PanelAlt, RoundedCornerShape(12.dp)).padding(11.dp), verticalAlignment = Alignment.Top) {
+                    Box(Modifier.size(26.dp).background(Mint.copy(alpha = 0.18f), RoundedCornerShape(8.dp)), contentAlignment = Alignment.Center) {
+                        Text("${index + 1}", color = Mint, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    }
+                    Spacer(Modifier.width(10.dp))
+                    Text(action, color = Color.White, fontSize = 13.sp, lineHeight = 18.sp, modifier = Modifier.weight(1f))
+                }
+            }
+            Text("No es una grabación de pantalla: es una guía de navegación. Practica cada acción dentro de tu aplicación.", color = Muted, fontSize = 10.sp)
         }
     }
 }
