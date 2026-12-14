@@ -352,6 +352,8 @@ private fun CoursesScreen(open: (String) -> Unit) {
                 }
             }
         }
+        Heading("Dificultad por colores", "Verde: principiante · Amarillo: intermedio · Rojo: avanzado")
+        DifficultyLegend()
         Heading("Filtrar por nivel", "Elige tu experiencia actual")
         levels.chunked(3).forEach { rowLevels ->
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -418,7 +420,10 @@ private fun GuidedProjectsScreen(open: (String) -> Unit) {
         guidedProjects.forEach { project ->
             Card(Modifier.fillMaxWidth().clickable { open(project.id) }, colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(18.dp)) {
                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(project.level.uppercase() + " · " + project.duration, color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        DifficultyTag(project.level)
+                        Text(project.duration, color = Muted, fontSize = 10.sp)
+                    }
                     Text(project.title, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                     Text(project.description, color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
                     Text(project.steps.size.toString() + " etapas · Abrir proyecto  ›", color = Mint, fontSize = 12.sp, fontWeight = FontWeight.Bold)
@@ -437,7 +442,10 @@ private fun GuidedProjectDetail(project: GuidedProject, prefs: android.content.S
     val done = checked.size.coerceAtMost(project.steps.size)
     Page {
         TextButton(onClick = back) { Text("‹  Volver a proyectos", color = Mint) }
-        Text("PROYECTO GUIADO · " + project.level.uppercase(), color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("PROYECTO GUIADO", color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+            DifficultyTag(project.level)
+        }
         Text(project.title, color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold, lineHeight = 32.sp)
         Text(project.description, color = Muted, fontSize = 14.sp, lineHeight = 20.sp)
         Card(colors = CardDefaults.cardColors(containerColor = PanelAlt), shape = RoundedCornerShape(18.dp)) {
@@ -590,7 +598,10 @@ private fun LessonDetail(lesson: Lesson, isSaved: Boolean, isDone: Boolean, back
         TextButton(onClick = back) { Text("‹  Volver", color = Mint) }
         Text(lesson.app.uppercase(), color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
         Text(lesson.title, color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold)
-        Text(lesson.level + "  ·  " + lesson.duration, color = Muted, fontSize = 12.sp)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+            DifficultyTag(lesson.level)
+            Text(lesson.duration, color = Muted, fontSize = 12.sp)
+        }
         Text(lesson.summary, color = Color.White, fontSize = 15.sp)
         InteractiveWorkshop(lesson)
         MobileEditingGuide(lesson)
@@ -1029,13 +1040,44 @@ private fun DemoPoint(label: String, symbol: String) {
     }
 }
 
+private fun difficultyColor(level: String): Color = when (level.lowercase()) {
+    "principiante", "básico", "basico" -> Color(0xFF16A34A)
+    "intermedio" -> Color(0xFFEAB308)
+    "avanzado" -> Color(0xFFDC2626)
+    else -> Muted
+}
+
+@Composable
+private fun DifficultyTag(level: String) {
+    val color = difficultyColor(level)
+    val textColor = if (level.equals("Intermedio", true)) Color(0xFFFFE9A6) else color
+    Surface(color = color.copy(alpha = 0.16f), contentColor = textColor, shape = RoundedCornerShape(50)) {
+        Row(Modifier.padding(horizontal = 9.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            Box(Modifier.size(7.dp).background(color, RoundedCornerShape(50)))
+            Text(level, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+@Composable
+private fun DifficultyLegend() {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
+        DifficultyTag("Principiante")
+        DifficultyTag("Intermedio")
+        DifficultyTag("Avanzado")
+    }
+}
+
 @Composable
 private fun LessonCard(lesson: Lesson, click: () -> Unit) {
     Card(Modifier.fillMaxWidth().clickable(onClick = click), colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(16.dp)) {
         Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(lesson.app, color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                Text(lesson.level + " · " + lesson.duration, color = Muted, fontSize = 10.sp)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    DifficultyTag(lesson.level)
+                    Text(lesson.duration, color = Muted, fontSize = 10.sp)
+                }
             }
             Text(lesson.title, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
             Text(lesson.summary, color = Muted, fontSize = 12.sp)
