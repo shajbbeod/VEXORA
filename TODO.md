@@ -1,5 +1,7 @@
 # VEXORA — Hoja de ruta
 
+> Versión de trabajo actual: 1.2.0. La compilación debe validarse antes de distribuir el APK.
+
 ## Etapa 1 — Base de la academia
 - [x] Crear proyecto Android Kotlin + Jetpack Compose.
 - [x] Crear navegación principal.
