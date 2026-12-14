@@ -14,9 +14,9 @@
 - [x] Ampliar la búsqueda para incluir pasos y ejercicios.
 - [x] Hacer explícito que los videos demostrativos aún no están disponibles.
 - [x] Incorporar demostraciones visuales ilustrativas dentro de las lecciones (líneas de tiempo, audio, texto, velocidad, keyframes, color y capas).
-- [x] Integrar un reproductor de YouTube dentro de las lecciones, con salto al capítulo relacionado del tutorial de CapCut.
-- [ ] Ampliar la biblioteca con videos específicos para cada técnica y aplicación móvil.
-- [ ] Crear grabaciones demostrativas originales con controles de reproducción.
+- [x] Sustituir el reproductor externo que fallaba por guías prácticas de acciones dentro de editores móviles.\n- [ ] Crear videos originales de pantalla para cada técnica y probar reproducción local en Android.
+- [ ] Ampliar la biblioteca con videos específicos para cada técnica y aplicación móvil (pendiente).
+- [ ] Crear grabaciones demostrativas originales con controles de reproducción (pendiente).
 - [ ] Añadir capturas anotadas reales de cada editor móvil.
 
 ## Etapa 3 — Academia completa
