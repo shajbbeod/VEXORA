@@ -267,6 +267,24 @@ private fun HomeScreen(done: Int, nextLesson: String, open: (String) -> Unit, co
             HomeAction("Audio y color", "Mejora el acabado", "♫", Modifier.weight(1f)) { open("color") }
             HomeAction("Animación", "Keyframes y movimiento", "✧", Modifier.weight(1f)) { open("keyframes") }
         }
+
+        Heading("RECURSOS PARA EDITAR", "Material externo para usar en tus proyectos")
+        Text("Explora música, efectos, fondos, overlays, transiciones, tipografías y plantillas desde sitios especializados.", color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            ResourceTile("Música", "Pistas para tus videos", "♫", "https://pixabay.com/music/", Modifier.weight(1f))
+            ResourceTile("Efectos de sonido", "Ambientes y sonidos", "♫", "https://pixabay.com/sound-effects/", Modifier.weight(1f))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            ResourceTile("Fondos y videos", "Clips y fondos visuales", "▧", "https://www.pexels.com/videos/", Modifier.weight(1f))
+            ResourceTile("Overlays", "Texturas y elementos", "✧", "https://mixkit.co/free-stock-video/", Modifier.weight(1f))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            ResourceTile("Transiciones", "Ideas y plantillas", "⇄", "https://mixkit.co/free-video-templates/", Modifier.weight(1f))
+            ResourceTile("Fuentes y títulos", "Tipografías para texto", "T", "https://fonts.google.com/", Modifier.weight(1f))
+        }
+        ResourceTile("Plantillas CapCut", "Diseños para adaptar a tu estilo", "▣", "https://www.capcut.com/templates", Modifier.fillMaxWidth())
+        Text("Antes de publicar, revisa la licencia, atribución y condiciones de cada recurso. La disponibilidad y los permisos pueden cambiar según el archivo y su autor.", color = Muted, fontSize = 10.sp, lineHeight = 15.sp)
+
         Card(Modifier.fillMaxWidth().clickable { courses() }, colors = CardDefaults.cardColors(containerColor = PanelAlt), shape = RoundedCornerShape(18.dp)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("PROYECTOS GUIADOS", color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold)
@@ -300,6 +318,26 @@ private fun HomeScreen(done: Int, nextLesson: String, open: (String) -> Unit, co
         OutlinedButton(onClick = courses, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(13.dp),
             colors = ButtonDefaults.outlinedButtonColors(contentColor = Mint)) {
             Text("EXPLORAR TODOS LOS CURSOS")
+        }
+    }
+}
+
+@Composable
+private fun ResourceTile(title: String, subtitle: String, symbol: String, url: String, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    Card(
+        modifier = modifier.clickable {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+            context.startActivity(intent)
+        },
+        colors = CardDefaults.cardColors(containerColor = Panel),
+        shape = RoundedCornerShape(16.dp)
+    ) {
+        Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Text(symbol, color = Mint, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Text(title, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Text(subtitle, color = Muted, fontSize = 10.sp, lineHeight = 14.sp)
+            Text("EXPLORAR ↗", color = Mint, fontSize = 9.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
