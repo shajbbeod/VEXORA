@@ -105,7 +105,28 @@ private val lessons = listOf(
         "Anima un título con entrada suave, pausa y salida.")
 )
 
-private val tabs = listOf("Inicio", "Cursos", "Buscar", "Guardados", "Perfil")
+
+private data class GuidedProject(
+    val id: String, val title: String, val level: String, val duration: String,
+    val description: String, val outcome: String, val steps: List<String>
+)
+
+private val guidedProjects = listOf(
+    GuidedProject("short-reel", "Reel dinámico de 15 segundos", "Principiante", "30–40 min",
+        "Crea un video vertical breve con ritmo, título y música equilibrada.",
+        "Un reel vertical listo para compartir.",
+        listOf("Define una idea sencilla y elige tres o cuatro clips verticales.", "Crea un proyecto 9:16 e importa los clips en orden: inicio, acción y cierre.", "Recorta pausas y organiza los cortes para mantener un ritmo claro.", "Añade un título corto y comprueba que se lea sin tapar el sujeto.", "Agrega música permitida y ajusta el volumen para no tapar el audio importante.", "Reproduce el video completo, corrige detalles y exporta con ajustes adecuados al material.")),
+    GuidedProject("mini-tutorial", "Tutorial con voz y subtítulos", "Intermedio", "45–60 min",
+        "Explica un consejo en pocos pasos usando narración, textos y apoyos visuales.",
+        "Un tutorial vertical claro, con voz entendible y subtítulos sincronizados.",
+        listOf("Escribe una idea principal y divídela en tres pasos breves.", "Graba una introducción y una explicación corta en un lugar tranquilo.", "Importa los clips y ordena la explicación de principio a fin.", "Recorta silencios y coloca imágenes o acercamientos que apoyen cada paso.", "Añade subtítulos legibles y sincronízalos con la voz.", "Coloca música suave, equilibra los niveles y revisa que cada palabra se entienda.", "Exporta una prueba y comprueba texto, audio y encuadre en el teléfono.")),
+    GuidedProject("cinematic", "Montaje cinematográfico", "Avanzado", "60–90 min",
+        "Construye una secuencia con intención visual, continuidad y acabado consistente.",
+        "Una pieza breve con color coherente, transiciones discretas y cierre definido.",
+        listOf("Elige una emoción o idea y reúne planos variados que la comuniquen.", "Ordena los planos en una progresión visual con inicio, desarrollo y cierre.", "Ajusta duración y cortes siguiendo la acción, evitando transiciones innecesarias.", "Revisa encuadres y continuidad entre planos.", "Corrige exposición y temperatura para mantener un color consistente.", "Añade ambiente o música y equilibra el sonido.", "Usa títulos o movimiento solo donde aporten a la historia.", "Reproduce el montaje completo, ajusta los detalles y exporta una versión final."))
+)
+
+private val tabs = listOf("Inicio", "Cursos", "Proyectos", "Buscar", "Guardados", "Perfil")
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -129,7 +150,7 @@ private fun VexoraApp() {
     var saved by remember { mutableStateOf(prefs.getStringSet("saved", emptySet())?.toSet() ?: emptySet()) }
     var completed by remember { mutableStateOf(prefs.getStringSet("completed", emptySet())?.toSet() ?: emptySet()) }
     var tab by rememberSaveable { mutableStateOf("Inicio") }
-    var lessonId by rememberSaveable { mutableStateOf<String?>(null) }
+    var lessonId by rememberSaveable { mutableStateOf<String?>(null) }\n    var projectId by rememberSaveable { mutableStateOf<String?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
 
     fun toggleSave(id: String) {
@@ -143,16 +164,16 @@ private fun VexoraApp() {
         prefs.edit().putStringSet("completed", next).apply()
     }
 
-    val current = lessons.firstOrNull { it.id == lessonId }
+    val current = lessons.firstOrNull { it.id == lessonId }\n    val currentProject = guidedProjects.firstOrNull { it.id == projectId }
     Scaffold(
         containerColor = Ink,
         bottomBar = {
-            if (current == null) NavigationBar(containerColor = Panel) {
+            if (current == null && currentProject == null) NavigationBar(containerColor = Panel) {
                 tabs.forEach { item ->
                     NavigationBarItem(
                         selected = tab == item,
                         onClick = { tab = item },
-                        icon = { Text(when (item) { "Inicio" -> "⌂"; "Cursos" -> "▤"; "Buscar" -> "⌕"; "Guardados" -> "♡"; else -> "●" }, fontSize = 18.sp) },
+                        icon = { Text(when (item) { "Inicio" -> "⌂"; "Cursos" -> "▤"; "Proyectos" -> "▶"; "Buscar" -> "⌕"; "Guardados" -> "♡"; else -> "●" }, fontSize = 18.sp) },
                         label = { Text(item, fontSize = 10.sp) }
                     )
                 }
@@ -165,7 +186,7 @@ private fun VexoraApp() {
                     { lessonId = null }, { toggleSave(current.id) }, { complete(current.id) })
             } else when (tab) {
                 "Inicio" -> HomeScreen(completed.size, lessons.firstOrNull { it.id !in completed }?.id ?: "start", { lessonId = it }, { tab = "Cursos" })
-                "Cursos" -> CoursesScreen { lessonId = it }
+                "Cursos" -> CoursesScreen { lessonId = it }\n                "Proyectos" -> GuidedProjectsScreen { projectId = it }
                 "Buscar" -> SearchScreen(query, { query = it }) { lessonId = it }
                 "Guardados" -> SavedScreen(lessons.filter { saved.contains(it.id) }) { lessonId = it }
                 else -> ProfileScreen(completed.size)
@@ -234,7 +255,7 @@ private fun HomeScreen(done: Int, nextLesson: String, open: (String) -> Unit, co
             HomeAction("Audio y color", "Mejora el acabado", "♫", Modifier.weight(1f)) { open("color") }
             HomeAction("Animación", "Keyframes y movimiento", "✧", Modifier.weight(1f)) { open("keyframes") }
         }
-        Heading("Retoma tu aprendizaje", "Lección sugerida para continuar")
+        Card(Modifier.fillMaxWidth().clickable { courses() }, colors = CardDefaults.cardColors(containerColor = PanelAlt), shape = RoundedCornerShape(18.dp)) {\n            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {\n                Text("PROYECTOS GUIADOS", color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold)\n                Text("Aprende creando videos completos", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)\n                Text("De la idea a la exportación, paso a paso.", color = Muted, fontSize = 12.sp)\n            }\n        }\n        Heading("Retoma tu aprendizaje", "Lección sugerida para continuar")
         Card(Modifier.fillMaxWidth().clickable { open(next.id) }, colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(18.dp)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 Text("SIGUIENTE EN TU RUTA", color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
