@@ -1,6 +1,9 @@
 package com.vexora.academy
 
 import android.os.Bundle
+import android.webkit.WebChromeClient
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -19,6 +22,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 
 private val Ink = Color(0xFF0D111B)
 private val Panel = Color(0xFF171F2E)
@@ -540,6 +544,7 @@ private fun LessonDetail(lesson: Lesson, isSaved: Boolean, isDone: Boolean, back
         Text(lesson.title, color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold)
         Text(lesson.level + "  ·  " + lesson.duration, color = Muted, fontSize = 12.sp)
         Text(lesson.summary, color = Color.White, fontSize = 15.sp)
+        TutorialVideo(lesson)
         VisualDemo(lesson)
         KnowledgeCheck(lesson)
         Heading("Aprende haciéndolo", "Sigue estos pasos en tu editor")
@@ -665,6 +670,93 @@ private fun KnowledgeCheck(lesson: Lesson) {
                 Text(quiz.explanation, color = Muted, fontSize = 12.sp)
                 if (!correct) TextButton(onClick = { selected = -1 }) { Text("Volver a responder", color = Mint) }
             }
+        }
+    }
+}
+
+
+private data class TutorialVideoInfo(val videoId: String, val startSeconds: Int, val chapter: String)
+
+private fun tutorialVideoFor(lessonId: String): TutorialVideoInfo {
+    val start = when (lessonId) {
+        "start", "framing" -> 387
+        "cut" -> 539
+        "music" -> 1399
+        "voice" -> 815
+        "text" -> 1752
+        "speed" -> 1264
+        "keyframes", "keyframes-motion" -> 1115
+        "transitions" -> 974
+        "color" -> 599
+        "overlays" -> 1619
+        "export" -> 1949
+        "story" -> 129
+        else -> 387
+    }
+    val chapter = when (lessonId) {
+        "start" -> "Línea de tiempo e interfaz"
+        "cut" -> "Dividir y cortar clips"
+        "music" -> "Música y audio"
+        "voice" -> "Volumen y audio"
+        "text" -> "Subtítulos"
+        "speed" -> "Movimiento y curvas"
+        "keyframes", "keyframes-motion" -> "Fotogramas clave"
+        "framing" -> "Interfaz y composición"
+        "transitions" -> "Transiciones"
+        "color" -> "Filtros y ajustes visuales"
+        "overlays" -> "Efectos y capas"
+        "export" -> "Cierre y revisión"
+        "story" -> "Introducción al montaje"
+        else -> "Tutorial general"
+    }
+    return TutorialVideoInfo("3IDgHdkCj4c", start, chapter)
+}
+
+@Composable
+private fun TutorialVideo(lesson: Lesson) {
+    val context = LocalContext.current
+    val video = remember(lesson.id) { tutorialVideoFor(lesson.id) }
+    val html = remember(video) {
+        """
+        <!doctype html><html><head>
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+        <style>html,body{margin:0;padding:0;background:#0D111B;width:100%;height:100%;overflow:hidden}
+        .player{position:absolute;inset:0}iframe{width:100%;height:100%;border:0}</style>
+        </head><body><div class="player">
+        <iframe src="https://www.youtube-nocookie.com/embed/${video.videoId}?start=${video.startSeconds}&controls=1&rel=0&playsinline=1"
+        title="Tutorial de edición móvil" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        </div></body></html>
+        """.trimIndent()
+    }
+    val webView = remember(lesson.id) {
+        WebView(context).apply {
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.mediaPlaybackRequiresUserGesture = true
+            webChromeClient = WebChromeClient()
+            webViewClient = WebViewClient()
+            loadDataWithBaseURL("https://www.youtube-nocookie.com", html, "text/html", "UTF-8", null)
+        }
+    }
+    DisposableEffect(webView) {
+        onDispose {
+            webView.stopLoading()
+            webView.destroy()
+        }
+    }
+    Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(20.dp)) {
+        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Text("VIDEO TUTORIAL", color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
+            Text("Demostración en CapCut · ${video.chapter}", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            AndroidView(
+                factory = { webView },
+                modifier = Modifier.fillMaxWidth().height(205.dp)
+            )
+            Text(
+                "Reproducción integrada desde YouTube. El video pertenece a su creador; los controles permiten pausar y continuar. Los nombres de herramientas pueden variar según la versión de CapCut.",
+                color = Muted, fontSize = 10.sp, lineHeight = 15.sp
+            )
         }
     }
 }
