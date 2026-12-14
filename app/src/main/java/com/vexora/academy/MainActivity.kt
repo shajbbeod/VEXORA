@@ -428,6 +428,7 @@ private fun LessonDetail(lesson: Lesson, isSaved: Boolean, isDone: Boolean, back
         Text(lesson.level + "  ·  " + lesson.duration, color = Muted, fontSize = 12.sp)
         Text(lesson.summary, color = Color.White, fontSize = 15.sp)
         VisualDemo(lesson)
+        KnowledgeCheck(lesson)
         Heading("Aprende haciéndolo", "Sigue estos pasos en tu editor")
         lesson.steps.forEachIndexed { index, step ->
             Row(verticalAlignment = Alignment.Top) {
@@ -469,6 +470,51 @@ private fun LessonDetail(lesson: Lesson, isSaved: Boolean, isDone: Boolean, back
         Button(onClick = finish, modifier = Modifier.fillMaxWidth(), enabled = !isDone && exerciseReady,
             colors = ButtonDefaults.buttonColors(containerColor = Mint, contentColor = Ink)) {
             Text(if (isDone) "Lección completada ✓" else "Completar ejercicio y guardar progreso", fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+
+
+private data class LessonQuiz(val question: String, val options: List<String>, val answer: Int, val explanation: String)
+
+private fun quizFor(lessonId: String): LessonQuiz = when (lessonId) {
+    "start" -> LessonQuiz("¿Para qué sirve la línea de tiempo?", listOf("Organizar clips y pistas en el tiempo", "Cambiar el brillo del teléfono", "Guardar contactos"), 0, "La línea de tiempo muestra cuándo aparece cada clip, audio o texto.")
+    "cut" -> LessonQuiz("¿Qué haces para separar un clip en dos partes?", listOf("Cambiar el volumen", "Usar Dividir en el punto elegido", "Exportar el proyecto"), 1, "La herramienta Dividir crea segmentos en la posición del indicador.")
+    "music" -> LessonQuiz("¿Cómo debe quedar la música cuando hay diálogo?", listOf("Debe tapar la voz", "Siempre al máximo", "A un nivel que acompañe sin tapar la voz"), 2, "La voz debe seguir siendo clara y entendible.")
+    "text" -> LessonQuiz("¿Qué ayuda a que un subtítulo se lea mejor?", listOf("Buen contraste y pocas palabras", "Usar muchos estilos a la vez", "Ponerlo sobre toda la pantalla"), 0, "El contraste y la sencillez facilitan la lectura.")
+    "speed" -> LessonQuiz("¿Qué puede ocurrir al acelerar un clip?", listOf("Aumenta su duración", "Disminuye su duración", "Se convierte en una imagen"), 1, "Al reproducirse más rápido, el clip normalmente dura menos.")
+    "keyframes", "keyframes-motion" -> LessonQuiz("¿Para qué sirven dos keyframes?", listOf("Para borrar el audio", "Para cambiar el formato del archivo", "Para definir valores en distintos momentos y crear movimiento"), 2, "El editor interpola los cambios entre los puntos clave.")
+    "framing" -> LessonQuiz("¿Qué busca un buen encuadre?", listOf("Dirigir la atención y ordenar la imagen", "Llenar cada espacio con objetos", "Ocultar siempre al sujeto"), 0, "La composición ayuda a entender qué es importante en la escena.")
+    "transitions" -> LessonQuiz("¿Cuándo conviene usar una transición?", listOf("Entre cada fotograma", "Cuando ayuda a conectar dos escenas", "Para ocultar todos los cortes"), 1, "La transición debe apoyar la continuidad, no distraer.")
+    "color" -> LessonQuiz("¿Qué conviene corregir primero en una imagen?", listOf("Añadir muchos filtros", "Saturar al máximo", "Equilibrar la exposición"), 2, "Primero revisa la luz; después ajusta contraste y temperatura.")
+    "voice" -> LessonQuiz("¿Qué es prioritario al mezclar voz y música?", listOf("Que la voz se entienda", "Que ambos sonidos estén al máximo", "Eliminar toda la voz"), 0, "La música debe acompañar y no competir con el diálogo.")
+    "overlays" -> LessonQuiz("¿Qué es una superposición?", listOf("Un archivo de exportación", "Un elemento colocado sobre el video principal", "Una herramienta para cargar batería"), 1, "Las capas permiten colocar texto, imágenes y otros elementos sobre el clip.")
+    "export" -> LessonQuiz("¿Qué debes hacer después de exportar?", listOf("Borrar el proyecto sin revisar", "Asumir que quedó perfecto", "Reproducir el archivo y comprobar imagen y sonido"), 2, "Revisar el archivo final permite detectar errores antes de compartirlo.")
+    "story" -> LessonQuiz("¿Qué estructura ayuda a contar una historia breve?", listOf("Inicio, desarrollo y cierre", "Solo efectos", "Clips en orden aleatorio"), 0, "Una secuencia clara permite seguir la idea del video.")
+    else -> LessonQuiz("¿Cuál es una buena forma de aprender una técnica nueva?", listOf("Probarla y revisar el resultado", "Saltar la práctica", "Cambiar todo al azar"), 0, "Practicar y revisar te ayuda a entender qué hace cada ajuste.")
+}
+
+@Composable
+private fun KnowledgeCheck(lesson: Lesson) {
+    val quiz = remember(lesson.id) { quizFor(lesson.id) }
+    var selected by rememberSaveable(lesson.id) { mutableStateOf(-1) }
+    Card(colors = CardDefaults.cardColors(containerColor = PanelAlt), shape = RoundedCornerShape(18.dp)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Text("COMPRUEBA LO APRENDIDO", color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+            Text(quiz.question, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            quiz.options.forEachIndexed { index, option ->
+                Row(Modifier.fillMaxWidth().clickable { selected = index }, verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(selected = selected == index, onClick = { selected = index }, colors = RadioButtonDefaults.colors(selectedColor = Mint, unselectedColor = Muted))
+                    Text(option, color = Color.White, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                }
+            }
+            if (selected >= 0) {
+                val correct = selected == quiz.answer
+                Text(if (correct) "¡Correcto!" else "Todavía no. Inténtalo otra vez.", color = if (correct) Mint else Color(0xFFFFC078), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Text(quiz.explanation, color = Muted, fontSize = 12.sp)
+                if (!correct) TextButton(onClick = { selected = -1 }) { Text("Volver a responder", color = Mint) }
+            }
         }
     }
 }
