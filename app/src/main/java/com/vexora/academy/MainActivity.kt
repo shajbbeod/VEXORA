@@ -390,6 +390,83 @@ private fun CoursesScreen(open: (String) -> Unit) {
     }
 }
 
+
+@Composable
+private fun GuidedProjectsScreen(open: (String) -> Unit) {
+    Page {
+        Header()
+        Text("Aprende creando", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+        Text("Proyectos completos para aplicar lo aprendido. Cada ruta termina con una revisión y exportación.", color = Muted, fontSize = 13.sp, lineHeight = 19.sp)
+        guidedProjects.forEach { project ->
+            Card(Modifier.fillMaxWidth().clickable { open(project.id) }, colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(18.dp)) {
+                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(project.level.uppercase() + " · " + project.duration, color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text(project.title, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    Text(project.description, color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
+                    Text(project.steps.size.toString() + " etapas · Abrir proyecto  ›", color = Mint, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+        InfoCard("Consejo", "Puedes realizar los proyectos con CapCut, VN, Alight Motion, KineMaster o PowerDirector. Los nombres de las herramientas pueden variar.")
+    }
+}
+
+@Composable
+private fun GuidedProjectDetail(project: GuidedProject, prefs: android.content.SharedPreferences, back: () -> Unit) {
+    var checked by remember(project.id) {
+        mutableStateOf(prefs.getStringSet("project_${project.id}", emptySet())?.toSet() ?: emptySet())
+    }
+    val done = checked.size.coerceAtMost(project.steps.size)
+    Page {
+        TextButton(onClick = back) { Text("‹  Volver a proyectos", color = Mint) }
+        Text("PROYECTO GUIADO · " + project.level.uppercase(), color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+        Text(project.title, color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold, lineHeight = 32.sp)
+        Text(project.description, color = Muted, fontSize = 14.sp, lineHeight = 20.sp)
+        Card(colors = CardDefaults.cardColors(containerColor = PanelAlt), shape = RoundedCornerShape(18.dp)) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("RESULTADO FINAL", color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Text(project.outcome, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                Text(project.duration + " · ${project.steps.size} etapas", color = Muted, fontSize = 11.sp)
+            }
+        }
+        Heading("Tu recorrido", "Marca cada etapa cuando la hayas realizado en tu editor.")
+        LinearProgressIndicator(progress = { done / project.steps.size.toFloat() }, modifier = Modifier.fillMaxWidth(), color = Mint, trackColor = Panel)
+        Text("$done de ${project.steps.size} etapas completadas", color = Mint, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        project.steps.forEachIndexed { index, step ->
+            Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(14.dp)) {
+                Row(Modifier.fillMaxWidth().clickable {
+                    val key = index.toString()
+                    val next = if (checked.contains(key)) checked - key else checked + key
+                    checked = next
+                    prefs.edit().putStringSet("project_${project.id}", next).apply()
+                }.padding(10.dp), verticalAlignment = Alignment.Top) {
+                    Checkbox(checked = checked.contains(index.toString()), onCheckedChange = { value ->
+                        val key = index.toString()
+                        val next = if (value) checked + key else checked - key
+                        checked = next
+                        prefs.edit().putStringSet("project_${project.id}", next).apply()
+                    }, colors = CheckboxDefaults.colors(checkedColor = Mint))
+                    Column(Modifier.weight(1f).padding(top = 9.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("ETAPA ${index + 1}", color = Mint, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                        Text(step, color = Color.White, fontSize = 13.sp, lineHeight = 18.sp)
+                    }
+                }
+            }
+        }
+        if (done == project.steps.size) {
+            InfoCard("¡Proyecto terminado!", "Has marcado todas las etapas. Reproduce el archivo exportado una última vez y guarda tu versión final.")
+            OutlinedButton(onClick = {
+                checked = emptySet()
+                prefs.edit().remove("project_${project.id}").apply()
+            }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(contentColor = Mint)) {
+                Text("Reiniciar proyecto")
+            }
+        } else {
+            Text("Tu avance se guarda automáticamente en este teléfono. Puedes salir y retomarlo después.", color = Muted, fontSize = 11.sp)
+        }
+    }
+}
+
 @Composable
 private fun SearchScreen(query: String, change: (String) -> Unit, open: (String) -> Unit) {
     val found = lessons.filter { lesson ->
