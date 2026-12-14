@@ -1,6 +1,8 @@
 package com.vexora.academy
 
 import android.os.Bundle
+import android.content.Intent
+import android.net.Uri
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -592,6 +594,7 @@ private fun LessonDetail(lesson: Lesson, isSaved: Boolean, isDone: Boolean, back
         Text(lesson.summary, color = Color.White, fontSize = 15.sp)
         InteractiveWorkshop(lesson)
         MobileEditingGuide(lesson)
+        TutorialResources(lesson)
         VisualDemo(lesson)
         KnowledgeCheck(lesson)
         Heading("Aprende haciéndolo", "Sigue estos pasos en tu editor")
@@ -854,6 +857,54 @@ private fun MobileEditingGuide(lesson: Lesson) {
                 }
             }
             Text("No es una grabación de pantalla: es una guía de navegación. Practica cada acción dentro de tu aplicación.", color = Muted, fontSize = 10.sp)
+        }
+    }
+}
+
+
+private fun officialGuideFor(lessonId: String): Pair<String, String> = when (lessonId) {
+    "cut" -> "https://www.capcut.com/es-es/resource/como-recortar-una-parte-de-un-video" to "Guía oficial: recortar y dividir clips"
+    "text" -> "https://www.capcut.com/es-es/resource/how-to-add-subtitle-in-capcut" to "Guía oficial: subtítulos en móvil"
+    "start", "story" -> "https://www.capcut.com/es-es/resource/como-editar-un-video-desde-cero" to "Guía oficial: editar desde cero"
+    "music", "voice" -> "https://www.capcut.com/es-es/resource/como-editar-un-video-desde-cero" to "Guía oficial: audio y montaje"
+    "speed", "keyframes", "keyframes-motion", "transitions", "color", "overlays" ->
+        "https://www.capcut.com/es-es/resource/how-to-use-capcut" to "Guía oficial: herramientas de edición"
+    "export" -> "https://www.capcut.com/es-es/resource/capcut-app" to "Guía oficial: exportar y guardar"
+    else -> "https://www.capcut.com/es-es/resource/capcut-tutorial-for-beginners" to "Guía oficial para principiantes"
+}
+
+@Composable
+private fun TutorialResources(lesson: Lesson) {
+    val context = LocalContext.current
+    val video = tutorialVideoFor(lesson.id)
+    val (guideUrl, guideTitle) = officialGuideFor(lesson.id)
+    fun openExternal(url: String) {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+        context.startActivity(intent)
+    }
+    Card(colors = CardDefaults.cardColors(containerColor = PanelAlt), shape = RoundedCornerShape(20.dp)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("MATERIAL REAL DE APRENDIZAJE", color = Mint, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+            Text("Mira la herramienta en uso", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text("Estos recursos se abren fuera de VEXORA para evitar el reproductor integrado que presentó fallos. El video es de un creador externo y la guía escrita pertenece al centro de ayuda de CapCut.", color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
+            Button(
+                onClick = { openExternal("https://www.youtube.com/watch?v=${video.videoId}&t=${video.startSeconds}s") },
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(containerColor = Mint, contentColor = Ink),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text("▶  VER VIDEO REAL · ${video.chapter}", fontWeight = FontWeight.Bold)
+            }
+            OutlinedButton(
+                onClick = { openExternal(guideUrl) },
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = Mint),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text("VER GUÍA OFICIAL CON IMÁGENES  ↗")
+            }
+            Text(guideTitle, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            Text("Las imágenes y los nombres de botones pueden variar según la versión de CapCut y el teléfono. VEXORA no presenta estas páginas externas como capturas propias.", color = Muted, fontSize = 10.sp, lineHeight = 15.sp)
         }
     }
 }
