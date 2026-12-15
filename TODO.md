@@ -13,6 +13,7 @@
 ## Etapa 2 — Experiencia de aprendizaje
 - [x] Ampliar el catálogo a 14 lecciones desde principiante hasta avanzado.
 - [x] Renovar el inicio con bienvenida, progreso visual, accesos rápidos por objetivo, siguiente lección recomendada, reto práctico y acceso al catálogo.
+- [x] Corregir el acceso rápido de audio para abrir la lección de música y volumen (no la de color).
 - [x] Ampliar la búsqueda para incluir pasos y ejercicios.
 - [x] Hacer explícito que los videos demostrativos aún no están disponibles.
 - [x] Incorporar demostraciones visuales ilustrativas dentro de las lecciones (líneas de tiempo, audio, texto, velocidad, keyframes, color y capas).

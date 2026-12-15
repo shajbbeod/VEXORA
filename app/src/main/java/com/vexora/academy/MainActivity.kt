@@ -264,7 +264,7 @@ private fun HomeScreen(done: Int, nextLesson: String, open: (String) -> Unit, co
             HomeAction("Textos y subtítulos", "Haz tu video más claro", "T", Modifier.weight(1f)) { open("text") }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            HomeAction("Audio y color", "Mejora el acabado", "♫", Modifier.weight(1f)) { open("color") }
+            HomeAction("Audio y música", "Voz y volumen", "♫", Modifier.weight(1f)) { open("music") }
             HomeAction("Animación", "Keyframes y movimiento", "✧", Modifier.weight(1f)) { open("keyframes") }
         }
 
