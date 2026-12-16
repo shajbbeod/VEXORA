@@ -1,0 +1,28 @@
+# Aiko 3D — Hoja de ruta
+
+## Etapa 1 — Base Android
+- [x] Aplicación Android Kotlin + Compose.
+- [x] Interfaz inicial de conversación.
+- [x] Lectura de respuestas mediante Android TextToSpeech.
+- [ ] Verificar compilación y APK en GitHub Actions.
+
+## Etapa 2 — Personaje 3D
+- [ ] Integrar el modelo de Aiko y validar formato/licencia.
+- [ ] Preparar materiales, iluminación y cámara.
+- [ ] Integrar rig y animaciones de reposo y habla.
+- [ ] Sincronizar animación facial con audio.
+
+## Etapa 3 — Conversación inteligente
+- [ ] Crear backend seguro para el proveedor de IA.
+- [ ] Implementar contexto de conversación y manejo de errores.
+- [ ] No guardar claves privadas en la aplicación.
+
+## Etapa 4 — Voz
+- [ ] Seleccionar voz femenina natural en español.
+- [ ] Integrar reproducción y controles.
+- [ ] Probar latencia y compatibilidad.
+
+## Etapa 5 — Entrega
+- [ ] Probar en dispositivo Android real.
+- [ ] Corregir errores y optimizar rendimiento.
+- [ ] Generar y verificar APK instalable.
