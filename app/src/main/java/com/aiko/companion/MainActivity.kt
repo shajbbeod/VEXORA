@@ -9,6 +9,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -20,6 +21,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import kotlinx.coroutines.launch
 import java.util.Locale
 
 private data class ChatMessage(val text: String, val fromAiko: Boolean)
@@ -60,22 +66,48 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
 @Composable
 private fun AikoScreen(onSpeak: (String) -> Unit) {
     var draft by remember { mutableStateOf("") }
+    var voiceEnabled by remember { mutableStateOf(true) }
+    val keyboard = LocalSoftwareKeyboardController.current
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
     val messages = remember {
         mutableStateListOf(
             ChatMessage("¡Hola! Soy Aiko. Esta es mi primera versión. ¿De qué te gustaría hablar?", true)
         )
     }
 
+    fun sendMessage() {
+        val question = draft.trim()
+        if (question.isNotEmpty()) {
+            messages.add(ChatMessage(question, false))
+            val reply = demoReply(question)
+            messages.add(ChatMessage(reply, true))
+            if (voiceEnabled) onSpeak(reply)
+            draft = ""
+            keyboard?.hide()
+            scope.launch { listState.animateScrollToItem(messages.size + 1) }
+        }
+    }
+
     MaterialTheme {
         Surface(Modifier.fillMaxSize(), color = Color(0xFF10111B)) {
             Column(
-                Modifier.fillMaxSize().padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                Modifier.fillMaxSize().imePadding().padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Column {
-                    Text("AIKO", color = Color(0xFFFF91CC), fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                    Text("Tu compañera virtual", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 25.sp)
-                    Text("Etapa 1 · Prototipo conversacional", color = Color(0xFFB9B8C8), fontSize = 12.sp)
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column {
+                        Text("AIKO", color = Color(0xFFFF91CC), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text("Tu compañera virtual", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 23.sp)
+                        Text("Etapa 1 · Prototipo conversacional", color = Color(0xFFB9B8C8), fontSize = 12.sp)
+                    }
+                    TextButton(onClick = { voiceEnabled = !voiceEnabled }) {
+                        Text(if (voiceEnabled) "Voz: ON" else "Voz: OFF", color = Color(0xFFFF91CC))
+                    }
                 }
 
                 Surface(
@@ -84,7 +116,8 @@ private fun AikoScreen(onSpeak: (String) -> Unit) {
                     shape = RoundedCornerShape(22.dp)
                 ) {
                     LazyColumn(
-                        Modifier.fillMaxSize().padding(12.dp),
+                        state = listState,
+                        modifier = Modifier.fillMaxSize().padding(12.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         item {
@@ -94,18 +127,17 @@ private fun AikoScreen(onSpeak: (String) -> Unit) {
                                 shape = RoundedCornerShape(18.dp)
                             ) {
                                 Column(
-                                    Modifier.padding(18.dp),
+                                    Modifier.padding(14.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
-                                    Text("✦", color = Color(0xFFFF91CC), fontSize = 42.sp)
-                                    Text("AIKO", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                                     Image(
                                         painter = painterResource(id = R.drawable.aiko_avatar),
-                                        contentDescription = "Retrato provisional de Aiko",
-                                        modifier = Modifier.fillMaxWidth().height(250.dp),
+                                        contentDescription = "Ilustración de Aiko",
+                                        modifier = Modifier.fillMaxWidth().height(190.dp),
                                         contentScale = ContentScale.Fit
                                     )
-                                    Text("Retrato provisional · modelo 3D pendiente", color = Color(0xFFB9B8C8), fontSize = 12.sp)
+                                    Text("AIKO", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                    Text("Diseño 2D · personaje 3D en desarrollo", color = Color(0xFFB9B8C8), fontSize = 11.sp)
                                 }
                             }
                         }
@@ -136,21 +168,16 @@ private fun AikoScreen(onSpeak: (String) -> Unit) {
                         modifier = Modifier.weight(1f),
                         placeholder = { Text("Escribe un mensaje…") },
                         singleLine = true,
-                        shape = RoundedCornerShape(16.dp)
+                        shape = RoundedCornerShape(16.dp),
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                        keyboardActions = KeyboardActions(onSend = { sendMessage() })
                     )
-                    Button(onClick = {
-                        val question = draft.trim()
-                        if (question.isNotEmpty()) {
-                            messages.add(ChatMessage(question, false))
-                            val reply = demoReply(question)
-                            messages.add(ChatMessage(reply, true))
-                            onSpeak(reply)
-                            draft = ""
-                        }
-                    }) { Text("Enviar") }
+                    Button(onClick = { sendMessage() }, enabled = draft.isNotBlank()) {
+                        Text("Enviar")
+                    }
                 }
                 Text(
-                    "Respuestas de demostración y voz del sistema. La IA en línea aún no está conectada.",
+                    "Modo demostración: respuestas locales y voz del dispositivo. La IA en línea aún no está conectada.",
                     color = Color(0xFFAAA9B8),
                     fontSize = 10.sp
                 )
@@ -168,6 +195,10 @@ private fun demoReply(message: String): String {
             "Estoy lista para conversar. ¿Qué te gustaría hacer hoy?"
         normalized.contains("quién eres") || normalized.contains("quien eres") ->
             "Soy Aiko, una compañera virtual en desarrollo. Mi personaje 3D y la conversación inteligente llegarán en próximas etapas."
+        normalized.contains("gracias") ->
+            "¡De nada! ¿En qué más puedo ayudarte?"
+        normalized.contains("adiós") || normalized.contains("adios") ->
+            "¡Hasta luego! Aquí estaré cuando quieras volver a conversar."
         else ->
             "Te leí: $message. En esta versión uso respuestas de demostración. La conexión con una IA real se añadirá después."
     }
