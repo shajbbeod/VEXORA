@@ -5,6 +5,7 @@ import android.speech.tts.TextToSpeech
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -14,6 +15,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -96,7 +99,13 @@ private fun AikoScreen(onSpeak: (String) -> Unit) {
                                 ) {
                                     Text("✦", color = Color(0xFFFF91CC), fontSize = 42.sp)
                                     Text("AIKO", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                                    Text("Personaje 3D en integración", color = Color(0xFFB9B8C8), fontSize = 12.sp)
+                                    Image(
+                                        painter = painterResource(id = R.drawable.aiko_avatar),
+                                        contentDescription = "Retrato provisional de Aiko",
+                                        modifier = Modifier.fillMaxWidth().height(250.dp),
+                                        contentScale = ContentScale.Fit
+                                    )
+                                    Text("Retrato provisional · modelo 3D pendiente", color = Color(0xFFB9B8C8), fontSize = 12.sp)
                                 }
                             }
                         }
