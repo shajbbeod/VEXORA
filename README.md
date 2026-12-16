@@ -32,7 +32,10 @@ Las lecciones incluyen ejemplos para CapCut, Alight Motion, VN Video Editor, Kin
 - Aún faltan videos demostrativos reales, cuestionarios de varias preguntas y rutas completas independientes para cada aplicación.
 - El progreso se guarda localmente en el dispositivo.
 
-## Enfoque didáctico\nLas lecciones priorizan la práctica en el teléfono: explicación breve, guía de acciones, demostración esquemática y reto verificable. Las demostraciones visuales son ilustrativas y no deben confundirse con capturas reales de una aplicación.\n\n## Tecnología
+## Enfoque didáctico
+Las lecciones priorizan la práctica en el teléfono: explicación breve, guía de acciones, demostración esquemática y reto verificable. Las demostraciones visuales son ilustrativas y no deben confundirse con capturas reales de una aplicación.
+
+## Tecnología
 Kotlin, Jetpack Compose, Material 3, Android SDK 35 y Java 17.
 
 ## Compilar
