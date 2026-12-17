@@ -38,6 +38,9 @@
 - [x] Añadir nodos de fibra al mundo demo junto con madera y piedra (geometría provisional).
 - [x] Añadir recetas de fabricación de hacha, pico y fogata con costes de materiales (código añadido; falta prueba en Unity).
 - [x] Hacer que el hacha duplique la madera recolectada y el pico duplique la piedra recolectada (código añadido; falta probar balance y funcionamiento en Unity).
+- [x] Añadir bayas y agua como recursos recolectables en el mundo de demostración (geometría provisional; falta prueba).
+- [x] Añadir botones COMER y BEBER: las bayas recuperan hambre y un poco de salud; el agua recupera sed.
+- [x] Guardar y mostrar bayas y agua en el inventario.
 - [ ] Añadir animaciones de uso de herramientas y tiempos de recolección.
 - [x] Añadir panel táctil INVENTARIO que muestra madera, piedra y fibra (código añadido; falta validación visual en Unity/Android).
 - [x] Guardar en PlayerPrefs las cantidades de herramientas y fogatas fabricadas.
