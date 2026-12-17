@@ -36,7 +36,7 @@
 
 ## Etapa 5 — Construcción libre
 - [x] Prototipos de cimiento, pared, marco de puerta y techo con costes de madera (geometría provisional).
-- [ ] Añadir controles táctiles visibles para cambiar pieza y rotar; por ahora cambiar pieza con Q y rotar con E en Editor.
+- [x] Añadir botones táctiles PIEZA y GIRAR para seleccionar el siguiente tipo de pieza y rotarla; código añadido, pendiente de validación en Unity/Android.
 - [ ] Validar colisiones/encaje entre piezas, crear puerta realmente transitable, ventanas y demolición.
 - [ ] Costes configurables y guardado/carga de refugios.
 
