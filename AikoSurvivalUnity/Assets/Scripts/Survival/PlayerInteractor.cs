@@ -5,7 +5,9 @@ namespace AikoSurvival {
   [SerializeField] private Camera viewCamera;
   private Inventory inventory;
   private void Awake(){inventory=GetComponent<Inventory>();if(viewCamera==null&&Camera.main!=null)viewCamera=Camera.main;}
-  public bool EatBerries(){var vitals=GetComponent<SurvivalVitals>();if(vitals==null||inventory==null||!inventory.Spend(ResourceType.Berries,1))return false;vitals.Eat(25f);vitals.Restore(4f);return true;}\n  public bool DrinkWater(){var vitals=GetComponent<SurvivalVitals>();if(vitals==null||inventory==null||!inventory.Spend(ResourceType.Water,1))return false;vitals.Drink(35f);return true;}\n  public bool Gather(){
+  public bool EatBerries(){var vitals=GetComponent<SurvivalVitals>();if(vitals==null||inventory==null||!inventory.Spend(ResourceType.Berries,1))return false;vitals.Eat(25f);vitals.Restore(4f);return true;}
+  public bool DrinkWater(){var vitals=GetComponent<SurvivalVitals>();if(vitals==null||inventory==null||!inventory.Spend(ResourceType.Water,1))return false;vitals.Drink(35f);return true;}
+  public bool Gather(){
    if(inventory==null)return false;
    ResourceNode target=null;
    if(viewCamera!=null&&Physics.Raycast(viewCamera.transform.position,viewCamera.transform.forward,out var hit,gatherDistance))target=hit.collider.GetComponentInParent<ResourceNode>();
