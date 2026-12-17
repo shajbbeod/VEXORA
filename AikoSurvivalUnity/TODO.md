@@ -74,6 +74,7 @@
 - [x] Añadir guerreros corrompidos resistentes y coloso jefe con segunda fase al bajar de la mitad de vida (prototipo geométrico; pendiente de balance).
 - [x] Añadir botón táctil ATACAR y combate por alcance/ángulo con enfriamiento (pendiente de probar controles).
 - [x] Añadir invasión nocturna con depredadores y entidad de la oscuridad; una oleada por noche (pendiente de probar ciclo y rendimiento).
+- [x] Escalar las oleadas según el número de día: más enemigos y atributos progresivamente mayores; desde el segundo día aparece un acechador alfa como enemigo de élite (código añadido, pendiente de validar balance y rendimiento en Unity).
 - [x] Entregar cristal como recompensa al derrotar enemigos (recurso provisional; pendiente de probar recolección).
 - [x] Añadir barras de vida flotantes para enemigos y jefe (UI provisional; pendiente de revisar escala en Unity/Android).
 - [x] Añadir aviso visual breve antes del golpe enemigo para dar oportunidad de esquivar (pendiente de calibrar).
