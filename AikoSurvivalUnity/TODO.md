@@ -33,8 +33,9 @@
 
 ## Etapa 4 — Supervivencia
 - [ ] Guardar/cargar salud y resistencia, añadir hambre/sed opcionales y probar equilibrio.
-- [ ] Guardar el estado de los nodos recolectados para que no reaparezcan al reiniciar.
-- [ ] Tipos de recursos, herramientas y tiempos de recolección.
+- [x] Guardar nodos recolectados mediante identificadores estables en PlayerPrefs para que permanezcan agotados al reiniciar (código añadido; falta probar reinicio real en Unity/Android).
+- [x] Añadir nodos de fibra al mundo demo junto con madera y piedra (geometría provisional).
+- [ ] Añadir herramientas y tiempos de recolección.
 - [ ] Inventario con interfaz, capacidad y persistencia.
 
 ## Etapa 5 — Construcción libre
