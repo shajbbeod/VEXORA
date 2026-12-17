@@ -31,7 +31,8 @@ namespace AikoSurvival
         public void QueueJump() => jumpQueued = true;
         public bool TryDodge()
         {
-            if ((vitals != null && (vitals.IsDead || !vitals.TrySpendStamina(dodgeStaminaCost))) || Time.time < nextDodgeTime || dodgeTimer > 0f) return false;
+            if ((vitals != null && vitals.IsDead) || Time.time < nextDodgeTime || dodgeTimer > 0f) return false;
+            if (vitals != null && !vitals.TrySpendStamina(dodgeStaminaCost)) return false;
             Vector3 forward = cameraTransform != null ? cameraTransform.forward : transform.forward;
             Vector3 right = cameraTransform != null ? cameraTransform.right : transform.right;
             forward.y = 0f; right.y = 0f; forward.Normalize(); right.Normalize();
