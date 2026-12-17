@@ -9,7 +9,8 @@
 - [x] Recolección básica de madera/piedra e inventario en memoria.
 - [x] Construcción básica de pared con coste de madera y modo de colocación (prototipo).
 - [x] Guardado/carga de paredes colocadas y ajuste de posición a rejilla (código añadido; pendiente de prueba en Unity).
-- [x] HUD de recursos.
+- [x] HUD básico de recursos.
+- [x] Indicadores visuales de salud y resistencia (código añadido; pendiente de validación en Unity).
 
 ## Pendiente para considerar Etapa 1 terminada
 - [ ] Abrir el proyecto en Unity 6 y resolver cualquier error real de compilación.
@@ -29,7 +30,7 @@
 - [ ] Ciclo día/noche y ambientación.
 
 ## Etapa 4 — Supervivencia
-- [ ] Salud, resistencia, hambre/sed opcionales.
+- [ ] Guardar/cargar salud y resistencia, añadir hambre/sed opcionales y probar equilibrio.
 - [ ] Tipos de recursos, herramientas y tiempos de recolección.
 - [ ] Inventario con interfaz, capacidad y persistencia.
 
