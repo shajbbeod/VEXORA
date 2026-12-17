@@ -17,7 +17,7 @@ Se añadió el workflow manual `.github/workflows/aiko-android.yml`. GitHub pued
 4. Si el trabajo termina en verde, abre la ejecución y descarga el artefacto `AIKO3D-Android-APK`. Dentro estará `AIKO3D-development.apk`.
 5. Pasa el APK a tu teléfono e instálalo. Si GitHub marca error, abre el registro del paso fallido; el APK no estará disponible.
 
-Este flujo todavía no se ha ejecutado. Requiere que el repositorio tenga Actions habilitado y que el secreto UNITY_LICENSE sea válido. La compilación en la nube no equivale a probar el juego en un teléfono real.
+Primera ejecución registrada: [GitHub Actions run #1](https://github.com/shajbbeod/VEXORA/actions/runs/50173843325). El runner descargó el repositorio y arrancó el paso de Unity, pero se detuvo antes de abrir/compilar el proyecto porque no encontró la licencia: `Missing Unity License File and no Serial was found`. El secreto `UNITY_LICENSE` está vacío o no configurado. Después de añadir una licencia Unity Personal válida como secreto, el siguiente push a `aiko-survival-unity` iniciará otra compilación automáticamente. La compilación en la nube no equivale a probar el juego en un teléfono real.
 
 ## Abrirlo en Unity
 1. Instala Unity Hub y Unity 6 (versión indicada en ProjectSettings/ProjectVersion.txt).
