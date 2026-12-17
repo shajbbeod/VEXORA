@@ -6,9 +6,9 @@ namespace AikoSurvival {
   private void Start(){inventory=FindObjectOfType<Inventory>();Build();}
   private void Build(){
    var root=new GameObject("Inventory Panel",typeof(RectTransform),typeof(Image));root.transform.SetParent(transform,false);panel=root;
-   var rt=root.GetComponent<RectTransform>();rt.anchorMin=new Vector2(.5f,.5f);rt.anchorMax=new Vector2(.5f,.5f);rt.pivot=new Vector2(.5f,.5f);rt.sizeDelta=new Vector2(560,390);root.GetComponent<Image>().color=new Color(.035f,.055f,.09f,.94f);
+   var rt=root.GetComponent<RectTransform>();rt.anchorMin=new Vector2(.5f,.5f);rt.anchorMax=new Vector2(.5f,.5f);rt.pivot=new Vector2(.5f,.5f);rt.sizeDelta=new Vector2(620,520);root.GetComponent<Image>().color=new Color(.035f,.055f,.09f,.94f);
    var title=MakeText(root.transform,"INVENTARIO",30,FontStyle.Bold,new Vector2(0,135),new Vector2(500,55));
-   contents=MakeText(root.transform,"",25,FontStyle.Normal,new Vector2(0,15),new Vector2(500,190));
+   contents=MakeText(root.transform,"",23,FontStyle.Normal,new Vector2(0,-5),new Vector2(560,390));
    var hint=MakeText(root.transform,"Toca INVENTARIO para cerrar",18,FontStyle.Italic,new Vector2(0,-145),new Vector2(500,40));
    panel.SetActive(false);Refresh();
   }
