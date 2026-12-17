@@ -7,7 +7,17 @@ Proyecto separado de la aplicación Android VEXORA. Es un prototipo de supervive
 - Se añadieron recetas de espada y espada de cristal, selección de arma y daño diferenciado.
 - El jugador y los enemigos siguen siendo primitivas/prototipos; no son modelos anime finales.
 - Se añadió una herramienta de Editor que genera `Assets/Scenes/SurvivalPrototype.unity` con cámara, luz y `SurvivalBootstrap`, y la registra en Build Settings. La escena se crea al ejecutar el menú; todavía no se ha ejecutado Unity para verificarla.
-- No se ha ejecutado Unity, Play Mode ni una compilación Android en este entorno. No hay APK verificado.
+- No se ha ejecutado Unity, Play Mode ni una compilación Android en este entorno. No hay APK verificado. Se añadió una ruta de compilación en GitHub Actions, pendiente de configurar con UNITY_LICENSE y ejecutar.
+
+## Compilar desde GitHub Actions (sin Unity en el teléfono)
+Se añadió el workflow manual `.github/workflows/aiko-android.yml`. GitHub puede compilar el APK en la nube, pero primero necesita una licencia válida de Unity:
+1. En GitHub abre **Settings > Secrets and variables > Actions > New repository secret**.
+2. Crea el secreto `UNITY_LICENSE` y pega el contenido de tu archivo de licencia Unity Personal (.ulf). No publiques ese contenido ni lo compartas en el chat.
+3. Abre **Actions > Build AIKO 3D Android APK > Run workflow** en la rama `aiko-survival-unity`.
+4. Si el trabajo termina en verde, abre la ejecución y descarga el artefacto `AIKO3D-Android-APK`. Dentro estará `AIKO3D-development.apk`.
+5. Pasa el APK a tu teléfono e instálalo. Si GitHub marca error, abre el registro del paso fallido; el APK no estará disponible.
+
+Este flujo todavía no se ha ejecutado. Requiere que el repositorio tenga Actions habilitado y que el secreto UNITY_LICENSE sea válido. La compilación en la nube no equivale a probar el juego en un teléfono real.
 
 ## Abrirlo en Unity
 1. Instala Unity Hub y Unity 6 (versión indicada en ProjectSettings/ProjectVersion.txt).
