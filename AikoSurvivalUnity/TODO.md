@@ -87,7 +87,9 @@
 - [ ] Guardado robusto y optimización para distintos Android.
 
 ## Etapa 7 — Entrega
-- [x] Añadir automatización de compilación Unity Android ARM64 (pendiente ejecución real).
-- [ ] Ejecutar compilación Unity Android ARM64 y corregir errores.
+- [x] Añadir menú de compilación Unity Android ARM64 y entrada para automatización en nube.
+- [x] Añadir workflow manual GitHub Actions con Unity 6 para generar y publicar el APK como artefacto (requiere secreto UNITY_LICENSE; pendiente ejecutar).
+- [ ] Configurar el secreto UNITY_LICENSE en GitHub y ejecutar Actions > Build AIKO 3D Android APK.
+- [ ] Ejecutar compilación Unity Android ARM64 y corregir errores reales reportados por el runner.
 - [ ] Pruebas de instalación, rendimiento y errores.
 - [ ] APK final verificado.
