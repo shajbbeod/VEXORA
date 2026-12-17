@@ -13,6 +13,7 @@ namespace AikoSurvival
         [SerializeField] private float jumpHeight = 1.15f;
         [SerializeField] private Transform cameraTransform;
         private CharacterController characterController;
+        private SurvivalVitals vitals;
         private Vector3 verticalVelocity;
         private Vector2 moveInput;
         private bool runHeld;
@@ -23,6 +24,7 @@ namespace AikoSurvival
         private void Awake()
         {
             characterController = GetComponent<CharacterController>();
+            vitals = GetComponent<SurvivalVitals>();
             if (cameraTransform == null && Camera.main != null) cameraTransform = Camera.main.transform;
         }
         private void Update()
@@ -49,7 +51,8 @@ namespace AikoSurvival
             if (jumpQueued && characterController.isGrounded) verticalVelocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity);
             jumpQueued = false;
             verticalVelocity.y += gravity * Time.deltaTime;
-            float speed = runHeld ? runSpeed : moveSpeed;
+            bool canRun = runHeld && moveInput.sqrMagnitude > 0.05f && (vitals == null || vitals.Stamina > 0.1f);
+            float speed = canRun ? runSpeed : moveSpeed;
             characterController.Move((direction * speed + verticalVelocity) * Time.deltaTime);
         }
     }
