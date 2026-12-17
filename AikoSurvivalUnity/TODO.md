@@ -94,6 +94,7 @@
 - [x] Añadir desvío lateral básico cuando los enemigos detectan obstáculos delante (código añadido; falta probar colisiones y rutas en Unity).
 - [x] Limitar enemigos nocturnos activos a 22 para reducir acumulación y proteger rendimiento Android (código añadido; falta medir FPS en dispositivo).
 - [ ] Diseñar IA avanzada, navegación alrededor de obstáculos y equilibrio de dificultad.
+- [x] Añadir objetivos iniciales persistentes: recolectar madera/piedra, fabricar una herramienta y derrotar un enemigo; mostrar progreso y entregar pequeñas recompensas (código añadido; pendiente probar guardado y UI en Unity/Android).
 - [ ] Misiones, progresión y eventos dinámicos adicionales.
 - [ ] Audio, opciones gráficas, tutorial y pausa.
 - [ ] Guardado robusto y optimización para distintos Android.
