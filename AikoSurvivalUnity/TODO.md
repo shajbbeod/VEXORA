@@ -19,7 +19,8 @@
 - [x] Añadir herramienta de Editor para generar SurvivalPrototype.unity con cámara, luz y SurvivalBootstrap, y registrarla en Build Settings (pendiente ejecutar en Unity y validar).
 - [ ] Probar joystick, botones, cámara, recolección y colocación en Editor.
 - [ ] Probar en Android físico y corregir controles/UI.
-- [ ] Generar y verificar APK instalable.
+- [x] Añadir menú de Editor para compilar APK Android ARM64 de desarrollo con validaciones previas (pendiente ejecutarlo en Unity).
+- [ ] Generar y verificar APK instalable en un dispositivo Android.
 
 ## Etapa 2 — Aiko anime 3D
 - [ ] Incorporar el modelo final 3D (no sustituir por la cápsula placeholder).
@@ -83,6 +84,7 @@
 - [ ] Guardado robusto y optimización para distintos Android.
 
 ## Etapa 7 — Entrega
-- [ ] Compilación Unity Android ARM64.
+- [x] Añadir automatización de compilación Unity Android ARM64 (pendiente ejecución real).
+- [ ] Ejecutar compilación Unity Android ARM64 y corregir errores.
 - [ ] Pruebas de instalación, rendimiento y errores.
 - [ ] APK final verificado.
