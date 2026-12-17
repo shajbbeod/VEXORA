@@ -39,7 +39,9 @@
 - [x] Añadir botones táctiles PIEZA y GIRAR para seleccionar el siguiente tipo de pieza y rotarla; código añadido, pendiente de validación en Unity/Android.
 - [x] Añadir comprobación preliminar para impedir colocar piezas sobre otras piezas ya construidas (pendiente de pruebas de colisión en Unity).
 - [x] Construir el marco de puerta con dos pilares y un dintel separados, dejando un hueco central (pendiente de comprobar paso y escala en Unity).
-- [ ] Validar encaje real entre piezas, añadir ventanas y demolición.
+- [x] Añadir pieza de ventana con hueco central (geometría provisional; pendiente de prueba visual y de colisiones).
+- [x] Añadir demolición de la pieza apuntada y botón táctil DEMOLER (código añadido; pendiente de probar selección y guardado en Unity).
+- [ ] Validar encaje real, tamaños y colisiones de todas las piezas.
 - [ ] Costes configurables y guardado/carga de refugios.
 
 ## Etapa 6 — Juego completo
