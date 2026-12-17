@@ -35,8 +35,9 @@
 - [ ] Inventario con interfaz, capacidad y persistencia.
 
 ## Etapa 5 — Construcción libre
-- [ ] Piezas modulares (cimientos, paredes, puertas, ventanas, techo); por ahora solo existe pared provisional.
-- [ ] Rotación controlada por el jugador, vista previa con validación de colisiones y demolición; el ajuste inicial a rejilla ya está añadido.
+- [x] Prototipos de cimiento, pared, marco de puerta y techo con costes de madera (geometría provisional).
+- [ ] Añadir controles táctiles visibles para cambiar pieza y rotar; por ahora cambiar pieza con Q y rotar con E en Editor.
+- [ ] Validar colisiones/encaje entre piezas, crear puerta realmente transitable, ventanas y demolición.
 - [ ] Costes configurables y guardado/carga de refugios.
 
 ## Etapa 6 — Juego completo
