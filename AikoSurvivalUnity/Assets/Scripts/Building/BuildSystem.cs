@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 namespace AikoSurvival {
- public enum BuildPieceType { Foundation, Wall, DoorFrame, Roof }
+ public enum BuildPieceType { Foundation, Wall, DoorFrame, Roof, Window }
  [Serializable] public class BuiltPieceData { public float x,y,z,yaw; public BuildPieceType type; }
  [Serializable] public class BuiltPiecesSave { public List<BuiltPieceData> pieces=new List<BuiltPieceData>(); }
 
@@ -27,11 +27,11 @@ namespace AikoSurvival {
   private void Awake(){if(inventory==null)inventory=GetComponent<Inventory>();if(viewCamera==null&&Camera.main!=null)viewCamera=Camera.main;}
   private void Start(){LoadBuiltPieces();}
   public void ToggleBuildMode(){buildMode=!buildMode;if(buildMode)CreatePreview();else if(preview!=null){Destroy(preview);preview=null;}}
-  public void SelectNextPiece(){selected=(BuildPieceType)(((int)selected+1)%4);UpdatePreviewShape();}
+  public void SelectNextPiece(){selected=(BuildPieceType)(((int)selected+1)%5);UpdatePreviewShape();}
   public void SelectPiece(BuildPieceType type){selected=type;UpdatePreviewShape();}
   public void RotatePiece(){yaw=(yaw+90f)%360f;}
   private Vector3 PieceSize(){return SizeFor(selected);}
-  private int PieceCost(){switch(selected){case BuildPieceType.Foundation:return 3;case BuildPieceType.DoorFrame:return 3;case BuildPieceType.Roof:return 4;default:return 2;}}
+  private int PieceCost(){switch(selected){case BuildPieceType.Foundation:return 3;case BuildPieceType.DoorFrame:return 3;case BuildPieceType.Roof:return 4;case BuildPieceType.Window:return 3;default:return 2;}}
   private void CreatePreview(){
    if(preview!=null)return;
    preview=GameObject.CreatePrimitive(PrimitiveType.Cube);preview.name="Vista previa de construcción";
@@ -92,6 +92,11 @@ namespace AikoSurvival {
     CreateSegment(root.transform,"Pilar izquierdo",new Vector3(-1.2f,0,0),new Vector3(.6f,2.5f,.2f));
     CreateSegment(root.transform,"Pilar derecho",new Vector3(1.2f,0,0),new Vector3(.6f,2.5f,.2f));
     CreateSegment(root.transform,"Dintel",new Vector3(0,1.15f,0),new Vector3(1.8f,.2f,.2f));
+   } else if(type==BuildPieceType.Window){
+    CreateSegment(root.transform,"Lateral izquierdo",new Vector3(-1.2f,0,0),new Vector3(.6f,2f,.2f));
+    CreateSegment(root.transform,"Lateral derecho",new Vector3(1.2f,0,0),new Vector3(.6f,2f,.2f));
+    CreateSegment(root.transform,"Dintel ventana",new Vector3(0,.85f,0),new Vector3(1.8f,.3f,.2f));
+    CreateSegment(root.transform,"Antepecho ventana",new Vector3(0,-.85f,0),new Vector3(1.8f,.3f,.2f));
    } else {
     var part=GameObject.CreatePrimitive(PrimitiveType.Cube);part.name="Pieza";part.transform.SetParent(root.transform,false);part.transform.localPosition=Vector3.zero;part.transform.localRotation=Quaternion.identity;part.transform.localScale=SizeFor(type);
     part.AddComponent<BuildPieceMarker>();
@@ -103,12 +108,23 @@ namespace AikoSurvival {
    var part=GameObject.CreatePrimitive(PrimitiveType.Cube);part.name=name;part.transform.SetParent(parent,false);part.transform.localPosition=localPosition;part.transform.localScale=size;part.AddComponent<BuildPieceMarker>();
   }
   private Vector3 SizeFor(BuildPieceType type){switch(type){case BuildPieceType.Foundation:return new Vector3(3,.25f,3);case BuildPieceType.DoorFrame:return new Vector3(3,2.5f,.2f);case BuildPieceType.Roof:return new Vector3(3,.2f,3);default:return new Vector3(3,2,.2f);}}
-  private string PieceNameFor(BuildPieceType type){switch(type){case BuildPieceType.Foundation:return "cimiento";case BuildPieceType.DoorFrame:return "marco de puerta";case BuildPieceType.Roof:return "techo";default:return "pared";}}
+  private string PieceNameFor(BuildPieceType type){switch(type){case BuildPieceType.Foundation:return "cimiento";case BuildPieceType.DoorFrame:return "marco de puerta";case BuildPieceType.Roof:return "techo";case BuildPieceType.Window:return "ventana";default:return "pared";}}
+  public bool DemolishTarget(){
+   if(viewCamera==null)return false;
+   if(!Physics.Raycast(viewCamera.transform.position,viewCamera.transform.forward,out var hit,rayDistance,~0))return false;
+   var marker=hit.collider.GetComponentInParent<BuildPieceMarker>();
+   if(marker==null)return false;
+   Transform root=marker.transform;
+   while(root.parent!=null&&root.parent.GetComponent<BuildPieceMarker>()==null)root=root.parent;
+   GameObject target=root.gameObject;
+   if(!target.name.StartsWith("Refugio - "))return false;
+   placedPieces.Remove(target);Destroy(target);SaveBuiltPieces();return true;
+  }
   public void SaveBuiltPieces(){
    var data=new BuiltPiecesSave();foreach(var piece in placedPieces){if(piece==null)continue;var p=piece.transform.position;data.pieces.Add(new BuiltPieceData{x=p.x,y=p.y,z=p.z,yaw=piece.transform.eulerAngles.y,type=ParseType(piece.name)});}
    PlayerPrefs.SetString(SaveKey,JsonUtility.ToJson(data));PlayerPrefs.Save();
   }
-  private BuildPieceType ParseType(string name){if(name.Contains("cimiento"))return BuildPieceType.Foundation;if(name.Contains("marco"))return BuildPieceType.DoorFrame;if(name.Contains("techo"))return BuildPieceType.Roof;return BuildPieceType.Wall;}
+  private BuildPieceType ParseType(string name){if(name.Contains("cimiento"))return BuildPieceType.Foundation;if(name.Contains("marco"))return BuildPieceType.DoorFrame;if(name.Contains("techo"))return BuildPieceType.Roof;if(name.Contains("ventana"))return BuildPieceType.Window;return BuildPieceType.Wall;}
   private void LoadBuiltPieces(){
    if(PlayerPrefs.HasKey(SaveKey)){var data=JsonUtility.FromJson<BuiltPiecesSave>(PlayerPrefs.GetString(SaveKey));if(data?.pieces!=null)foreach(var item in data.pieces)if(item!=null)CreatePiece(item.type,new Vector3(item.x,item.y,item.z),Quaternion.Euler(0,item.yaw,0));return;}
    if(PlayerPrefs.HasKey(LegacySaveKey)){var legacy=JsonUtility.FromJson<LegacyWallsSave>(PlayerPrefs.GetString(LegacySaveKey));if(legacy?.walls!=null)foreach(var item in legacy.walls)if(item!=null)CreatePiece(BuildPieceType.Wall,new Vector3(item.x,item.y,item.z),Quaternion.Euler(0,item.yaw,0));SaveBuiltPieces();}
