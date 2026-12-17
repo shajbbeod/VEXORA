@@ -34,6 +34,9 @@
 - [x] Añadir una entrada de cueva provisional con rocas y fondo oscuro (decorativa; falta convertirla en interior explorable real).
 - [x] Añadir hierro y cristal azul como recursos recolectables y mostrarlos en inventario/HUD.
 - [x] Incluir hierro y cristal en el guardado de partida.
+- [x] Añadir recetas de hacha y pico de hierro con costes de minerales.
+- [x] Guardar y mostrar las herramientas de hierro fabricadas.
+- [x] Mejorar el rendimiento de recolección con herramientas de hierro (multiplicador provisional; pendiente de balance).
 - [ ] Terreno artístico, rocas naturales y puntos de interés con arte final.
 - [ ] Sectores/streaming, límites y optimización de memoria.
 
