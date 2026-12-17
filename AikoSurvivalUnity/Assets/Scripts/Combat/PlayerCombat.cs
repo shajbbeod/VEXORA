@@ -2,11 +2,11 @@ using UnityEngine;
 namespace AikoSurvival {
  public sealed class PlayerCombat : MonoBehaviour {
   [SerializeField] private float attackRange=3.1f,attackCooldown=.55f,attackAngle=105f;
-  private float nextAttack; private Inventory inventory; private int selectedWeapon;
+  private float nextAttack; private Inventory inventory; private SurvivalVitals vitals; private int selectedWeapon;
   private GameObject weaponVisual;
   private enum Weapon { Fists, Sword, CrystalBlade }
   private Weapon currentWeapon=Weapon.Fists;
-  private void Awake(){inventory=GetComponent<Inventory>();CreateWeaponVisual();}
+  private void Awake(){inventory=GetComponent<Inventory>();vitals=GetComponent<SurvivalVitals>();CreateWeaponVisual();}
   public void SelectNextWeapon(){
    for(int i=0;i<3;i++){
     selectedWeapon=(selectedWeapon+1)%3;
@@ -28,6 +28,8 @@ namespace AikoSurvival {
   }
   public bool Attack(){
    if(Time.time<nextAttack)return false;
+   float staminaCost=currentWeapon==Weapon.CrystalBlade?18f:currentWeapon==Weapon.Sword?12f:8f;
+   if(vitals!=null&&!vitals.TrySpendStamina(staminaCost))return false;
    nextAttack=Time.time+attackCooldown;
    float damage=currentWeapon==Weapon.CrystalBlade?78f:currentWeapon==Weapon.Sword?43f:24f;
    Vector3 forward=transform.forward;forward.y=0f;
