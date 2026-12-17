@@ -32,7 +32,8 @@
 - [ ] Ciclo día/noche y ambientación.
 
 ## Etapa 4 — Supervivencia
-- [ ] Guardar/cargar salud y resistencia, añadir hambre/sed opcionales y probar equilibrio.
+- [x] Añadir barras de hambre y sed con descenso gradual y daño si llegan a cero (código añadido; falta probar equilibrio).
+- [x] Guardar/cargar salud, resistencia, hambre y sed en la partida (código añadido; falta probar persistencia real).
 - [x] Guardar nodos recolectados mediante identificadores estables en PlayerPrefs para que permanezcan agotados al reiniciar (código añadido; falta probar reinicio real en Unity/Android).
 - [x] Añadir nodos de fibra al mundo demo junto con madera y piedra (geometría provisional).
 - [x] Añadir recetas de fabricación de hacha, pico y fogata con costes de materiales (código añadido; falta prueba en Unity).
