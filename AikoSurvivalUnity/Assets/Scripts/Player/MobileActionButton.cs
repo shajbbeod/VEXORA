@@ -15,7 +15,9 @@ namespace AikoSurvival {
    if(action==Action.NextPiece&&builder!=null){if(!builder.BuildMode)builder.ToggleBuildMode();builder.SelectNextPiece();}
    if(action==Action.RotateBuild&&builder!=null){if(!builder.BuildMode)builder.ToggleBuildMode();builder.RotatePiece();}
    if(action==Action.Demolish&&builder!=null)builder.DemolishTarget();
-   if(action==Action.Inventory){var panel=FindObjectOfType<InventoryPanelUI>();if(panel!=null)panel.Toggle();}\n   if(action==Action.NextRecipe){var crafting=FindObjectOfType<CraftingSystem>();if(crafting!=null)crafting.SelectNext();}\n   if(action==Action.Craft){var crafting=FindObjectOfType<CraftingSystem>();if(crafting!=null)crafting.CraftSelected();}
+   if(action==Action.Inventory){var panel=FindObjectOfType<InventoryPanelUI>();if(panel!=null)panel.Toggle();}
+   if(action==Action.NextRecipe){var crafting=FindObjectOfType<CraftingSystem>();if(crafting!=null)crafting.SelectNext();}
+   if(action==Action.Craft){var crafting=FindObjectOfType<CraftingSystem>();if(crafting!=null)crafting.CraftSelected();}
   }
   public void OnPointerUp(PointerEventData e){if(action==Action.Run&&player!=null)player.RunHeld=false;}
  }
