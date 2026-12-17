@@ -29,7 +29,9 @@
 ## Etapa 3 — Mundo abierto
 - [x] Añadir color de terreno y copas de follaje al bosque de demostración (prototipo geométrico; pendiente de prueba visual).
 - [x] Añadir ciclo dinámico de día/noche, intensidad y color solar, luz ambiental y niebla (código añadido; pendiente de calibrar en Unity).
-- [x] Añadir montañas perimetrales, una laguna decorativa y una cabaña de exploración (prototipo geométrico; pendiente de revisar escala, materiales y colisiones en Unity).\n- [ ] Terreno artístico, rocas naturales y puntos de interés con arte final.
+- [x] Añadir montañas perimetrales, una laguna decorativa y una cabaña de exploración (prototipo geométrico; pendiente de revisar escala, materiales y colisiones en Unity).
+- [x] Evitar que los recursos aleatorios aparezcan dentro de la cabaña o sobre la laguna (filtro de zonas reservadas; pendiente de prueba visual en Unity).
+- [ ] Terreno artístico, rocas naturales y puntos de interés con arte final.
 - [ ] Sectores/streaming, límites y optimización de memoria.
 
 ## Etapa 4 — Supervivencia
