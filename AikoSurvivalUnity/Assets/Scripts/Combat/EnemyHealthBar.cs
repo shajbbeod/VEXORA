@@ -14,7 +14,7 @@ namespace AikoSurvival {
    fill=NewImage("Fill",root,new Color(.2f,.85f,.32f,1f));
    fill.rectTransform.anchorMin=new Vector2(0,0);fill.rectTransform.anchorMax=new Vector2(1,1);fill.rectTransform.offsetMin=new Vector2(.015f,.015f);fill.rectTransform.offsetMax=new Vector2(-.015f,-.015f);
   }
-  private Image NewImage(string title,Transform parent,Color color){var go=new GameObject(title,typeof(RectTransform),typeof(Image));go.transform.SetParent(parent,false);var image=go.GetComponent<Image>();image.color=color;if(title=="Fill"){image.type=Image.Type.Filled;image.fillMethod=Image.FillMethod.Horizontal;image.fillOrigin=(int)Image.OriginHorizontal.Left;}return image;}
+  private Image NewImage(string title,Transform parent,Color color){var go=new GameObject(title,typeof(RectTransform),typeof(Image));go.transform.SetParent(parent,false);var image=go.GetComponent<Image>();image.sprite=Resources.GetBuiltinResource<Sprite>("UI/Skin/UISprite.psd");image.color=color;if(title=="Fill"){image.type=Image.Type.Filled;image.fillMethod=Image.FillMethod.Horizontal;image.fillOrigin=(int)Image.OriginHorizontal.Left;}return image;}
   private void LateUpdate(){
    if(health==null||fill==null)return;
    if(viewCamera==null)viewCamera=Camera.main;
