@@ -86,6 +86,8 @@
 - [x] Hacer que correr vuelva a velocidad normal cuando la resistencia se agota (código añadido, pendiente de prueba con controles táctiles).
 - [x] Añadir esquiva direccional con botón táctil, consumo de 25 puntos de resistencia y enfriamiento para evitar usos continuos (código añadido; pendiente de probar movimiento y balance en Unity/Android).
 - [ ] Añadir modelos artísticos de armas, animaciones de ataque, efectos de impacto y sonidos.
+- [x] Añadir desvío lateral básico cuando los enemigos detectan obstáculos delante (código añadido; falta probar colisiones y rutas en Unity).
+- [x] Limitar enemigos nocturnos activos a 22 para reducir acumulación y proteger rendimiento Android (código añadido; falta medir FPS en dispositivo).
 - [ ] Diseñar IA avanzada, navegación alrededor de obstáculos y equilibrio de dificultad.
 - [ ] Misiones, progresión y eventos dinámicos adicionales.
 - [ ] Audio, opciones gráficas, tutorial y pausa.
