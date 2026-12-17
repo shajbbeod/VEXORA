@@ -2,6 +2,8 @@ using UnityEngine;
 namespace AikoSurvival {
  public sealed class EnemyAI : MonoBehaviour {
   [SerializeField] private float detectionRange=15f,attackRange=1.8f,moveSpeed=2.6f,attackDamage=7f,attackCooldown=1.35f,roamRadius=7f;
+  [Header("Obstacle avoidance")]
+  [SerializeField] private float obstacleCheckDistance=2.2f,obstacleRadius=.42f,steeringStrength=2.4f;
   private Transform target; private SurvivalVitals targetVitals; private EnemyHealth health;
   private Vector3 home,destination; private float nextAttack,nextRoam,attackWindup; private bool boss,attackPending; private int archetype; private Renderer visual; private Color baseColor=Color.white;
   public void Configure(Transform player,bool isBoss,float speed,float damage,float range,float hp,int enemyArchetype=0){
@@ -32,7 +34,25 @@ namespace AikoSurvival {
   }
   private void MoveToward(Vector3 point,float speed){
    Vector3 flat=point-transform.position;flat.y=0f;
-   if(flat.sqrMagnitude>.04f)transform.position+=flat.normalized*speed*Time.deltaTime;
+   if(flat.sqrMagnitude<=.04f)return;
+   Vector3 desired=flat.normalized;
+   Vector3 origin=transform.position+Vector3.up*.65f;
+   if(Physics.SphereCast(origin,obstacleRadius,desired,out RaycastHit hit,obstacleCheckDistance,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)
+      && hit.transform!=target && !hit.transform.IsChildOf(target)){
+    Vector3 left=Quaternion.Euler(0f,-55f,0f)*desired;
+    Vector3 right=Quaternion.Euler(0f,55f,0f)*desired;
+    bool leftBlocked=Physics.SphereCast(origin,obstacleRadius,left,out _,obstacleCheckDistance,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+    bool rightBlocked=Physics.SphereCast(origin,obstacleRadius,right,out _,obstacleCheckDistance,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+    if(!leftBlocked&&!rightBlocked)desired=(left+right).normalized;
+    else if(!leftBlocked)desired=left;
+    else if(!rightBlocked)desired=right;
+    else desired=Vector3.zero;
+   }
+   if(desired.sqrMagnitude>.01f){
+    Quaternion face=Quaternion.LookRotation(desired,Vector3.up);
+    transform.rotation=Quaternion.Slerp(transform.rotation,face,steeringStrength*Time.deltaTime);
+    transform.position+=desired.normalized*speed*Time.deltaTime;
+   }
   }
   private void PickDestination(){
    Vector2 offset=Random.insideUnitCircle*roamRadius;destination=home+new Vector3(offset.x,0f,offset.y);nextRoam=Time.time+Random.Range(3f,6f);
