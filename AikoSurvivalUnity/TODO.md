@@ -36,7 +36,8 @@
 - [x] Guardar nodos recolectados mediante identificadores estables en PlayerPrefs para que permanezcan agotados al reiniciar (código añadido; falta probar reinicio real en Unity/Android).
 - [x] Añadir nodos de fibra al mundo demo junto con madera y piedra (geometría provisional).
 - [ ] Añadir herramientas y tiempos de recolección.
-- [ ] Inventario con interfaz, capacidad y persistencia.
+- [x] Añadir panel táctil INVENTARIO que muestra madera, piedra y fibra (código añadido; falta validación visual en Unity/Android).
+- [ ] Añadir capacidad máxima, ranuras para objetos y persistencia completa del inventario.
 
 ## Etapa 5 — Construcción libre
 - [x] Prototipos de cimiento, pared y techo; marco de puerta compuesto por dos pilares y dintel con hueco central.
