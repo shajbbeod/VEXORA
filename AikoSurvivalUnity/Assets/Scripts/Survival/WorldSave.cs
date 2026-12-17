@@ -1,13 +1,13 @@
 using System;
 using UnityEngine;
 namespace AikoSurvival {
- [Serializable] public class WorldSaveData { public float px,py,pz; public int wood,stone,fiber; }
+ [Serializable] public class WorldSaveData { public float px,py,pz; public int wood,stone,fiber,axes,pickaxes,campfires; }
  public sealed class WorldSave : MonoBehaviour {
   private const string Key="AIKO3D_SAVE_V1";private Inventory inventory;
   private void Awake(){inventory=GetComponent<Inventory>();}
   private void Start(){Load();}
-  public void Save(){if(inventory==null)return;var p=transform.position;var d=new WorldSaveData{px=p.x,py=p.y,pz=p.z,wood=inventory.Count(ResourceType.Wood),stone=inventory.Count(ResourceType.Stone),fiber=inventory.Count(ResourceType.Fiber)};PlayerPrefs.SetString(Key,JsonUtility.ToJson(d));PlayerPrefs.Save();}
-  public bool Load(){if(!PlayerPrefs.HasKey(Key)||inventory==null)return false;var d=JsonUtility.FromJson<WorldSaveData>(PlayerPrefs.GetString(Key));if(d==null)return false;transform.position=new Vector3(d.px,d.py,d.pz);inventory.SetCounts(d.wood,d.stone,d.fiber);return true;}
+  public void Save(){if(inventory==null)return;var p=transform.position;var d=new WorldSaveData{px=p.x,py=p.y,pz=p.z,wood=inventory.Count(ResourceType.Wood),stone=inventory.Count(ResourceType.Stone),fiber=inventory.Count(ResourceType.Fiber),axes=inventory.Count(CraftedItem.Axe),pickaxes=inventory.Count(CraftedItem.Pickaxe),campfires=inventory.Count(CraftedItem.Campfire)};PlayerPrefs.SetString(Key,JsonUtility.ToJson(d));PlayerPrefs.Save();}
+  public bool Load(){if(!PlayerPrefs.HasKey(Key)||inventory==null)return false;var d=JsonUtility.FromJson<WorldSaveData>(PlayerPrefs.GetString(Key));if(d==null)return false;transform.position=new Vector3(d.px,d.py,d.pz);inventory.SetCounts(d.wood,d.stone,d.fiber,d.axes,d.pickaxes,d.campfires);return true;}
   private void OnApplicationPause(bool pause){if(pause)Save();}
   private void OnApplicationQuit(){Save();}
  }
