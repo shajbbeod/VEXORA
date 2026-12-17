@@ -6,6 +6,7 @@ namespace AikoSurvival {
   [SerializeField, Min(60f)] private float fullDaySeconds=720f;
   [SerializeField] private float startTime01=.28f;
   private float time01;
+  public bool IsNight=>time01<.22f||time01>.76f;
 
   private void Awake(){time01=Mathf.Repeat(startTime01,1f);}
   public void SetSun(Light value){sun=value;}
