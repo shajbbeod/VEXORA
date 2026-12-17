@@ -6,14 +6,16 @@
 - [x] Controlador CharacterController y cámara de tercera persona.
 - [x] Joystick táctil y botones dinámicos (código añadido; pendiente validación en Unity).
 - [x] Generador de escena de demostración con terreno, jugador placeholder, árboles y rocas.
-- [x] Recolección básica de madera/piedra e inventario en memoria.
+- [x] Sistema Inventory con contadores de madera, piedra y fibra; añadir, gastar y restaurar cantidades.
+- [x] Interacción PlayerInteractor para recoger recursos cercanos o apuntados.
+- [x] HUD con contadores visibles de madera, piedra y fibra (código añadido; pendiente validación en dispositivo).
 - [x] Construcción básica de pared con coste de madera y modo de colocación (prototipo).
 - [x] Guardado/carga de paredes colocadas y ajuste de posición a rejilla (código añadido; pendiente de prueba en Unity).
 - [x] HUD básico de recursos.
 - [x] Indicadores visuales de salud y resistencia (código añadido; pendiente de validación en Unity).
 
 ## Pendiente para considerar Etapa 1 terminada
-- [ ] Abrir el proyecto en Unity 6 y resolver cualquier error real de compilación.
+- [ ] Abrir el proyecto en Unity 6 y resolver cualquier error real de compilación (se añadieron Inventory y PlayerInteractor, que faltaban en el árbol del proyecto; aún no se ha ejecutado el compilador).
 - [ ] Crear/guardar SurvivalPrototype.unity desde el menú AIKO 3D > Crear escena de prototipo.
 - [ ] Probar joystick, botones, cámara, recolección y colocación en Editor.
 - [ ] Probar en Android físico y corregir controles/UI.
@@ -31,6 +33,7 @@
 
 ## Etapa 4 — Supervivencia
 - [ ] Guardar/cargar salud y resistencia, añadir hambre/sed opcionales y probar equilibrio.
+- [ ] Guardar el estado de los nodos recolectados para que no reaparezcan al reiniciar.
 - [ ] Tipos de recursos, herramientas y tiempos de recolección.
 - [ ] Inventario con interfaz, capacidad y persistencia.
 
