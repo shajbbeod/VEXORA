@@ -10,7 +10,7 @@ namespace AikoSurvival {
    target=player;targetVitals=player!=null?player.GetComponent<SurvivalVitals>():null;boss=isBoss;
    moveSpeed=speed;attackDamage=damage;detectionRange=range;archetype=Mathf.Clamp(enemyArchetype,0,2);attackRange=archetype==1?1.65f:archetype==2?2.15f:1.8f;attackCooldown=archetype==1?.92f:archetype==2?1.85f:1.35f;health=GetComponent<EnemyHealth>();
    if(health==null)health=gameObject.AddComponent<EnemyHealth>();
-   health.Configure(hp);if(GetComponent<EnemyHealthBar>()==null)gameObject.AddComponent<EnemyHealthBar>();visual=GetComponent<Renderer>();if(visual!=null)baseColor=visual.material.color; if(boss)CreateBossWarning(); home=transform.position;PickDestination();
+   health.Configure(hp,boss);if(GetComponent<EnemyHealthBar>()==null)gameObject.AddComponent<EnemyHealthBar>();visual=GetComponent<Renderer>();if(visual!=null)baseColor=visual.material.color; if(boss)CreateBossWarning(); home=transform.position;PickDestination();
   }
   private void Update(){
    if(target==null||targetVitals==null||targetVitals.Health<=0f)return;
