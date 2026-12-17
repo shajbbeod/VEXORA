@@ -7,6 +7,7 @@ namespace AikoSurvival {
    var ground=GameObject.CreatePrimitive(PrimitiveType.Plane);ground.name="Ground";ground.transform.localScale=new Vector3(12,1,12);var groundMat=new Material(Shader.Find("Universal Render Pipeline/Lit"));groundMat.color=new Color(.24f,.39f,.22f);ground.GetComponent<Renderer>().material=groundMat;
    CreateLandmarks();
    CreateCaveAndMinerals();
+   CreateExplorationCaches();
    var player=GameObject.CreatePrimitive(PrimitiveType.Capsule);player.name="Aiko - placeholder";player.transform.position=new Vector3(0,1,0);Destroy(player.GetComponent<CapsuleCollider>());player.AddComponent<CharacterController>();player.AddComponent<ThirdPersonController>();player.AddComponent<Inventory>();player.AddComponent<CraftingSystem>();player.AddComponent<SurvivalVitals>();player.AddComponent<WorldSave>();player.AddComponent<SurvivalQuestTracker>();player.AddComponent<PlayerInteractor>();player.AddComponent<PlayerCombat>();player.AddComponent<BuildSystem>();
    var cam=Camera.main;if(cam==null){var c=new GameObject("Main Camera");cam=c.AddComponent<Camera>();c.tag="MainCamera";c.AddComponent<AudioListener>();}var follow=cam.GetComponent<ThirdPersonCameraFollow>();if(follow==null)follow=cam.gameObject.AddComponent<ThirdPersonCameraFollow>();follow.SetTarget(player.transform);
    for(int i=0;i<14;i++){if(!TryGetResourcePosition(28f,.5f,6f,out Vector3 p))continue;var tree=GameObject.CreatePrimitive(PrimitiveType.Cylinder);tree.name="Madera recolectable";tree.transform.position=p+Vector3.up;tree.transform.localScale=new Vector3(.55f,1.8f,.55f);tree.AddComponent<ResourceNode>().Configure(ResourceType.Wood,3,"wood_"+i);var crown=GameObject.CreatePrimitive(PrimitiveType.Sphere);crown.name="Follaje";crown.transform.position=p+Vector3.up*3.4f;crown.transform.localScale=new Vector3(2.1f,2.3f,2.1f);crown.transform.SetParent(tree.transform,true);var crownMat=new Material(Shader.Find("Universal Render Pipeline/Lit"));crownMat.color=new Color(.16f,.34f,.13f);crown.GetComponent<Renderer>().material=crownMat;Destroy(crown.GetComponent<Collider>());}
@@ -60,6 +61,24 @@ namespace AikoSurvival {
    for(int i=0;i<4;i++){
     Vector3 p=center+new Vector3(Random.Range(-5f,5f),.7f,Random.Range(-2.2f,2.2f));
     var gem=GameObject.CreatePrimitive(PrimitiveType.Cube);gem.name="Cristal azul";gem.transform.position=p;gem.transform.localScale=new Vector3(.55f,1.35f,.55f);gem.transform.rotation=Quaternion.Euler(0f,0f,Random.Range(-18f,18f));gem.GetComponent<Renderer>().material=crystalMat;gem.AddComponent<ResourceNode>().Configure(ResourceType.Crystal,1,"crystal_cave_"+i);
+   }
+  }
+  private void CreateExplorationCaches(){
+   Vector3[] locations={
+    new Vector3(-22f,0f,-22f),
+    new Vector3(32f,0f,-12f),
+    new Vector3(-5f,0f,39f)
+   };
+   var woodMat=new Material(Shader.Find("Universal Render Pipeline/Lit"));woodMat.color=new Color(.28f,.13f,.055f);
+   var metalMat=new Material(Shader.Find("Universal Render Pipeline/Lit"));metalMat.color=new Color(.72f,.53f,.18f);
+   var crystalMat=new Material(Shader.Find("Universal Render Pipeline/Lit"));crystalMat.color=new Color(.12f,.72f,.95f);
+   for(int i=0;i<locations.Length;i++){
+    var chest=new GameObject("Alijo antiguo "+(i+1));chest.transform.position=locations[i];
+    var basePart=GameObject.CreatePrimitive(PrimitiveType.Cube);basePart.name="Cofre con cristales";basePart.transform.SetParent(chest.transform,false);basePart.transform.localPosition=new Vector3(0f,.55f,0f);basePart.transform.localScale=new Vector3(1.35f,1.05f,.9f);basePart.GetComponent<Renderer>().material=woodMat;
+    basePart.AddComponent<ResourceNode>().Configure(ResourceType.Crystal,2,"exploration_cache_"+i);
+    var lid=GameObject.CreatePrimitive(PrimitiveType.Cube);lid.name="Tapa del alijo";lid.transform.SetParent(chest.transform,false);lid.transform.localPosition=new Vector3(0f,1.18f,0f);lid.transform.localScale=new Vector3(1.42f,.22f,.98f);lid.GetComponent<Renderer>().material=woodMat;Destroy(lid.GetComponent<Collider>());
+    var band=GameObject.CreatePrimitive(PrimitiveType.Cube);band.name="Banda metálica";band.transform.SetParent(chest.transform,false);band.transform.localPosition=new Vector3(0f,.62f,-.47f);band.transform.localScale=new Vector3(.16f,.95f,.035f);band.GetComponent<Renderer>().material=metalMat;Destroy(band.GetComponent<Collider>());
+    var gem=GameObject.CreatePrimitive(PrimitiveType.Sphere);gem.name="Marca de cristal";gem.transform.SetParent(chest.transform,false);gem.transform.localPosition=new Vector3(0f,1.42f,0f);gem.transform.localScale=Vector3.one*.28f;gem.GetComponent<Renderer>().material=crystalMat;Destroy(gem.GetComponent<Collider>());
    }
   }
   private void CreateLandmarks(){
