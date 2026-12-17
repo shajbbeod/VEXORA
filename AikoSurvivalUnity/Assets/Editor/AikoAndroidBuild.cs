@@ -17,20 +17,17 @@ namespace AikoSurvival.EditorTools
         {
             if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
             {
-                Debug.LogError("[AIKO] Selecciona Android en File > Build Profiles antes de compilar.");
-                return;
+                throw new BuildFailedException("[AIKO] Selecciona Android en File > Build Profiles antes de compilar.");
             }
 
             if (!File.Exists(ScenePath))
             {
-                Debug.LogError("[AIKO] No existe la escena. Ejecuta primero AIKO 3D > Crear escena de supervivencia.");
-                return;
+                throw new BuildFailedException("[AIKO] No existe la escena. Ejecuta primero AIKO 3D > Crear escena de supervivencia.");
             }
 
             if (Shader.Find("Universal Render Pipeline/Lit") == null)
             {
-                Debug.LogError("[AIKO] Falta URP/Lit. Revisa la instalación/configuración de URP.");
-                return;
+                throw new BuildFailedException("[AIKO] Falta URP/Lit. Revisa la instalación/configuración de URP.");
             }
 
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
@@ -53,7 +50,7 @@ namespace AikoSurvival.EditorTools
                 Debug.Log("[AIKO] APK generado: " + Path.GetFullPath(OutputPath) +
                           " | Tamaño: " + report.summary.totalSize + " bytes. Instálalo y prueba en un Android físico.");
             else
-                Debug.LogError("[AIKO] La compilación no terminó correctamente. Resultado: " +
+                throw new BuildFailedException("[AIKO] La compilación no terminó correctamente. Resultado: " +
                                report.summary.result + ". Revisa los errores anteriores en Console.");
         }
     }
