@@ -8,6 +8,7 @@ namespace AikoSurvival {
   private Weapon currentWeapon=Weapon.Fists;
   private void Awake(){inventory=GetComponent<Inventory>();vitals=GetComponent<SurvivalVitals>();CreateWeaponVisual();}
   public void SelectNextWeapon(){
+   if(vitals!=null&&vitals.IsDead)return;
    for(int i=0;i<3;i++){
     selectedWeapon=(selectedWeapon+1)%3;
     if(selectedWeapon==0||(selectedWeapon==1&&inventory!=null&&inventory.Count(CraftedItem.Sword)>0)||(selectedWeapon==2&&inventory!=null&&inventory.Count(CraftedItem.CrystalBlade)>0))break;
@@ -27,6 +28,7 @@ namespace AikoSurvival {
    weaponVisual.SetActive(false);
   }
   public bool Attack(){
+   if(vitals!=null&&vitals.IsDead)return false;
    if(Time.time<nextAttack)return false;
    float staminaCost=currentWeapon==Weapon.CrystalBlade?18f:currentWeapon==Weapon.Sword?12f:8f;
    if(vitals!=null&&!vitals.TrySpendStamina(staminaCost))return false;
