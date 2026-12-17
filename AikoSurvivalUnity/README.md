@@ -17,7 +17,8 @@ Proyecto separado de la aplicación Android VEXORA. Es un prototipo de supervive
 5. Ejecuta **AIKO 3D > Crear escena de supervivencia**. Esto crea la escena inicial con cámara, luz y `SurvivalBootstrap`, y la añade a Build Settings.
 6. Ejecuta **AIKO 3D > Diagnostico del proyecto** y revisa todos los avisos. Es una comprobación estática, no sustituye la compilación.
 7. En **File > Build Profiles**, selecciona Android. Configura orientación horizontal, ARM64 y API mínima 26.
-8. Pulsa **Play** en Editor y revisa la Console. Si funciona, genera un APK de desarrollo y pruébalo en un dispositivo Android.
+8. Pulsa **Play** en Editor y revisa la Console. Si funciona, ejecuta **AIKO 3D > Compilar APK Android (desarrollo)**. El menú genera `Build/AIKO3D-development.apk` si Android está seleccionado y el SDK está instalado.
+9. Instala el APK en un dispositivo Android y comprueba controles, rendimiento y guardado. La herramienta de compilación no garantiza que el juego esté libre de errores de ejecución.
 
 ## Controles previstos
 - Joystick izquierdo: movimiento.
