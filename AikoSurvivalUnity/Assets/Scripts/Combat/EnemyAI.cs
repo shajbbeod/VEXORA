@@ -26,7 +26,8 @@ namespace AikoSurvival {
     MoveToward(destination,moveSpeed*.42f);
    }
   }
-  private void LateUpdate(){\n   if(!attackPending)return;attackWindup-=Time.deltaTime;\n   if(attackWindup<=0f){attackPending=false;if(visual!=null)visual.material.color=baseColor;if(target!=null&&targetVitals!=null&&Vector3.Distance(transform.position,target.position)<=attackRange+0.35f)targetVitals.Damage(attackDamage*(boss&&health!=null&&health.Health<=health.MaxHealth*.5f?1.35f:1f));}\n  }\n  private void MoveToward(Vector3 point,float speed){
+  private void LateUpdate(){
+   if(!attackPending)return;attackWindup-=Time.deltaTime;\n   if(attackWindup<=0f){attackPending=false;if(visual!=null)visual.material.color=baseColor;if(target!=null&&targetVitals!=null&&Vector3.Distance(transform.position,target.position)<=attackRange+0.35f)targetVitals.Damage(attackDamage*(boss&&health!=null&&health.Health<=health.MaxHealth*.5f?1.35f:1f));}\n  }\n  private void MoveToward(Vector3 point,float speed){
    Vector3 flat=point-transform.position;flat.y=0f;
    if(flat.sqrMagnitude>.04f)transform.position+=flat.normalized*speed*Time.deltaTime;
   }
