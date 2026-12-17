@@ -1,16 +1,16 @@
 using System;
 using UnityEngine;
 namespace AikoSurvival {
- public enum ResourceType { Wood, Stone, Fiber }
+ public enum ResourceType { Wood, Stone, Fiber, Berries, Water }
  public enum CraftedItem { Axe, Pickaxe, Campfire }
  public sealed class Inventory : MonoBehaviour {
-  [SerializeField] private int wood,stone,fiber,axes,pickaxes,campfires;
+  [SerializeField] private int wood,stone,fiber,berries,water,axes,pickaxes,campfires;
   public event Action Changed;
-  public int Count(ResourceType type){switch(type){case ResourceType.Wood:return wood;case ResourceType.Stone:return stone;case ResourceType.Fiber:return fiber;default:return 0;}}
+  public int Count(ResourceType type){switch(type){case ResourceType.Wood:return wood;case ResourceType.Stone:return stone;case ResourceType.Fiber:return fiber;case ResourceType.Berries:return berries;case ResourceType.Water:return water;default:return 0;}}
   public int Count(CraftedItem item){switch(item){case CraftedItem.Axe:return axes;case CraftedItem.Pickaxe:return pickaxes;case CraftedItem.Campfire:return campfires;default:return 0;}}
-  public void Add(ResourceType type,int amount){amount=Mathf.Max(0,amount);if(amount==0)return;switch(type){case ResourceType.Wood:wood+=amount;break;case ResourceType.Stone:stone+=amount;break;case ResourceType.Fiber:fiber+=amount;break;}Changed?.Invoke();}
-  public bool Spend(ResourceType type,int amount){amount=Mathf.Max(0,amount);if(Count(type)<amount)return false;switch(type){case ResourceType.Wood:wood-=amount;break;case ResourceType.Stone:stone-=amount;break;case ResourceType.Fiber:fiber-=amount;break;}Changed?.Invoke();return true;}
+  public void Add(ResourceType type,int amount){amount=Mathf.Max(0,amount);if(amount==0)return;switch(type){case ResourceType.Wood:wood+=amount;break;case ResourceType.Stone:stone+=amount;break;case ResourceType.Fiber:fiber+=amount;break;case ResourceType.Berries:berries+=amount;break;case ResourceType.Water:water+=amount;break;}Changed?.Invoke();}
+  public bool Spend(ResourceType type,int amount){amount=Mathf.Max(0,amount);if(Count(type)<amount)return false;switch(type){case ResourceType.Wood:wood-=amount;break;case ResourceType.Stone:stone-=amount;break;case ResourceType.Fiber:fiber-=amount;break;case ResourceType.Berries:berries-=amount;break;case ResourceType.Water:water-=amount;break;}Changed?.Invoke();return true;}
   public void AddCrafted(CraftedItem item,int amount=1){amount=Mathf.Max(0,amount);switch(item){case CraftedItem.Axe:axes+=amount;break;case CraftedItem.Pickaxe:pickaxes+=amount;break;case CraftedItem.Campfire:campfires+=amount;break;}Changed?.Invoke();}
-  public void SetCounts(int newWood,int newStone,int newFiber,int newAxes=0,int newPickaxes=0,int newCampfires=0){wood=Mathf.Max(0,newWood);stone=Mathf.Max(0,newStone);fiber=Mathf.Max(0,newFiber);axes=Mathf.Max(0,newAxes);pickaxes=Mathf.Max(0,newPickaxes);campfires=Mathf.Max(0,newCampfires);Changed?.Invoke();}
+  public void SetCounts(int newWood,int newStone,int newFiber,int newAxes=0,int newPickaxes=0,int newCampfires=0,int newBerries=0,int newWater=0){wood=Mathf.Max(0,newWood);stone=Mathf.Max(0,newStone);fiber=Mathf.Max(0,newFiber);axes=Mathf.Max(0,newAxes);pickaxes=Mathf.Max(0,newPickaxes);campfires=Mathf.Max(0,newCampfires);berries=Mathf.Max(0,newBerries);water=Mathf.Max(0,newWater);Changed?.Invoke();}
  }
 }
