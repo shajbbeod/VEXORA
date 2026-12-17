@@ -71,7 +71,9 @@
 - [x] Añadir botón táctil ATACAR y combate por alcance/ángulo con enfriamiento (pendiente de probar controles).
 - [x] Añadir invasión nocturna con depredadores y entidad de la oscuridad; una oleada por noche (pendiente de probar ciclo y rendimiento).
 - [x] Entregar cristal como recompensa al derrotar enemigos (recurso provisional; pendiente de probar recolección).
-- [ ] Añadir animaciones, efectos, sonidos, telegráficos de ataque y barras de vida para enemigos/jefe.
+- [x] Añadir barras de vida flotantes para enemigos y jefe (UI provisional; pendiente de revisar escala en Unity/Android).
+- [x] Añadir aviso visual breve antes del golpe enemigo para dar oportunidad de esquivar (pendiente de calibrar).
+- [ ] Añadir animaciones completas, efectos de impacto y sonidos.
 - [ ] Diseñar IA avanzada, navegación alrededor de obstáculos y equilibrio de dificultad.
 - [ ] Misiones, progresión y eventos dinámicos adicionales.
 - [ ] Audio, opciones gráficas, tutorial y pausa.
