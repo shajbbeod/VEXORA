@@ -27,11 +27,36 @@ namespace AikoSurvival {
     var mat=new Material(Shader.Find("Universal Render Pipeline/Lit"));
     mat.color=elite?new Color(.04f,.03f,.12f):archetype==1?new Color(.55f,.12f,.34f):archetype==2?new Color(.16f,.12f,.1f):new Color(.22f,.08f,.30f);
     enemy.GetComponent<Renderer>().material=mat;
+    if(elite)CreateRankVisuals(enemy,boss);
     float scaling=1f+(cycle.DayNumber-1)*.12f;
     float speed=elite?2.8f:archetype==1?4.6f:archetype==2?2.35f:3.5f;
     float damage=elite?13f:archetype==1?7f:archetype==2?15f:9f;
     float hp=elite?135f:archetype==1?48f:archetype==2?118f:75f;
     enemy.AddComponent<EnemyAI>().Configure(player,boss,speed*scaling,damage*scaling,24f,hp*scaling,archetype);
+   }
+  }
+
+  private void CreateRankVisuals(GameObject enemy,bool boss){
+   Color rankColor=boss?new Color(.72f,.12f,1f):new Color(.08f,.85f,1f);
+   var ring=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+   ring.name=boss?"Aura del jefe":"Marca de élite";
+   ring.transform.SetParent(enemy.transform);
+   ring.transform.localPosition=new Vector3(0f,-.88f,0f);
+   ring.transform.localRotation=Quaternion.identity;
+   ring.transform.localScale=new Vector3(boss?2.25f:1.85f,.025f,boss?2.25f:1.85f);
+   var ringCollider=ring.GetComponent<Collider>();if(ringCollider!=null)Destroy(ringCollider);
+   var ringMaterial=new Material(Shader.Find("Universal Render Pipeline/Lit"));ringMaterial.color=rankColor;ring.GetComponent<Renderer>().material=ringMaterial;
+   if(!boss)return;
+   for(int i=0;i<3;i++){
+    float angle=i*Mathf.PI*2f/3f;
+    var shard=GameObject.CreatePrimitive(PrimitiveType.Cube);
+    shard.name="Fragmento de corona del jefe";
+    shard.transform.SetParent(enemy.transform);
+    shard.transform.localPosition=new Vector3(Mathf.Cos(angle)*.78f,.95f,Mathf.Sin(angle)*.78f);
+    shard.transform.localRotation=Quaternion.Euler(0f,-angle*Mathf.Rad2Deg,35f);
+    shard.transform.localScale=new Vector3(.22f,.72f,.22f);
+    var shardCollider=shard.GetComponent<Collider>();if(shardCollider!=null)Destroy(shardCollider);
+    var shardMaterial=new Material(Shader.Find("Universal Render Pipeline/Lit"));shardMaterial.color=rankColor;shard.GetComponent<Renderer>().material=shardMaterial;
    }
   }
  }
