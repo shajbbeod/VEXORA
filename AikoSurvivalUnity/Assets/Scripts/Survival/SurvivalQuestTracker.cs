@@ -2,15 +2,18 @@ using UnityEngine;
 namespace AikoSurvival {
  public sealed class SurvivalQuestTracker : MonoBehaviour {
   private const string SaveKey="Aiko_QuestStage";
+  private const string WoodKey="Aiko_QuestWood";
+  private const string StoneKey="Aiko_QuestStone";
   private int stage;
   private int woodProgress,stoneProgress;
   private string notice="";
   private float noticeUntil;
-  private void Awake(){stage=Mathf.Clamp(PlayerPrefs.GetInt(SaveKey,0),0,3);}
+  private void Awake(){stage=Mathf.Clamp(PlayerPrefs.GetInt(SaveKey,0),0,3);woodProgress=PlayerPrefs.GetInt(WoodKey,0);stoneProgress=PlayerPrefs.GetInt(StoneKey,0);}
   public void RegisterGather(ResourceType type,int amount){
    if(stage!=0||amount<=0)return;
    if(type==ResourceType.Wood)woodProgress+=amount;
    if(type==ResourceType.Stone)stoneProgress+=amount;
+   PlayerPrefs.SetInt(WoodKey,woodProgress);PlayerPrefs.SetInt(StoneKey,stoneProgress);PlayerPrefs.Save();
    if(woodProgress>=5&&stoneProgress>=3)CompleteStage("Refugio preparado",ResourceType.Wood,4);
   }
   public void RegisterCraft(){
@@ -21,7 +24,7 @@ namespace AikoSurvival {
    else if(stage==2&&boss)CompleteStage("Jefe derrotado",ResourceType.Crystal,5);
   }
   private void CompleteStage(string title,ResourceType reward,int amount){
-   stage=Mathf.Min(3,stage+1);var inventory=GetComponent<Inventory>();if(inventory!=null)inventory.Add(reward,amount);
+   stage=Mathf.Min(3,stage+1);if(stage>0){woodProgress=0;stoneProgress=0;PlayerPrefs.SetInt(WoodKey,0);PlayerPrefs.SetInt(StoneKey,0);}var inventory=GetComponent<Inventory>();if(inventory!=null)inventory.Add(reward,amount);
    PlayerPrefs.SetInt(SaveKey,stage);PlayerPrefs.Save();notice=title+" — recompensa: "+amount+" "+reward;noticeUntil=Time.time+5f;
   }
   private void OnGUI(){
