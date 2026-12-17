@@ -95,6 +95,7 @@
 - [x] Limitar enemigos nocturnos activos a 22 para reducir acumulación y proteger rendimiento Android (código añadido; falta medir FPS en dispositivo).
 - [ ] Diseñar IA avanzada, navegación alrededor de obstáculos y equilibrio de dificultad.
 - [x] Añadir objetivos iniciales persistentes: recolectar madera/piedra, fabricar una herramienta y derrotar un enemigo; mostrar progreso y entregar pequeñas recompensas (código añadido; pendiente probar guardado y UI en Unity/Android).
+- [x] Ampliar la cadena de objetivos con exploración de la cueva y recolección de 3 cristales; el progreso de cristales también se guarda entre sesiones (código añadido; pendiente validar acceso físico a la cueva y persistencia en Unity/Android).
 - [ ] Misiones, progresión y eventos dinámicos adicionales.
 - [ ] Audio, opciones gráficas, tutorial y pausa.
 - [ ] Guardado robusto y optimización para distintos Android.
