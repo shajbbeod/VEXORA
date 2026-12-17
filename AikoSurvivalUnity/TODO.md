@@ -35,9 +35,11 @@
 - [ ] Inventario con interfaz, capacidad y persistencia.
 
 ## Etapa 5 — Construcción libre
-- [x] Prototipos de cimiento, pared, marco de puerta y techo con costes de madera (geometría provisional).
+- [x] Prototipos de cimiento, pared y techo; marco de puerta compuesto por dos pilares y dintel con hueco central.
 - [x] Añadir botones táctiles PIEZA y GIRAR para seleccionar el siguiente tipo de pieza y rotarla; código añadido, pendiente de validación en Unity/Android.
-- [ ] Validar colisiones/encaje entre piezas, crear puerta realmente transitable, ventanas y demolición.
+- [x] Añadir comprobación preliminar para impedir colocar piezas sobre otras piezas ya construidas (pendiente de pruebas de colisión en Unity).
+- [x] Construir el marco de puerta con dos pilares y un dintel separados, dejando un hueco central (pendiente de comprobar paso y escala en Unity).
+- [ ] Validar encaje real entre piezas, añadir ventanas y demolición.
 - [ ] Costes configurables y guardado/carga de refugios.
 
 ## Etapa 6 — Juego completo
