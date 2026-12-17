@@ -12,4 +12,6 @@ Aplicación Android para una compañera virtual estilo anime llamada Aiko.
 Abrir el repositorio en Android Studio y ejecutar `assembleDebug`, o iniciar el workflow de GitHub Actions.
 
 ## Estado
+Validación: el workflow #184 compiló correctamente y generó el artefacto `Aiko-debug-apk` (9,063,721 bytes; disponible hasta el 30 de diciembre de 2026). La instalación y prueba en un teléfono físico aún están pendientes.
+
 Esta etapa todavía no contiene el modelo 3D, rigging, animaciones ni una IA en línea. No se incluyen claves privadas dentro de la APK; la conexión inteligente se implementará mediante un backend en una etapa posterior.
