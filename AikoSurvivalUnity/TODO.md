@@ -84,6 +84,7 @@
 - [x] Añadir representación provisional del arma equipada y mostrar armas en inventario.
 - [x] Añadir costes de resistencia al combate: golpes sin arma, espada y espada de cristal consumen cantidades crecientes; el ataque no se ejecuta si falta resistencia (código añadido, pendiente de balancear en Unity).
 - [x] Hacer que correr vuelva a velocidad normal cuando la resistencia se agota (código añadido, pendiente de prueba con controles táctiles).
+- [x] Añadir esquiva direccional con botón táctil, consumo de 25 puntos de resistencia y enfriamiento para evitar usos continuos (código añadido; pendiente de probar movimiento y balance en Unity/Android).
 - [ ] Añadir modelos artísticos de armas, animaciones de ataque, efectos de impacto y sonidos.
 - [ ] Diseñar IA avanzada, navegación alrededor de obstáculos y equilibrio de dificultad.
 - [ ] Misiones, progresión y eventos dinámicos adicionales.
