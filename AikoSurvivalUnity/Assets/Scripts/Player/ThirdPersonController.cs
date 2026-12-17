@@ -29,6 +29,14 @@ namespace AikoSurvival
         }
         private void Update()
         {
+            if (vitals != null && vitals.IsDead)
+            {
+                MoveInput = Vector2.zero;
+                RunHeld = false;
+                jumpQueued = false;
+                verticalVelocity = Vector3.zero;
+                return;
+            }
             // The bootstrap creates the player before it creates/fetches the main camera.
             // Resolve the camera lazily so movement is camera-relative after world startup.
             if (cameraTransform == null && Camera.main != null)
