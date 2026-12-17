@@ -21,10 +21,11 @@ namespace AikoSurvival {
   private BuildPieceType selected=BuildPieceType.Wall;
   private GameObject preview;
   private readonly List<GameObject> placedPieces=new List<GameObject>();
+  private WorldSave worldSave;
   public bool BuildMode=>buildMode;
   public BuildPieceType SelectedPiece=>selected;
 
-  private void Awake(){if(inventory==null)inventory=GetComponent<Inventory>();if(viewCamera==null&&Camera.main!=null)viewCamera=Camera.main;}
+  private void Awake(){if(inventory==null)inventory=GetComponent<Inventory>();worldSave=GetComponent<WorldSave>();if(viewCamera==null&&Camera.main!=null)viewCamera=Camera.main;}
   private void Start(){LoadBuiltPieces();}
   public void ToggleBuildMode(){buildMode=!buildMode;if(buildMode)CreatePreview();else if(preview!=null){Destroy(preview);preview=null;}}
   public void SelectNextPiece(){selected=(BuildPieceType)(((int)selected+1)%5);UpdatePreviewShape();}
@@ -83,7 +84,7 @@ namespace AikoSurvival {
   public bool PlaceWoodWall(){
    if(!buildMode||inventory==null||!GetPlacement(out var p,out var r)||HasBuildOverlap(p,r))return false;
    int cost=PieceCost();if(!inventory.Spend(ResourceType.Wood,cost))return false;
-   CreatePiece(selected,p,r);SaveBuiltPieces();return true;
+   CreatePiece(selected,p,r);SaveBuiltPieces();if(worldSave!=null)worldSave.Save();return true;
   }
   private void CreatePiece(BuildPieceType type,Vector3 position,Quaternion rotation){
    var root=new GameObject("Refugio - "+PieceNameFor(type));
