@@ -6,6 +6,7 @@ namespace AikoSurvival {
   private void CreateWorld(){if(GameObject.Find("Ground")!=null)return;Random.InitState(1207);
    var ground=GameObject.CreatePrimitive(PrimitiveType.Plane);ground.name="Ground";ground.transform.localScale=new Vector3(12,1,12);var groundMat=new Material(Shader.Find("Universal Render Pipeline/Lit"));groundMat.color=new Color(.24f,.39f,.22f);ground.GetComponent<Renderer>().material=groundMat;
    CreateLandmarks();
+   CreateCaveAndMinerals();
    var player=GameObject.CreatePrimitive(PrimitiveType.Capsule);player.name="Aiko - placeholder";player.transform.position=new Vector3(0,1,0);Destroy(player.GetComponent<CapsuleCollider>());player.AddComponent<CharacterController>();player.AddComponent<ThirdPersonController>();player.AddComponent<Inventory>();player.AddComponent<CraftingSystem>();player.AddComponent<PlayerInteractor>();player.AddComponent<BuildSystem>();player.AddComponent<SurvivalVitals>();player.AddComponent<WorldSave>();
    var cam=Camera.main;if(cam==null){var c=new GameObject("Main Camera");cam=c.AddComponent<Camera>();c.tag="MainCamera";c.AddComponent<AudioListener>();}var follow=cam.GetComponent<ThirdPersonCameraFollow>();if(follow==null)follow=cam.gameObject.AddComponent<ThirdPersonCameraFollow>();follow.SetTarget(player.transform);
    for(int i=0;i<14;i++){if(!TryGetResourcePosition(28f,.5f,6f,out Vector3 p))continue;var tree=GameObject.CreatePrimitive(PrimitiveType.Cylinder);tree.name="Madera recolectable";tree.transform.position=p+Vector3.up;tree.transform.localScale=new Vector3(.55f,1.8f,.55f);tree.AddComponent<ResourceNode>().Configure(ResourceType.Wood,3,"wood_"+i);var crown=GameObject.CreatePrimitive(PrimitiveType.Sphere);crown.name="Follaje";crown.transform.position=p+Vector3.up*3.4f;crown.transform.localScale=new Vector3(2.1f,2.3f,2.1f);crown.transform.SetParent(tree.transform,true);var crownMat=new Material(Shader.Find("Universal Render Pipeline/Lit"));crownMat.color=new Color(.16f,.34f,.13f);crown.GetComponent<Renderer>().material=crownMat;Destroy(crown.GetComponent<Collider>());}
@@ -26,6 +27,26 @@ namespace AikoSurvival {
     position=candidate;return true;
    }
    position=Vector3.zero;return false;
+  }
+  private void CreateCaveAndMinerals(){
+   Vector3 center=new Vector3(20f,0f,-29f);
+   var stoneMat=new Material(Shader.Find("Universal Render Pipeline/Lit"));stoneMat.color=new Color(.20f,.22f,.24f);
+   var innerMat=new Material(Shader.Find("Universal Render Pipeline/Lit"));innerMat.color=new Color(.055f,.065f,.085f);
+   for(int i=0;i<9;i++){
+    float x=(i-4)*2.15f;float height= i==0||i==8?3.2f:4.6f;
+    var boulder=GameObject.CreatePrimitive(PrimitiveType.Sphere);boulder.name="Roca de cueva";boulder.transform.position=center+new Vector3(x,height*.55f,0f);boulder.transform.localScale=new Vector3(2.8f,height,4.2f);boulder.GetComponent<Renderer>().material=stoneMat;Destroy(boulder.GetComponent<Collider>());
+   }
+   var darkness=GameObject.CreatePrimitive(PrimitiveType.Cube);darkness.name="Interior oscuro de cueva";darkness.transform.position=center+new Vector3(0f,1.5f,1.8f);darkness.transform.localScale=new Vector3(8f,3f,.2f);darkness.GetComponent<Renderer>().material=innerMat;Destroy(darkness.GetComponent<Collider>());
+   var ironMat=new Material(Shader.Find("Universal Render Pipeline/Lit"));ironMat.color=new Color(.42f,.30f,.22f);
+   var crystalMat=new Material(Shader.Find("Universal Render Pipeline/Lit"));crystalMat.color=new Color(.18f,.78f,.95f);
+   for(int i=0;i<5;i++){
+    Vector3 p=center+new Vector3(Random.Range(-5.5f,5.5f),.55f,Random.Range(-2.5f,2.5f));
+    var ore=GameObject.CreatePrimitive(PrimitiveType.Sphere);ore.name="Mineral de hierro";ore.transform.position=p;ore.transform.localScale=new Vector3(1.05f,.85f,.9f);ore.GetComponent<Renderer>().material=ironMat;ore.AddComponent<ResourceNode>().Configure(ResourceType.Iron,2,"iron_cave_"+i);
+   }
+   for(int i=0;i<4;i++){
+    Vector3 p=center+new Vector3(Random.Range(-5f,5f),.7f,Random.Range(-2.2f,2.2f));
+    var gem=GameObject.CreatePrimitive(PrimitiveType.Cube);gem.name="Cristal azul";gem.transform.position=p;gem.transform.localScale=new Vector3(.55f,1.35f,.55f);gem.transform.rotation=Quaternion.Euler(0f,0f,Random.Range(-18f,18f));gem.GetComponent<Renderer>().material=crystalMat;gem.AddComponent<ResourceNode>().Configure(ResourceType.Crystal,1,"crystal_cave_"+i);
+   }
   }
   private void CreateLandmarks(){
    var rockMat=new Material(Shader.Find("Universal Render Pipeline/Lit"));rockMat.color=new Color(.32f,.34f,.33f);
