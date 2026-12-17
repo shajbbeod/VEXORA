@@ -4,9 +4,11 @@ namespace AikoSurvival {
   [SerializeField] private float gatherDistance=3.2f;
   [SerializeField] private Camera viewCamera;
   private Inventory inventory;
-  private void Awake(){inventory=GetComponent<Inventory>();if(viewCamera==null&&Camera.main!=null)viewCamera=Camera.main;}
-  public bool EatBerries(){var vitals=GetComponent<SurvivalVitals>();if(vitals==null||inventory==null||!inventory.Spend(ResourceType.Berries,1))return false;vitals.Eat(25f);vitals.Restore(4f);return true;}
-  public bool DrinkWater(){var vitals=GetComponent<SurvivalVitals>();if(vitals==null||inventory==null||!inventory.Spend(ResourceType.Water,1))return false;vitals.Drink(35f);return true;}
+  private SurvivalVitals vitals;
+  private WorldSave save;
+  private void Awake(){inventory=GetComponent<Inventory>();vitals=GetComponent<SurvivalVitals>();save=GetComponent<WorldSave>();if(viewCamera==null&&Camera.main!=null)viewCamera=Camera.main;}
+  public bool EatBerries(){if(vitals==null||inventory==null||!inventory.Spend(ResourceType.Berries,1))return false;vitals.Eat(25f);vitals.Restore(4f);if(save!=null)save.Save();return true;}
+  public bool DrinkWater(){if(vitals==null||inventory==null||!inventory.Spend(ResourceType.Water,1))return false;vitals.Drink(35f);if(save!=null)save.Save();return true;}
   public bool Gather(){
    if(inventory==null)return false;
    ResourceNode target=null;
@@ -17,7 +19,7 @@ namespace AikoSurvival {
    if(target.Type==ResourceType.Wood)multiplier=inventory.Count(CraftedItem.IronAxe)>0?3:(inventory.Count(CraftedItem.Axe)>0?2:1);
    if(target.Type==ResourceType.Stone||target.Type==ResourceType.Iron||target.Type==ResourceType.Crystal)multiplier=inventory.Count(CraftedItem.IronPickaxe)>0?3:(inventory.Count(CraftedItem.Pickaxe)>0?2:1);
    int amount=target.Gather(multiplier);if(amount<=0)return false;
-   inventory.Add(target.Type,amount);return true;
+   inventory.Add(target.Type,amount);if(save!=null)save.Save();return true;
   }
  }
 }
