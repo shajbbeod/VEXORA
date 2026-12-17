@@ -21,6 +21,7 @@ namespace AikoSurvival.EditorTools
             CheckFile("Assets/Scripts/Survival/Inventory.cs", errors);
             CheckFile("Assets/Scripts/Survival/CraftingSystem.cs", errors);
             CheckFile("Assets/Scripts/Survival/WorldSave.cs", errors);
+            CheckFile("Assets/Scripts/Survival/SurvivalBootstrap.cs", errors);
             CheckFile("Assets/Scripts/Building/BuildSystem.cs", errors);
             CheckFile("Assets/Scripts/UI/MobileHUDBuilder.cs", errors);
 
@@ -30,8 +31,11 @@ namespace AikoSurvival.EditorTools
                 PlayerSettings.defaultInterfaceOrientation != UIOrientation.LandscapeRight &&
                 PlayerSettings.defaultInterfaceOrientation != UIOrientation.AutoRotation)
                 warnings.Add("La orientación predeterminada no está configurada en horizontal.");
-            if (EditorBuildSettings.scenes.Length == 0)
-                warnings.Add("No hay escenas añadidas a Build Settings. Crea SurvivalPrototype y añádela.");
+            bool prototypeSceneEnabled = false;
+            foreach (var scene in EditorBuildSettings.scenes)
+                if (scene.enabled && scene.path == "Assets/Scenes/SurvivalPrototype.unity") prototypeSceneEnabled = true;
+            if (!prototypeSceneEnabled)
+                warnings.Add("La escena SurvivalPrototype no está creada o habilitada en Build Settings. Usa AIKO 3D > Crear escena de supervivencia.");
             if (Shader.Find("Universal Render Pipeline/Lit") == null)
                 warnings.Add("No se encontró URP/Lit; revisa que URP esté instalado y configurado.");
 
