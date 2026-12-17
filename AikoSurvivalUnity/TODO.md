@@ -36,7 +36,8 @@
 - [x] Guardar nodos recolectados mediante identificadores estables en PlayerPrefs para que permanezcan agotados al reiniciar (código añadido; falta probar reinicio real en Unity/Android).
 - [x] Añadir nodos de fibra al mundo demo junto con madera y piedra (geometría provisional).
 - [x] Añadir recetas de fabricación de hacha, pico y fogata con costes de materiales (código añadido; falta prueba en Unity).
-- [ ] Hacer que las herramientas afecten la velocidad/cantidad de recolección y añadir animaciones.
+- [x] Hacer que el hacha duplique la madera recolectada y el pico duplique la piedra recolectada (código añadido; falta probar balance y funcionamiento en Unity).
+- [ ] Añadir animaciones de uso de herramientas y tiempos de recolección.
 - [x] Añadir panel táctil INVENTARIO que muestra madera, piedra y fibra (código añadido; falta validación visual en Unity/Android).
 - [x] Guardar en PlayerPrefs las cantidades de herramientas y fogatas fabricadas.
 - [ ] Añadir capacidad máxima, ranuras para objetos y persistencia completa del inventario.
