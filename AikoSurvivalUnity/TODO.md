@@ -13,9 +13,11 @@
 - [x] Guardado/carga de paredes colocadas y ajuste de posición a rejilla (código añadido; pendiente de prueba en Unity).
 - [x] HUD básico de recursos.
 - [x] Indicadores visuales de salud y resistencia (código añadido; pendiente de validación en Unity).
+- [x] Actualizar la fuente integrada de la interfaz a `LegacyRuntime.ttf` para Unity moderno; pendiente confirmar en Editor que el recurso esté disponible.
 
 ## Pendiente para considerar Etapa 1 terminada
 - [ ] Abrir el proyecto en Unity 6, ejecutar AIKO 3D > Crear escena de supervivencia y resolver cualquier error real de compilación; el compilador aún no se ha ejecutado.
+- [ ] Verificar en Unity que la fuente `LegacyRuntime.ttf` y el módulo `StandaloneInputModule` se resuelvan correctamente.
 - [x] Añadir herramienta de Editor para generar SurvivalPrototype.unity con cámara, luz y SurvivalBootstrap, y registrarla en Build Settings (pendiente ejecutar en Unity y validar).
 - [ ] Probar joystick, botones, cámara, recolección y colocación en Editor.
 - [ ] Probar en Android físico y corregir controles/UI.
