@@ -13,7 +13,7 @@ Proyecto separado de la aplicación Android VEXORA. Es un prototipo de supervive
 Se añadió el workflow manual `.github/workflows/aiko-android.yml`. GitHub puede compilar el APK en la nube, pero primero necesita una licencia válida de Unity:
 1. En GitHub abre **Settings > Secrets and variables > Actions > New repository secret**.
 2. Crea el secreto `UNITY_LICENSE` y pega el contenido de tu archivo de licencia Unity Personal (.ulf). No publiques ese contenido ni lo compartas en el chat.
-3. Abre **Actions > Build AIKO 3D Android APK > Run workflow** en la rama `aiko-survival-unity`.
+3. Abre **Actions > Build AIKO 3D Android APK > Run workflow** y selecciona la rama `aiko-survival-unity` en el selector de rama. El workflow está registrado en `main` para que GitHub lo muestre, pero el código del juego se toma de la rama seleccionada.
 4. Si el trabajo termina en verde, abre la ejecución y descarga el artefacto `AIKO3D-Android-APK`. Dentro estará `AIKO3D-development.apk`.
 5. Pasa el APK a tu teléfono e instálalo. Si GitHub marca error, abre el registro del paso fallido; el APK no estará disponible.
 
