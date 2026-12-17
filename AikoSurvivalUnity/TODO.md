@@ -31,6 +31,9 @@
 - [x] Añadir ciclo dinámico de día/noche, intensidad y color solar, luz ambiental y niebla (código añadido; pendiente de calibrar en Unity).
 - [x] Añadir montañas perimetrales, una laguna decorativa y una cabaña de exploración (prototipo geométrico; pendiente de revisar escala, materiales y colisiones en Unity).
 - [x] Evitar que los recursos aleatorios aparezcan dentro de la cabaña o sobre la laguna (filtro de zonas reservadas; pendiente de prueba visual en Unity).
+- [x] Añadir una entrada de cueva provisional con rocas y fondo oscuro (decorativa; falta convertirla en interior explorable real).
+- [x] Añadir hierro y cristal azul como recursos recolectables y mostrarlos en inventario/HUD.
+- [x] Incluir hierro y cristal en el guardado de partida.
 - [ ] Terreno artístico, rocas naturales y puntos de interés con arte final.
 - [ ] Sectores/streaming, límites y optimización de memoria.
 
