@@ -1,7 +1,8 @@
 using UnityEngine;
 namespace AikoSurvival {
  public sealed class SurvivalHUD : MonoBehaviour {
-  private SurvivalVitals vitals;\n  private Inventory inventory;
+  private SurvivalVitals vitals;
+  private Inventory inventory;
   private GUIStyle titleStyle,barStyle;
   private Texture2D healthTexture,staminaTexture,backgroundTexture;
   private void Start(){vitals=FindObjectOfType<SurvivalVitals>();inventory=FindObjectOfType<Inventory>();healthTexture=MakeTexture(new Color(.78f,.18f,.16f));staminaTexture=MakeTexture(new Color(.2f,.68f,.3f));backgroundTexture=MakeTexture(new Color(0,0,0,.62f));}
