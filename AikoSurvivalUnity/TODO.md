@@ -79,6 +79,7 @@
 - [x] Entregar cristal como recompensa al derrotar enemigos (recurso provisional; pendiente de probar recolección).
 - [x] Añadir barras de vida flotantes para enemigos y jefe (UI provisional; pendiente de revisar escala en Unity/Android).
 - [x] Añadir aviso visual breve antes del golpe enemigo para dar oportunidad de esquivar (pendiente de calibrar).
+- [x] Añadir al jefe un ataque de área en fase 2: círculo de peligro visible, aviso de 1,05 s y daño aumentado si el jugador permanece dentro del radio (código añadido; pendiente validar shader, escala y esquiva en Unity/Android).
 - [x] Añadir recetas de espada y espada de cristal con costes de materiales.
 - [x] Conectar las armas fabricadas al daño de combate y añadir selección desde el botón ARMA.
 - [x] Añadir representación provisional del arma equipada y mostrar armas en inventario.
