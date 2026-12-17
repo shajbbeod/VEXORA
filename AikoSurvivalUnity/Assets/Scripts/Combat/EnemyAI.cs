@@ -3,10 +3,10 @@ namespace AikoSurvival {
  public sealed class EnemyAI : MonoBehaviour {
   [SerializeField] private float detectionRange=15f,attackRange=1.8f,moveSpeed=2.6f,attackDamage=7f,attackCooldown=1.35f,roamRadius=7f;
   private Transform target; private SurvivalVitals targetVitals; private EnemyHealth health;
-  private Vector3 home,destination; private float nextAttack,nextRoam,attackWindup; private bool boss,attackPending; private Renderer visual; private Color baseColor=Color.white;
-  public void Configure(Transform player,bool isBoss,float speed,float damage,float range,float hp){
+  private Vector3 home,destination; private float nextAttack,nextRoam,attackWindup; private bool boss,attackPending; private int archetype; private Renderer visual; private Color baseColor=Color.white;
+  public void Configure(Transform player,bool isBoss,float speed,float damage,float range,float hp,int enemyArchetype=0){
    target=player;targetVitals=player!=null?player.GetComponent<SurvivalVitals>():null;boss=isBoss;
-   moveSpeed=speed;attackDamage=damage;detectionRange=range;health=GetComponent<EnemyHealth>();
+   moveSpeed=speed;attackDamage=damage;detectionRange=range;archetype=Mathf.Clamp(enemyArchetype,0,2);attackRange=archetype==1?1.65f:archetype==2?2.15f:1.8f;attackCooldown=archetype==1?.92f:archetype==2?1.85f:1.35f;health=GetComponent<EnemyHealth>();
    if(health==null)health=gameObject.AddComponent<EnemyHealth>();
    health.Configure(hp);if(GetComponent<EnemyHealthBar>()==null)gameObject.AddComponent<EnemyHealthBar>();visual=GetComponent<Renderer>();if(visual!=null)baseColor=visual.material.color;home=transform.position;PickDestination();
   }
@@ -20,7 +20,7 @@ namespace AikoSurvival {
     Vector3 flat=target.position-transform.position;flat.y=0f;
     if(flat.sqrMagnitude>.01f)transform.rotation=Quaternion.Slerp(transform.rotation,Quaternion.LookRotation(flat),8f*Time.deltaTime);
     if(distance>attackRange)MoveToward(target.position,moveSpeed*phaseBoost);
-    else if(!attackPending&&Time.time>=nextAttack){attackPending=true;attackWindup=.38f;nextAttack=Time.time+attackCooldown/phaseBoost;if(visual!=null)visual.material.color=new Color(1f,.28f,.12f);}
+    else if(!attackPending&&Time.time>=nextAttack){attackPending=true;attackWindup=archetype==1?.24f:archetype==2?.62f:.38f;nextAttack=Time.time+attackCooldown/phaseBoost;if(visual!=null)visual.material.color=new Color(1f,.28f,.12f);}
    } else {
     if(Time.time>=nextRoam||Vector3.Distance(transform.position,destination)<.8f)PickDestination();
     MoveToward(destination,moveSpeed*.42f);
