@@ -5,7 +5,7 @@ namespace AikoSurvival {
   [Header("Obstacle avoidance")]
   [SerializeField] private float obstacleCheckDistance=2.2f,obstacleRadius=.42f,steeringStrength=2.4f;
   private Transform target; private SurvivalVitals targetVitals; private EnemyHealth health;
-  private Vector3 home,destination; private float nextAttack,nextRoam,attackWindup; private bool boss,attackPending; private int archetype; private Renderer visual; private Color baseColor=Color.white; private GameObject bossWarning; private float bossSlamRadius=3.8f; private bool pendingBossSlam;
+  private Vector3 home,destination; private float nextAttack,nextRoam,attackWindup; private bool boss,attackPending; private bool pendingBossHeavy; private int bossPatternIndex; private int archetype; private Renderer visual; private Color baseColor=Color.white; private GameObject bossWarning; private float bossSlamRadius=3.8f; private bool pendingBossSlam;
   public void Configure(Transform player,bool isBoss,float speed,float damage,float range,float hp,int enemyArchetype=0){
    target=player;targetVitals=player!=null?player.GetComponent<SurvivalVitals>():null;boss=isBoss;
    moveSpeed=speed;attackDamage=damage;detectionRange=range;archetype=Mathf.Clamp(enemyArchetype,0,2);attackRange=archetype==1?1.65f:archetype==2?2.15f:1.8f;attackCooldown=archetype==1?.92f:archetype==2?1.85f:1.35f;health=GetComponent<EnemyHealth>();
@@ -22,7 +22,7 @@ namespace AikoSurvival {
     Vector3 flat=target.position-transform.position;flat.y=0f;
     if(flat.sqrMagnitude>.01f)transform.rotation=Quaternion.Slerp(transform.rotation,Quaternion.LookRotation(flat),8f*Time.deltaTime);
     if(distance>attackRange)MoveToward(target.position,moveSpeed*phaseBoost);
-    else if(!attackPending&&Time.time>=nextAttack){attackPending=true;pendingBossSlam=boss&&health!=null&&health.Health<=health.MaxHealth*.5f;attackWindup=pendingBossSlam?1.05f:archetype==1?.24f:archetype==2?.62f:.38f;nextAttack=Time.time+attackCooldown/phaseBoost;if(visual!=null)visual.material.color=pendingBossSlam?new Color(.65f,.12f,.9f):new Color(1f,.28f,.12f);if(pendingBossSlam&&bossWarning!=null)bossWarning.SetActive(true);}
+    else if(!attackPending&&Time.time>=nextAttack){attackPending=true;bool bossPhaseTwo=boss&&health!=null&&health.Health<=health.MaxHealth*.5f;pendingBossSlam=bossPhaseTwo&&bossPatternIndex%2==0;pendingBossHeavy=bossPhaseTwo&&!pendingBossSlam;if(bossPhaseTwo)bossPatternIndex++;attackWindup=pendingBossSlam?1.05f:pendingBossHeavy?.78f:archetype==1?.24f:archetype==2?.62f:.38f;nextAttack=Time.time+attackCooldown/phaseBoost;if(visual!=null)visual.material.color=pendingBossSlam?new Color(.65f,.12f,.9f):pendingBossHeavy?new Color(1f,.55f,.08f):new Color(1f,.28f,.12f);if(pendingBossSlam&&bossWarning!=null)bossWarning.SetActive(true);}
    } else {
     if(Time.time>=nextRoam||Vector3.Distance(transform.position,destination)<.8f)PickDestination();
     MoveToward(destination,moveSpeed*.42f);
@@ -30,7 +30,7 @@ namespace AikoSurvival {
   }
   private void LateUpdate(){
    if(!attackPending)return;attackWindup-=Time.deltaTime;
-   if(attackWindup<=0f){attackPending=false;if(visual!=null)visual.material.color=baseColor;if(bossWarning!=null)bossWarning.SetActive(false);if(target!=null&&targetVitals!=null){float hitDistance=Vector3.Distance(transform.position,target.position);bool hit=pendingBossSlam?hitDistance<=bossSlamRadius:hitDistance<=attackRange+.35f;if(hit)targetVitals.Damage(attackDamage*(pendingBossSlam?1.55f:boss&&health!=null&&health.Health<=health.MaxHealth*.5f?1.35f:1f));}pendingBossSlam=false;}
+   if(attackWindup<=0f){attackPending=false;if(visual!=null)visual.material.color=baseColor;if(bossWarning!=null)bossWarning.SetActive(false);if(target!=null&&targetVitals!=null){float hitDistance=Vector3.Distance(transform.position,target.position);bool hit=pendingBossSlam?hitDistance<=bossSlamRadius:pendingBossHeavy?hitDistance<=attackRange+1.15f:hitDistance<=attackRange+.35f;if(hit)targetVitals.Damage(attackDamage*(pendingBossSlam?1.55f:pendingBossHeavy?1.7f:boss&&health!=null&&health.Health<=health.MaxHealth*.5f?1.35f:1f));}pendingBossSlam=false;pendingBossHeavy=false;}
   }
   private void CreateBossWarning(){
    bossWarning=GameObject.CreatePrimitive(PrimitiveType.Cylinder);bossWarning.name="Boss Slam Warning";bossWarning.transform.SetParent(transform);bossWarning.transform.localPosition=new Vector3(0f,.035f,0f);bossWarning.transform.localRotation=Quaternion.identity;bossWarning.transform.localScale=new Vector3(bossSlamRadius*2f,.025f,bossSlamRadius*2f);Collider col=bossWarning.GetComponent<Collider>();if(col!=null)Destroy(col);Renderer ring=bossWarning.GetComponent<Renderer>();if(ring!=null){ring.material.color=new Color(.8f,.12f,1f,1f);}bossWarning.SetActive(false);
