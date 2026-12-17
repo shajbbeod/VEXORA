@@ -14,8 +14,8 @@ namespace AikoSurvival {
    if(target==null){var nodes=FindObjectsOfType<ResourceNode>();float best=gatherDistance;foreach(var node in nodes){if(node==null||!node.gameObject.activeInHierarchy)continue;float d=Vector3.Distance(transform.position,node.transform.position);if(d<best){best=d;target=node;}}}
    if(target==null)return false;
    int multiplier=1;
-   if(target.Type==ResourceType.Wood&&inventory.Count(CraftedItem.Axe)>0)multiplier=2;
-   if(target.Type==ResourceType.Stone&&inventory.Count(CraftedItem.Pickaxe)>0)multiplier=2;
+   if(target.Type==ResourceType.Wood)multiplier=inventory.Count(CraftedItem.IronAxe)>0?3:(inventory.Count(CraftedItem.Axe)>0?2:1);
+   if(target.Type==ResourceType.Stone||target.Type==ResourceType.Iron||target.Type==ResourceType.Crystal)multiplier=inventory.Count(CraftedItem.IronPickaxe)>0?3:(inventory.Count(CraftedItem.Pickaxe)>0?2:1);
    int amount=target.Gather(multiplier);if(amount<=0)return false;
    inventory.Add(target.Type,amount);return true;
   }
