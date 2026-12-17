@@ -7,7 +7,8 @@
 - [x] Joystick táctil y botones dinámicos (código añadido; pendiente validación en Unity).
 - [x] Generador de escena de demostración con terreno, jugador placeholder, árboles y rocas.
 - [x] Recolección básica de madera/piedra e inventario en memoria.
-- [x] Construcción básica de pared con coste de madera y modo de colocación.
+- [x] Construcción básica de pared con coste de madera y modo de colocación (prototipo).
+- [x] Guardado/carga de paredes colocadas y ajuste de posición a rejilla (código añadido; pendiente de prueba en Unity).
 - [x] HUD de recursos.
 
 ## Pendiente para considerar Etapa 1 terminada
@@ -33,8 +34,8 @@
 - [ ] Inventario con interfaz, capacidad y persistencia.
 
 ## Etapa 5 — Construcción libre
-- [ ] Piezas modulares (cimientos, paredes, puertas, ventanas, techo).
-- [ ] Rotación, ajuste a rejilla, vista previa válida/no válida y demolición.
+- [ ] Piezas modulares (cimientos, paredes, puertas, ventanas, techo); por ahora solo existe pared provisional.
+- [ ] Rotación controlada por el jugador, vista previa con validación de colisiones y demolición; el ajuste inicial a rejilla ya está añadido.
 - [ ] Costes configurables y guardado/carga de refugios.
 
 ## Etapa 6 — Juego completo
