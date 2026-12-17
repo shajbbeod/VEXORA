@@ -73,7 +73,10 @@
 - [x] Entregar cristal como recompensa al derrotar enemigos (recurso provisional; pendiente de probar recolección).
 - [x] Añadir barras de vida flotantes para enemigos y jefe (UI provisional; pendiente de revisar escala en Unity/Android).
 - [x] Añadir aviso visual breve antes del golpe enemigo para dar oportunidad de esquivar (pendiente de calibrar).
-- [ ] Añadir animaciones completas, efectos de impacto y sonidos.
+- [x] Añadir recetas de espada y espada de cristal con costes de materiales.
+- [x] Conectar las armas fabricadas al daño de combate y añadir selección desde el botón ARMA.
+- [x] Añadir representación provisional del arma equipada y mostrar armas en inventario.
+- [ ] Añadir modelos artísticos de armas, animaciones de ataque, efectos de impacto y sonidos.
 - [ ] Diseñar IA avanzada, navegación alrededor de obstáculos y equilibrio de dificultad.
 - [ ] Misiones, progresión y eventos dinámicos adicionales.
 - [ ] Audio, opciones gráficas, tutorial y pausa.
