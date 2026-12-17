@@ -19,7 +19,7 @@ namespace AikoSurvival {
    if(target.Type==ResourceType.Wood)multiplier=inventory.Count(CraftedItem.IronAxe)>0?3:(inventory.Count(CraftedItem.Axe)>0?2:1);
    if(target.Type==ResourceType.Stone||target.Type==ResourceType.Iron||target.Type==ResourceType.Crystal)multiplier=inventory.Count(CraftedItem.IronPickaxe)>0?3:(inventory.Count(CraftedItem.Pickaxe)>0?2:1);
    int amount=target.Gather(multiplier);if(amount<=0)return false;
-   inventory.Add(target.Type,amount);if(save!=null)save.Save();return true;
+   inventory.Add(target.Type,amount);var quests=GetComponent<SurvivalQuestTracker>();if(quests!=null)quests.RegisterGather(target.Type,amount);if(save!=null)save.Save();return true;
   }
  }
 }
