@@ -56,6 +56,7 @@
 - [ ] Añadir animaciones de uso de herramientas y tiempos de recolección.
 - [x] Añadir panel táctil INVENTARIO que muestra madera, piedra y fibra (código añadido; falta validación visual en Unity/Android).
 - [x] Guardar en PlayerPrefs las cantidades de herramientas y fogatas fabricadas.
+- [x] Guardar inmediatamente recursos recogidos, comida/agua consumidas y materiales gastados al construir; ordenar la inicialización para que los sistemas reciban las referencias de guardado correctas (pendiente de prueba en Unity).
 - [ ] Añadir capacidad máxima, ranuras para objetos y persistencia completa del inventario.
 
 ## Etapa 5 — Construcción libre
