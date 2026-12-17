@@ -27,9 +27,10 @@
 - [ ] Materiales, cabello, ropa, expresiones e iluminación optimizada.
 
 ## Etapa 3 — Mundo abierto
-- [ ] Terreno artístico, bosque, rocas, montañas, cabaña y puntos de interés.
+- [x] Añadir color de terreno y copas de follaje al bosque de demostración (prototipo geométrico; pendiente de prueba visual).
+- [x] Añadir ciclo dinámico de día/noche, intensidad y color solar, luz ambiental y niebla (código añadido; pendiente de calibrar en Unity).
+- [ ] Terreno artístico, rocas, montañas, cabaña y puntos de interés.
 - [ ] Sectores/streaming, límites y optimización de memoria.
-- [ ] Ciclo día/noche y ambientación.
 
 ## Etapa 4 — Supervivencia
 - [x] Añadir barras de hambre y sed con descenso gradual y daño si llegan a cero (código añadido; falta probar equilibrio).
