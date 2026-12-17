@@ -15,14 +15,20 @@ namespace AikoSurvival {
     Vector3 point=player.position+new Vector3(offset.x,0f,offset.y);
     bool elite=i==waveSize-1;
     bool boss=elite&&cycle.DayNumber>=2;
-    var enemy=GameObject.CreatePrimitive(elite?PrimitiveType.Sphere:PrimitiveType.Capsule);
-    enemy.name=boss?"Acechador alfa nocturno":elite?"Entidad de la oscuridad":"Depredador nocturno";
+    int archetype=elite?2:i%3;
+    PrimitiveType shape=elite?PrimitiveType.Sphere:archetype==2?PrimitiveType.Cube:PrimitiveType.Capsule;
+    var enemy=GameObject.CreatePrimitive(shape);
+    enemy.name=boss?"Acechador alfa nocturno":elite?"Entidad de la oscuridad":archetype==1?"Acechador veloz":archetype==2?"Bruto nocturno":"Depredador nocturno";
     enemy.transform.position=new Vector3(point.x,1f,point.z);
-    enemy.transform.localScale=elite?new Vector3(1.7f,1.7f,1.7f):new Vector3(.9f,1.25f,.9f);
-    var mat=new Material(Shader.Find("Universal Render Pipeline/Lit"));mat.color=elite?new Color(.04f,.03f,.12f):new Color(.22f,.08f,.30f);
+    enemy.transform.localScale=elite?new Vector3(1.7f,1.7f,1.7f):archetype==2?new Vector3(1.25f,1.15f,1.1f):archetype==1?new Vector3(.72f,1.05f,.72f):new Vector3(.9f,1.25f,.9f);
+    var mat=new Material(Shader.Find("Universal Render Pipeline/Lit"));
+    mat.color=elite?new Color(.04f,.03f,.12f):archetype==1?new Color(.55f,.12f,.34f):archetype==2?new Color(.16f,.12f,.1f):new Color(.22f,.08f,.30f);
     enemy.GetComponent<Renderer>().material=mat;
     float scaling=1f+(cycle.DayNumber-1)*.12f;
-    enemy.AddComponent<EnemyAI>().Configure(player,boss,elite?2.8f*scaling:3.5f*scaling,elite?13f*scaling:9f*scaling,24f,elite?135f*scaling:75f*scaling);
+    float speed=elite?2.8f:archetype==1?4.6f:archetype==2?2.35f:3.5f;
+    float damage=elite?13f:archetype==1?7f:archetype==2?15f:9f;
+    float hp=elite?135f:archetype==1?48f:archetype==2?118f:75f;
+    enemy.AddComponent<EnemyAI>().Configure(player,boss,speed*scaling,damage*scaling,24f,hp*scaling,archetype);
    }
   }
  }
