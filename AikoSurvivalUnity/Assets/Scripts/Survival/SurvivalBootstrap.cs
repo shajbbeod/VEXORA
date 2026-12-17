@@ -7,7 +7,7 @@ namespace AikoSurvival {
    var ground=GameObject.CreatePrimitive(PrimitiveType.Plane);ground.name="Ground";ground.transform.localScale=new Vector3(12,1,12);var groundMat=new Material(Shader.Find("Universal Render Pipeline/Lit"));groundMat.color=new Color(.24f,.39f,.22f);ground.GetComponent<Renderer>().material=groundMat;
    CreateLandmarks();
    CreateCaveAndMinerals();
-   var player=GameObject.CreatePrimitive(PrimitiveType.Capsule);player.name="Aiko - placeholder";player.transform.position=new Vector3(0,1,0);Destroy(player.GetComponent<CapsuleCollider>());player.AddComponent<CharacterController>();player.AddComponent<ThirdPersonController>();player.AddComponent<Inventory>();player.AddComponent<CraftingSystem>();player.AddComponent<PlayerInteractor>();player.AddComponent<BuildSystem>();player.AddComponent<SurvivalVitals>();player.AddComponent<WorldSave>();
+   var player=GameObject.CreatePrimitive(PrimitiveType.Capsule);player.name="Aiko - placeholder";player.transform.position=new Vector3(0,1,0);Destroy(player.GetComponent<CapsuleCollider>());player.AddComponent<CharacterController>();player.AddComponent<ThirdPersonController>();player.AddComponent<Inventory>();player.AddComponent<CraftingSystem>();player.AddComponent<PlayerInteractor>();player.AddComponent<PlayerCombat>();player.AddComponent<BuildSystem>();player.AddComponent<SurvivalVitals>();player.AddComponent<WorldSave>();
    var cam=Camera.main;if(cam==null){var c=new GameObject("Main Camera");cam=c.AddComponent<Camera>();c.tag="MainCamera";c.AddComponent<AudioListener>();}var follow=cam.GetComponent<ThirdPersonCameraFollow>();if(follow==null)follow=cam.gameObject.AddComponent<ThirdPersonCameraFollow>();follow.SetTarget(player.transform);
    for(int i=0;i<14;i++){if(!TryGetResourcePosition(28f,.5f,6f,out Vector3 p))continue;var tree=GameObject.CreatePrimitive(PrimitiveType.Cylinder);tree.name="Madera recolectable";tree.transform.position=p+Vector3.up;tree.transform.localScale=new Vector3(.55f,1.8f,.55f);tree.AddComponent<ResourceNode>().Configure(ResourceType.Wood,3,"wood_"+i);var crown=GameObject.CreatePrimitive(PrimitiveType.Sphere);crown.name="Follaje";crown.transform.position=p+Vector3.up*3.4f;crown.transform.localScale=new Vector3(2.1f,2.3f,2.1f);crown.transform.SetParent(tree.transform,true);var crownMat=new Material(Shader.Find("Universal Render Pipeline/Lit"));crownMat.color=new Color(.16f,.34f,.13f);crown.GetComponent<Renderer>().material=crownMat;Destroy(crown.GetComponent<Collider>());}
    for(int i=0;i<10;i++){if(!TryGetResourcePosition(25f,.35f,6f,out Vector3 p))continue;var rock=GameObject.CreatePrimitive(PrimitiveType.Sphere);rock.name="Piedra recolectable";rock.transform.position=p;rock.transform.localScale=Vector3.one*.8f;rock.AddComponent<ResourceNode>().Configure(ResourceType.Stone,2,"stone_"+i);}
@@ -15,7 +15,21 @@ namespace AikoSurvival {
    for(int i=0;i<9;i++){if(!TryGetResourcePosition(24f,.45f,5f,out Vector3 p))continue;var berry=GameObject.CreatePrimitive(PrimitiveType.Sphere);berry.name="Bayas recolectables";berry.transform.position=p;berry.transform.localScale=new Vector3(.65f,.5f,.65f);var mat=new Material(Shader.Find("Universal Render Pipeline/Lit"));mat.color=new Color(.72f,.12f,.32f);berry.GetComponent<Renderer>().material=mat;berry.AddComponent<ResourceNode>().Configure(ResourceType.Berries,2,"berries_"+i);}
    for(int i=0;i<7;i++){if(!TryGetResourcePosition(24f,.45f,5f,out Vector3 p))continue;var water=GameObject.CreatePrimitive(PrimitiveType.Sphere);water.name="Agua recolectable";water.transform.position=p;water.transform.localScale=new Vector3(.55f,.8f,.55f);var mat=new Material(Shader.Find("Universal Render Pipeline/Lit"));mat.color=new Color(.12f,.55f,.95f);water.GetComponent<Renderer>().material=mat;water.AddComponent<ResourceNode>().Configure(ResourceType.Water,1,"water_"+i);}
    var light=FindObjectOfType<Light>();if(light==null){var sun=new GameObject("Sun");light=sun.AddComponent<Light>();light.type=LightType.Directional;sun.transform.rotation=Quaternion.Euler(50,-30,0);}
-   var dayNight=gameObject.AddComponent<DayNightCycle>();dayNight.SetSun(light);gameObject.AddComponent<MobileHUDBuilder>();gameObject.AddComponent<SurvivalHUD>();
+   var dayNight=gameObject.AddComponent<DayNightCycle>();dayNight.SetSun(light);CreateInitialEnemies(player.transform);var waves=gameObject.AddComponent<NightEnemySpawner>();waves.Configure(player.transform,dayNight);gameObject.AddComponent<MobileHUDBuilder>();gameObject.AddComponent<SurvivalHUD>();
+  }
+
+  private void CreateInitialEnemies(Transform player){
+   CreateEnemy("Depredador del bosque",new Vector3(13f,1f,12f),player,new Color(.48f,.12f,.16f),false,3.2f,8f,20f,80f);
+   CreateEnemy("Depredador del bosque",new Vector3(-18f,1f,-10f),player,new Color(.48f,.12f,.16f),false,3.2f,8f,20f,80f);
+   CreateEnemy("Guerrero corrompido",new Vector3(-25f,1f,-18f),player,new Color(.18f,.24f,.34f),false,2.3f,12f,22f,150f);
+   CreateEnemy("Guerrero corrompido",new Vector3(27f,1f,8f),player,new Color(.18f,.24f,.34f),false,2.3f,12f,22f,150f);
+   CreateEnemy("Coloso mutante - jefe",new Vector3(20f,1f,-21f),player,new Color(.30f,.12f,.38f),true,1.8f,18f,30f,520f);
+  }
+  private void CreateEnemy(string title,Vector3 position,Transform player,Color color,bool boss,float speed,float damage,float range,float health){
+   var enemy=GameObject.CreatePrimitive(PrimitiveType.Capsule);enemy.name=title;enemy.transform.position=position;
+   enemy.transform.localScale=boss?new Vector3(2.7f,3.2f,2.7f):new Vector3(1f,1.25f,1f);
+   var mat=new Material(Shader.Find("Universal Render Pipeline/Lit"));mat.color=color;enemy.GetComponent<Renderer>().material=mat;
+   enemy.AddComponent<EnemyAI>().Configure(player,boss,speed,damage,range,health);
   }
   private bool TryGetResourcePosition(float range,float y,float minPlayerDistance,out Vector3 position){
    Vector3 playerPosition=Vector3.zero;var player=GameObject.Find("Aiko - placeholder");if(player!=null)playerPosition=player.transform.position;
