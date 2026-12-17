@@ -1,7 +1,7 @@
 using UnityEngine;
 namespace AikoSurvival {
  public sealed class NightEnemySpawner : MonoBehaviour {
-  [SerializeField] private int enemiesPerWave=3;
+  [SerializeField] private int enemiesPerWave=3,maxAliveEnemies=22;
   private Transform player; private DayNightCycle cycle; private bool waveSpawned; private int lastWaveDay;
   public void Configure(Transform target,DayNightCycle dayNight){player=target;cycle=dayNight;}
   private void Update(){
@@ -10,10 +10,13 @@ namespace AikoSurvival {
    if(waveSpawned||lastWaveDay==cycle.DayNumber)return;
    waveSpawned=true;lastWaveDay=cycle.DayNumber;
    int waveSize=Mathf.Clamp(enemiesPerWave+cycle.DayNumber-1,3,8);
-   for(int i=0;i<waveSize;i++){
+   int alive=FindObjectsOfType<EnemyAI>().Length;
+   int spawnCount=Mathf.Min(waveSize,Mathf.Max(0,maxAliveEnemies-alive));
+   if(spawnCount<=0)return;
+   for(int i=0;i<spawnCount;i++){
     Vector2 offset=Random.insideUnitCircle.normalized*Random.Range(13f,19f);
     Vector3 point=player.position+new Vector3(offset.x,0f,offset.y);
-    bool elite=i==waveSize-1;
+    bool elite=i==spawnCount-1 && cycle.DayNumber>=2;
     bool boss=elite&&cycle.DayNumber>=2;
     int archetype=elite?2:i%3;
     PrimitiveType shape=elite?PrimitiveType.Sphere:archetype==2?PrimitiveType.Cube:PrimitiveType.Capsule;
