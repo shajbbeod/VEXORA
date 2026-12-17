@@ -5,7 +5,7 @@ namespace AikoSurvival {
   [SerializeField] private float maxHunger=100f,maxThirst=100f,hungerDrainPerMinute=1.2f,thirstDrainPerMinute=1.8f;
   public float Health {get;private set;} public float Stamina {get;private set;}
   public float Hunger {get;private set;} public float Thirst {get;private set;}
-  public float MaxHunger=>maxHunger;public float MaxThirst=>maxThirst;
+  public float MaxHunger=>maxHunger;public float MaxThirst=>maxThirst;public float MaxStamina=>maxStamina;
   private ThirdPersonController movement;private float survivalTick;
   private void Awake(){Health=maxHealth;Stamina=maxStamina;Hunger=maxHunger;Thirst=maxThirst;movement=GetComponent<ThirdPersonController>();}
   private void Update(){
@@ -16,6 +16,7 @@ namespace AikoSurvival {
    Thirst=Mathf.Max(0,Thirst-thirstDrainPerMinute*Time.deltaTime/60f);
    survivalTick+=Time.deltaTime;if(survivalTick>=5f){survivalTick=0;if(Hunger<=0||Thirst<=0)Damage(1f);}
   }
+  public bool TrySpendStamina(float amount){amount=Mathf.Max(0f,amount);if(Stamina<amount)return false;Stamina=Mathf.Max(0f,Stamina-amount);return true;}
   public void Damage(float amount){Health=Mathf.Max(0,Health-Mathf.Max(0,amount));}
   public void Restore(float amount){Health=Mathf.Min(maxHealth,Health+Mathf.Max(0,amount));}
   public void Eat(float amount){Hunger=Mathf.Min(maxHunger,Hunger+Mathf.Max(0,amount));}
