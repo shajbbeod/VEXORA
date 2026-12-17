@@ -17,6 +17,6 @@ namespace AikoSurvival {
   }
   public void Toggle(){if(panel==null)return;panel.SetActive(!panel.activeSelf);Refresh();}
   private void Update(){if(panel!=null&&panel.activeSelf)Refresh();}
-  private void Refresh(){if(contents==null||inventory==null)return;contents.text="MADERA     "+inventory.Count(ResourceType.Wood)+"\n\nPIEDRA      "+inventory.Count(ResourceType.Stone)+"\n\nFIBRA          "+inventory.Count(ResourceType.Fiber);}
+  private void Refresh(){if(contents==null||inventory==null)return;contents.text="MADERA     "+inventory.Count(ResourceType.Wood)+"\n\nPIEDRA      "+inventory.Count(ResourceType.Stone)+"\n\nFIBRA          "+inventory.Count(ResourceType.Fiber)+"\n\nBAYAS          "+inventory.Count(ResourceType.Berries)+"\n\nAGUA            "+inventory.Count(ResourceType.Water);}
  }
 }
