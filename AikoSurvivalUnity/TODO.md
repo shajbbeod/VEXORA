@@ -1,43 +1,48 @@
 # AIKO 3D — Progreso del videojuego
 
-## Etapa 1 — Base jugable
-- [x] Crear rama separada para el videojuego sin alterar la app Android existente.
-- [x] Definir arquitectura Unity 6 LTS + URP y orientación horizontal.
-- [x] Añadir controlador base de tercera persona para pruebas en Editor.
-- [x] Añadir cámara de seguimiento/orbita.
-- [ ] Crear proyecto Unity real y escena de prueba.
-- [ ] Integrar controles táctiles Android.
-- [ ] Probar movimiento y cámara en dispositivo Android.
-- [ ] Generar primer APK de prueba.
+## Base de prototipo añadida al repositorio
+- [x] Rama separada sin alterar la app Android existente.
+- [x] Esqueleto Unity 6 LTS + URP y configuración Android propuesta.
+- [x] Controlador CharacterController y cámara de tercera persona.
+- [x] Joystick táctil y botones dinámicos (código añadido; pendiente validación en Unity).
+- [x] Generador de escena de demostración con terreno, jugador placeholder, árboles y rocas.
+- [x] Recolección básica de madera/piedra e inventario en memoria.
+- [x] Construcción básica de pared con coste de madera y modo de colocación.
+- [x] HUD de recursos.
+
+## Pendiente para considerar Etapa 1 terminada
+- [ ] Abrir el proyecto en Unity 6 y resolver cualquier error real de compilación.
+- [ ] Crear/guardar SurvivalPrototype.unity desde el menú AIKO 3D > Crear escena de prototipo.
+- [ ] Probar joystick, botones, cámara, recolección y colocación en Editor.
+- [ ] Probar en Android físico y corregir controles/UI.
+- [ ] Generar y verificar APK instalable.
 
 ## Etapa 2 — Aiko anime 3D
-- [ ] Integrar modelo 3D con licencia comprobada.
-- [ ] Rig humanoide y Animator Controller.
-- [ ] Animaciones idle, caminar, correr, saltar y recoger.
-- [ ] Ajustar materiales, cabello, ropa e iluminación móvil.
+- [ ] Incorporar el modelo final 3D (no sustituir por la cápsula placeholder).
+- [ ] Rig humanoide, Animator Controller y animaciones idle/caminar/correr/saltar/recoger.
+- [ ] Materiales, cabello, ropa, expresiones e iluminación optimizada.
 
 ## Etapa 3 — Mundo abierto
-- [ ] Terreno, bosque, rocas, montañas y cabaña inicial.
-- [ ] Dividir el mapa en sectores para rendimiento móvil.
-- [ ] Sistema de día/noche y puntos de interés.
+- [ ] Terreno artístico, bosque, rocas, montañas, cabaña y puntos de interés.
+- [ ] Sectores/streaming, límites y optimización de memoria.
+- [ ] Ciclo día/noche y ambientación.
 
-## Etapa 4 — Supervivencia y recursos
-- [ ] Salud y resistencia.
-- [ ] Recolección de madera y piedra.
-- [ ] Inventario persistente.
+## Etapa 4 — Supervivencia
+- [ ] Salud, resistencia, hambre/sed opcionales.
+- [ ] Tipos de recursos, herramientas y tiempos de recolección.
+- [ ] Inventario con interfaz, capacidad y persistencia.
 
 ## Etapa 5 — Construcción libre
-- [ ] Modo colocar/rotar piezas.
-- [ ] Vista previa y validación de colocación.
-- [ ] Costes de recursos por pieza.
-- [ ] Guardar y cargar refugios.
+- [ ] Piezas modulares (cimientos, paredes, puertas, ventanas, techo).
+- [ ] Rotación, ajuste a rejilla, vista previa válida/no válida y demolición.
+- [ ] Costes configurables y guardado/carga de refugios.
 
-## Etapa 6 — Interfaz, audio y guardado
-- [ ] HUD móvil, minimapa, mochila y crafting.
-- [ ] Sonidos, música y ajustes gráficos.
-- [ ] Guardado local y optimización.
+## Etapa 6 — Juego completo
+- [ ] Misiones, enemigos/amenazas y progresión.
+- [ ] Audio, opciones gráficas, tutorial y pausa.
+- [ ] Guardado robusto y optimización para distintos Android.
 
-## Etapa 7 — Pruebas y entrega
-- [ ] Pruebas de rendimiento y compatibilidad Android.
-- [ ] Corregir errores.
-- [ ] Generar y verificar APK instalable.
+## Etapa 7 — Entrega
+- [ ] Compilación Unity Android ARM64.
+- [ ] Pruebas de instalación, rendimiento y errores.
+- [ ] APK final verificado.
