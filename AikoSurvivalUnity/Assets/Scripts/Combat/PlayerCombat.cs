@@ -13,7 +13,7 @@ namespace AikoSurvival {
     if(selectedWeapon==0||(selectedWeapon==1&&inventory!=null&&inventory.Count(CraftedItem.Sword)>0)||(selectedWeapon==2&&inventory!=null&&inventory.Count(CraftedItem.CrystalBlade)>0))break;
    }
    currentWeapon=(Weapon)selectedWeapon;
-   if(weaponVisual!=null)weaponVisual.SetActive(currentWeapon!=Weapon.Fists);
+   if(weaponVisual!=null){weaponVisual.SetActive(currentWeapon!=Weapon.Fists);var r=weaponVisual.GetComponent<Renderer>();if(r!=null)r.material.color=currentWeapon==Weapon.CrystalBlade?new Color(.12f,.85f,1f):new Color(.82f,.84f,.9f);}
   }
   private void CreateWeaponVisual(){
    weaponVisual=GameObject.CreatePrimitive(PrimitiveType.Cube);weaponVisual.name="Arma equipada - visual provisional";
