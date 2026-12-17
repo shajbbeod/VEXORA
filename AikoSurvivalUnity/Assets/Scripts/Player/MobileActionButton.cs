@@ -2,14 +2,15 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 namespace AikoSurvival {
  public sealed class MobileActionButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler {
-  public enum Action { Run, Jump, Gather, Build, NextPiece, RotateBuild, Demolish, Inventory, NextRecipe, Craft, Eat, Drink }
+  public enum Action { Run, Jump, Attack, Gather, Build, NextPiece, RotateBuild, Demolish, Inventory, NextRecipe, Craft, Eat, Drink }
   [SerializeField] private Action action;
-  private ThirdPersonController player; private PlayerInteractor interactor; private BuildSystem builder;
-  private void Awake(){player=FindObjectOfType<ThirdPersonController>();interactor=FindObjectOfType<PlayerInteractor>();builder=FindObjectOfType<BuildSystem>();}
+  private ThirdPersonController player; private PlayerInteractor interactor; private BuildSystem builder; private PlayerCombat combat;
+  private void Awake(){player=FindObjectOfType<ThirdPersonController>();interactor=FindObjectOfType<PlayerInteractor>();builder=FindObjectOfType<BuildSystem>();combat=FindObjectOfType<PlayerCombat>();}
   public void Configure(Action value){action=value;}
   public void OnPointerDown(PointerEventData e){
    if(action==Action.Run&&player!=null)player.RunHeld=true;
    if(action==Action.Jump&&player!=null)player.QueueJump();
+   if(action==Action.Attack&&combat!=null)combat.Attack();
    if(action==Action.Gather&&interactor!=null)interactor.Gather();
    if(action==Action.Build&&builder!=null){if(!builder.BuildMode)builder.ToggleBuildMode();else builder.PlaceWoodWall();}
    if(action==Action.NextPiece&&builder!=null){if(!builder.BuildMode)builder.ToggleBuildMode();builder.SelectNextPiece();}
