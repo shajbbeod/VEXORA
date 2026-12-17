@@ -15,8 +15,8 @@
 - [x] Indicadores visuales de salud y resistencia (código añadido; pendiente de validación en Unity).
 
 ## Pendiente para considerar Etapa 1 terminada
-- [ ] Abrir el proyecto en Unity 6 y resolver cualquier error real de compilación (se añadieron Inventory y PlayerInteractor, que faltaban en el árbol del proyecto; aún no se ha ejecutado el compilador).
-- [ ] Crear/guardar SurvivalPrototype.unity desde el menú AIKO 3D > Crear escena de prototipo.
+- [ ] Abrir el proyecto en Unity 6, ejecutar AIKO 3D > Crear escena de supervivencia y resolver cualquier error real de compilación; el compilador aún no se ha ejecutado.
+- [x] Añadir herramienta de Editor para generar SurvivalPrototype.unity con cámara, luz y SurvivalBootstrap, y registrarla en Build Settings (pendiente ejecutar en Unity y validar).
 - [ ] Probar joystick, botones, cámara, recolección y colocación en Editor.
 - [ ] Probar en Android físico y corregir controles/UI.
 - [ ] Generar y verificar APK instalable.
