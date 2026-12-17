@@ -76,6 +76,7 @@
 - [x] Añadir invasión nocturna con depredadores y entidad de la oscuridad; una oleada por noche (pendiente de probar ciclo y rendimiento).
 - [x] Escalar las oleadas según el número de día: más enemigos y atributos progresivamente mayores; desde el segundo día aparece un acechador alfa como enemigo de élite (código añadido, pendiente de validar balance y rendimiento en Unity).
 - [x] Diferenciar enemigos nocturnos en tres arquetipos: depredador equilibrado, acechador rápido con aviso de ataque corto y bruto lento con mayor alcance y golpe fuerte (modelos geométricos provisionales; pendiente de balancear en Unity).
+- [x] Añadir marcas visuales propias para élites y jefe: aro luminoso y corona de fragmentos para identificar al jefe a distancia (primitivas provisionales; pendiente revisar escala y rendimiento en Unity/Android).
 - [x] Entregar cristal como recompensa al derrotar enemigos (recurso provisional; pendiente de probar recolección).
 - [x] Añadir barras de vida flotantes para enemigos y jefe (UI provisional; pendiente de revisar escala en Unity/Android).
 - [x] Añadir aviso visual breve antes del golpe enemigo para dar oportunidad de esquivar (pendiente de calibrar).
