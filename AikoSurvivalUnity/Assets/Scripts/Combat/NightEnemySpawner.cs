@@ -9,15 +9,16 @@ namespace AikoSurvival {
    if(!cycle.IsNight){waveSpawned=false;return;}
    if(waveSpawned||lastWaveDay==cycle.DayNumber)return;
    waveSpawned=true;lastWaveDay=cycle.DayNumber;
-   int waveSize=Mathf.Clamp(enemiesPerWave+cycle.DayNumber-1,3,8);
+   int day=Mathf.Max(1,cycle.DayNumber);
+   int waveSize=Mathf.Clamp(enemiesPerWave+day-1,3,8);
    int alive=FindObjectsOfType<EnemyAI>().Length;
    int spawnCount=Mathf.Min(waveSize,Mathf.Max(0,maxAliveEnemies-alive));
    if(spawnCount<=0)return;
    for(int i=0;i<spawnCount;i++){
     Vector2 offset=Random.insideUnitCircle.normalized*Random.Range(13f,19f);
     Vector3 point=player.position+new Vector3(offset.x,0f,offset.y);
-    bool elite=i==spawnCount-1 && cycle.DayNumber>=2;
-    bool boss=elite&&cycle.DayNumber>=2;
+    bool elite=i==spawnCount-1 && day>=2;
+    bool boss=elite&&day>=3&&day%3==0;
     int archetype=elite?2:i%3;
     PrimitiveType shape=elite?PrimitiveType.Sphere:archetype==2?PrimitiveType.Cube:PrimitiveType.Capsule;
     var enemy=GameObject.CreatePrimitive(shape);
@@ -28,10 +29,11 @@ namespace AikoSurvival {
     mat.color=elite?new Color(.04f,.03f,.12f):archetype==1?new Color(.55f,.12f,.34f):archetype==2?new Color(.16f,.12f,.1f):new Color(.22f,.08f,.30f);
     enemy.GetComponent<Renderer>().material=mat;
     if(elite)CreateRankVisuals(enemy,boss);
-    float scaling=1f+(cycle.DayNumber-1)*.12f;
-    float speed=elite?2.8f:archetype==1?4.6f:archetype==2?2.35f:3.5f;
-    float damage=elite?13f:archetype==1?7f:archetype==2?15f:9f;
-    float hp=elite?135f:archetype==1?48f:archetype==2?118f:75f;
+    float scaling=Mathf.Min(2.5f,1f+(day-1)*.12f);
+    if(boss)scaling*=1.2f;
+    float speed=boss?3.05f:elite?2.8f:archetype==1?4.6f:archetype==2?2.35f:3.5f;
+    float damage=boss?16f:elite?13f:archetype==1?7f:archetype==2?15f:9f;
+    float hp=boss?210f:elite?135f:archetype==1?48f:archetype==2?118f:75f;
     enemy.AddComponent<EnemyAI>().Configure(player,boss,speed*scaling,damage*scaling,24f,hp*scaling,archetype);
    }
   }
