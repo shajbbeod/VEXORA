@@ -23,8 +23,12 @@ namespace AikoSurvival {
    var woodMat=new Material(Shader.Find("Universal Render Pipeline/Lit"));woodMat.color=new Color(.30f,.16f,.08f);
    var wallMat=new Material(Shader.Find("Universal Render Pipeline/Lit"));wallMat.color=new Color(.40f,.30f,.18f);
    var cabin=new GameObject("Cabaña de exploración");cabin.transform.position=new Vector3(-32f,0f,28f);
-   AddCabinPart(cabin,PrimitiveType.Cube,new Vector3(0f,1.5f,0f),new Vector3(7f,3f,6f),wallMat);
-   AddCabinPart(cabin,PrimitiveType.Cube,new Vector3(0f,1.1f,-3.05f),new Vector3(1.35f,2.2f,.12f),woodMat);
+   AddCabinPart(cabin,PrimitiveType.Cube,new Vector3(0f,1.5f,3.05f),new Vector3(7f,3f,.12f),wallMat);
+   AddCabinPart(cabin,PrimitiveType.Cube,new Vector3(-3.45f,1.5f,0f),new Vector3(.12f,3f,6f),wallMat);
+   AddCabinPart(cabin,PrimitiveType.Cube,new Vector3(3.45f,1.5f,0f),new Vector3(.12f,3f,6f),wallMat);
+   AddCabinPart(cabin,PrimitiveType.Cube,new Vector3(-2.25f,1.5f,-3.05f),new Vector3(2.4f,3f,.12f),wallMat);
+   AddCabinPart(cabin,PrimitiveType.Cube,new Vector3(2.25f,1.5f,-3.05f),new Vector3(2.4f,3f,.12f),wallMat);
+   AddCabinPart(cabin,PrimitiveType.Cube,new Vector3(0f,2.7f,-3.05f),new Vector3(2.1f,.6f,.12f),woodMat);
    AddCabinPart(cabin,PrimitiveType.Cube,new Vector3(0f,3.25f,0f),new Vector3(4.2f,.25f,7.8f),woodMat, new Vector3(0f,0f,18f));
    AddCabinPart(cabin,PrimitiveType.Cube,new Vector3(0f,3.25f,0f),new Vector3(4.2f,.25f,7.8f),woodMat, new Vector3(0f,0f,-18f));
   }
