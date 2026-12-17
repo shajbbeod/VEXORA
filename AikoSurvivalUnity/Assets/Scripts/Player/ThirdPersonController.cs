@@ -27,6 +27,10 @@ namespace AikoSurvival
         }
         private void Update()
         {
+            // The bootstrap creates the player before it creates/fetches the main camera.
+            // Resolve the camera lazily so movement is camera-relative after world startup.
+            if (cameraTransform == null && Camera.main != null)
+                cameraTransform = Camera.main.transform;
 #if UNITY_EDITOR || UNITY_STANDALONE
             MoveInput = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
             RunHeld = Input.GetKey(KeyCode.LeftShift);
