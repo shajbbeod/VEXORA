@@ -10,7 +10,7 @@ namespace AikoSurvival.EditorTools
     public static class AikoAndroidBuild
     {
         private const string ScenePath = "Assets/Scenes/SurvivalPrototype.unity";
-        private const string OutputPath = "Build/AIKO3D-development.apk";
+        private static string OutputPath => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Build", "AIKO3D-development.apk"));
 
         [MenuItem("AIKO 3D/Compilar APK Android (desarrollo)")]
         public static void BuildDevelopmentApk()
@@ -35,7 +35,7 @@ namespace AikoSurvival.EditorTools
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
 
-            Directory.CreateDirectory("Build");
+            Directory.CreateDirectory(Path.GetDirectoryName(OutputPath));
             var options = new BuildPlayerOptions
             {
                 scenes = new[] { ScenePath },
