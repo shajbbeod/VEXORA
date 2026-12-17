@@ -2,7 +2,7 @@ using UnityEngine;
 namespace AikoSurvival {
  public sealed class CraftingSystem : MonoBehaviour {
   private Inventory inventory; private WorldSave save; private int selected;
-  private readonly CraftedItem[] recipes={CraftedItem.Axe,CraftedItem.Pickaxe,CraftedItem.Campfire,CraftedItem.IronAxe,CraftedItem.IronPickaxe};
+  private readonly CraftedItem[] recipes={CraftedItem.Axe,CraftedItem.Pickaxe,CraftedItem.Campfire,CraftedItem.IronAxe,CraftedItem.IronPickaxe,CraftedItem.Sword,CraftedItem.CrystalBlade};
   public string SelectedName=>Name(recipes[selected]);
   private void Awake(){inventory=GetComponent<Inventory>();save=GetComponent<WorldSave>();}
   public void SelectNext(){selected=(selected+1)%recipes.Length;}
@@ -20,6 +20,8 @@ namespace AikoSurvival {
    case CraftedItem.Pickaxe:return new[]{2,3,1,0,0};
    case CraftedItem.IronAxe:return new[]{2,1,0,3,0};
    case CraftedItem.IronPickaxe:return new[]{2,1,0,3,1};
+   case CraftedItem.Sword:return new[]{4,2,1,0,0};
+   case CraftedItem.CrystalBlade:return new[]{0,0,0,3,3};
    default:return new[]{4,2,2,0,0};
   }}
   private string Name(CraftedItem item){switch(item){
@@ -27,6 +29,8 @@ namespace AikoSurvival {
    case CraftedItem.Pickaxe:return "PICO";
    case CraftedItem.IronAxe:return "HACHA DE HIERRO";
    case CraftedItem.IronPickaxe:return "PICO DE HIERRO";
+   case CraftedItem.Sword:return "ESPADA";
+   case CraftedItem.CrystalBlade:return "ESPADA DE CRISTAL";
    default:return "FOGATA";
   }}
  }
