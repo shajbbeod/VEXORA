@@ -66,7 +66,14 @@
 - [ ] Costes configurables y guardado/carga de refugios.
 
 ## Etapa 6 — Juego completo
-- [ ] Misiones, enemigos/amenazas y progresión.
+- [x] Añadir facción de depredadores que patrullan y persiguen al jugador (prototipo geométrico; pendiente de prueba).
+- [x] Añadir guerreros corrompidos resistentes y coloso jefe con segunda fase al bajar de la mitad de vida (prototipo geométrico; pendiente de balance).
+- [x] Añadir botón táctil ATACAR y combate por alcance/ángulo con enfriamiento (pendiente de probar controles).
+- [x] Añadir invasión nocturna con depredadores y entidad de la oscuridad; una oleada por noche (pendiente de probar ciclo y rendimiento).
+- [x] Entregar cristal como recompensa al derrotar enemigos (recurso provisional; pendiente de probar recolección).
+- [ ] Añadir animaciones, efectos, sonidos, telegráficos de ataque y barras de vida para enemigos/jefe.
+- [ ] Diseñar IA avanzada, navegación alrededor de obstáculos y equilibrio de dificultad.
+- [ ] Misiones, progresión y eventos dinámicos adicionales.
 - [ ] Audio, opciones gráficas, tutorial y pausa.
 - [ ] Guardado robusto y optimización para distintos Android.
 
