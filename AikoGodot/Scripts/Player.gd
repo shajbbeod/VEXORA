@@ -124,6 +124,10 @@ func load_survival() -> void:
 func set_virtual_move(value: Vector2) -> void:
 	virtual_move = value.limit_length(1.0)
 
+func heal(amount: float) -> void:
+	health = minf(100.0, health + amount)
+	survival_changed.emit()
+
 func take_damage(amount: float) -> void:
 	health = maxf(0.0, health - amount)
 	survival_changed.emit()
