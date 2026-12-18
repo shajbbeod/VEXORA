@@ -1,5 +1,7 @@
 extends CharacterBody3D
 
+signal survival_changed
+
 const SPEED := 6.0
 const JUMP_VELOCITY := 5.0
 var camera_pivot: Node3D
@@ -92,15 +94,18 @@ func _survival_update(delta: float) -> void:
 		thirst = maxf(0.0, thirst - 1.0)
 		if hunger <= 0.0 or thirst <= 0.0:
 			health = maxf(0.0, health - 2.0)
+		survival_changed.emit()
 	if save_timer >= 15.0:
 		save_timer = 0.0
 		save_survival()
 
 func eat_berry() -> void:
 	hunger = minf(100.0, hunger + 22.0)
+	survival_changed.emit()
 
 func drink_water() -> void:
 	thirst = minf(100.0, thirst + 25.0)
+	survival_changed.emit()
 
 func save_survival() -> void:
 	var data := ConfigFile.new()
@@ -121,6 +126,7 @@ func set_virtual_move(value: Vector2) -> void:
 
 func take_damage(amount: float) -> void:
 	health = maxf(0.0, health - amount)
+	survival_changed.emit()
 
 func attack() -> void:
 	var from := camera.global_position
@@ -134,6 +140,10 @@ func attack() -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch and not event.pressed:
 		active_touch = -1
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		save_survival()
 
 func _ensure_input_actions() -> void:
 	var bindings := {
