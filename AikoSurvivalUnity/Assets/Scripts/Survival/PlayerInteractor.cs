@@ -18,7 +18,7 @@ namespace AikoSurvival {
    int multiplier=1;
    if(target.Type==ResourceType.Wood)multiplier=inventory.Count(CraftedItem.IronAxe)>0?3:(inventory.Count(CraftedItem.Axe)>0?2:1);
    if(target.Type==ResourceType.Stone||target.Type==ResourceType.Iron||target.Type==ResourceType.Crystal)multiplier=inventory.Count(CraftedItem.IronPickaxe)>0?3:(inventory.Count(CraftedItem.Pickaxe)>0?2:1);
-   int amount=target.Gather(multiplier);if(amount<=0)return false;
+   var progression=GetComponent<SurvivalProgression>();if(progression!=null)multiplier+=progression.ForagingBonus;\n   int amount=target.Gather(multiplier);if(amount<=0)return false;
    inventory.Add(target.Type,amount);
    var quests=GetComponent<SurvivalQuestTracker>();if(quests!=null)quests.RegisterGather(target.Type,amount);
    var progression=GetComponent<SurvivalProgression>();if(progression!=null)progression.AwardGatherXP(amount);
