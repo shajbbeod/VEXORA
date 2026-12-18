@@ -539,4 +539,4 @@ func _jump_player() -> void:
 
 func _update_status() -> void:
 	if status_label:
-		status_label.text = "Madera: %d  Piedra: %d  Bayas: %d  Agua: %d\nSalud: %d  Hambre: %d  Sed: %d" % [wood, stone_count, berries, water, int(player_ref.health), int(player_ref.hunger), int(player_ref.thirst)]
+		status_label.text = "Madera: %d  Piedra: %d  Bayas: %d  Agua: %d\\nHacha: %d usos  Pico: %d usos\\nSalud: %d  Hambre: %d  Sed: %d" % [wood, stone_count, berries, water, axe_durability, pickaxe_durability, int(player_ref.health), int(player_ref.hunger), int(player_ref.thirst)]
