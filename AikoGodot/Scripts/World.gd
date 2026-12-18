@@ -481,6 +481,20 @@ func _build_hud() -> void:
 	medkit_button.pressed.connect(_use_medkit)
 	layer.add_child(medkit_button)
 
+	var attack_upgrade_button := Button.new()
+	attack_upgrade_button.text = "MEJORAR ATAQUE"
+	attack_upgrade_button.position = Vector2(440,555)
+	attack_upgrade_button.size = Vector2(190,55)
+	attack_upgrade_button.pressed.connect(_upgrade_attack)
+	layer.add_child(attack_upgrade_button)
+
+	var health_upgrade_button := Button.new()
+	health_upgrade_button.text = "MEJORAR SALUD"
+	health_upgrade_button.position = Vector2(440,620)
+	health_upgrade_button.size = Vector2(190,55)
+	health_upgrade_button.pressed.connect(_upgrade_health)
+	layer.add_child(health_upgrade_button)
+
 	var craft_button := Button.new()
 	craft_button.text = "CREAR REFUGIO"
 	craft_button.position = Vector2(690,555)
@@ -505,6 +519,7 @@ func _save_inventory() -> void:
 	data.set_value("progress", "level", player_level)
 	data.set_value("progress", "skill_points", skill_points)
 	data.set_value("progress", "attack_power", player_ref.attack_power if player_ref else 35.0)
+	data.set_value("progress", "max_health", player_ref.max_health if player_ref else 100.0)
 	data.set_value("dungeon", "boss_defeated", dungeon_boss_defeated)
 	data.set_value("dungeon", "chest_claimed", dungeon_chest_claimed)
 	data.set_value("dungeon", "guards_spawned", dungeon_guards_spawned)
@@ -530,6 +545,8 @@ func _load_inventory() -> void:
 	player_level = int(data.get_value("progress", "level", 1))
 	skill_points = int(data.get_value("progress", "skill_points", 0))
 	player_ref.attack_power = float(data.get_value("progress", "attack_power", 35.0))
+	player_ref.max_health = float(data.get_value("progress", "max_health", 100.0))
+	player_ref.health = minf(player_ref.health, player_ref.max_health)
 	dungeon_boss_defeated = bool(data.get_value("dungeon", "boss_defeated", false))
 	dungeon_chest_claimed = bool(data.get_value("dungeon", "chest_claimed", false))
 	dungeon_guards_spawned = bool(data.get_value("dungeon", "guards_spawned", false))
@@ -537,6 +554,27 @@ func _load_inventory() -> void:
 	var saved_position = data.get_value("player", "position", Vector3.ZERO)
 	if saved_position is Vector3:
 		player_ref.position = saved_position
+
+func _upgrade_attack() -> void:
+	if skill_points <= 0:
+		status_label.text = "Necesitas un punto de habilidad para mejorar el ataque."
+		return
+	skill_points -= 1
+	player_ref.attack_power += 5.0
+	status_label.text = "Ataque mejorado: %.0f" % player_ref.attack_power
+	_save_inventory()
+	_update_status()
+
+func _upgrade_health() -> void:
+	if skill_points <= 0:
+		status_label.text = "Necesitas un punto de habilidad para mejorar la salud."
+		return
+	skill_points -= 1
+	player_ref.max_health += 20.0
+	player_ref.heal(20.0)
+	status_label.text = "Salud máxima mejorada: %.0f" % player_ref.max_health
+	_save_inventory()
+	_update_status()
 
 func _craft_axe() -> void:
 	if wood < 3 or stone_count < 2:
@@ -748,4 +786,4 @@ func _jump_player() -> void:
 
 func _update_status() -> void:
 	if status_label:
-		status_label.text = "Nivel: %d  XP: %d  Puntos: %d\\nMadera: %d  Piedra: %d  Bayas: %d  Agua: %d\\nHacha: %d usos  Pico: %d usos  Reliquias: %d\\nSalud: %d  Hambre: %d  Sed: %d" % [player_level, experience, skill_points, wood, stone_count, berries, water, axe_durability, pickaxe_durability, relics, int(player_ref.health), int(player_ref.hunger), int(player_ref.thirst)]
+		status_label.text = "Nivel: %d  XP: %d  Puntos: %d\\nAtaque: %.0f  Salud: %.0f/%.0f\\nMadera: %d  Piedra: %d  Bayas: %d  Agua: %d\\nHacha: %d usos  Pico: %d usos  Reliquias: %d\\nHambre: %d  Sed: %d" % [player_level, experience, skill_points, player_ref.attack_power, player_ref.health, player_ref.max_health, wood, stone_count, berries, water, axe_durability, pickaxe_durability, relics, int(player_ref.hunger), int(player_ref.thirst)]
