@@ -1,5 +1,7 @@
 extends CharacterBody3D
 
+signal defeated(enemy_type: String)
+
 var enemy_type := "stalker"
 var health := 90.0
 var attack_damage := 8.0
@@ -69,4 +71,5 @@ func _physics_process(delta: float) -> void:
 func take_damage(amount: float) -> void:
 	health -= amount
 	if health <= 0:
+		defeated.emit(enemy_type)
 		queue_free()
