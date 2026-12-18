@@ -86,24 +86,6 @@ func _build_player() -> void:
 	player_ref = player
 	add_child(player)
 
-func _build_hud() -> void:
-	var layer := CanvasLayer.new()
-	add_child(layer)
-	var panel := Label.new()
-	panel.text = "AIKO 3D   |   SUPERVIVENCIA\nExplora • Recolecta • Construye\nMueve el dedo por la pantalla para caminar"
-	panel.position = Vector2(22,18)
-	panel.add_theme_font_size_override("font_size",22)
-	panel.add_theme_color_override("font_color",Color(1,1,1))
-	layer.add_child(panel)
-	var health := ProgressBar.new()
-	health.name = "HealthBar"
-	health.min_value = 0
-	health.max_value = 100
-	health.value = 100
-	health.position = Vector2(22,112)
-	health.size = Vector2(220,20)
-	layer.add_child(health)
-
 func _build_resources() -> void:
 	for i in range(9):
 		_create_pickup(Vector3(randf_range(-28,28),0.55,randf_range(-28,28)), "wood")
