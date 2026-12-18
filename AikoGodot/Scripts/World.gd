@@ -25,6 +25,10 @@ var dungeon_boss_spawned := false
 var dungeon_boss_defeated := false
 var dungeon_chest_claimed := false
 var relics := 0
+var experience := 0
+var player_level := 1
+var skill_points := 0
+var dungeon_guards_spawned := false
 
 func _process(delta: float) -> void:
 	inventory_save_timer += delta
@@ -197,9 +201,13 @@ func _enter_dungeon(body: Node3D) -> void:
 	if dungeon_root == null:
 		_create_dungeon_room()
 	player_ref.global_position = Vector3(0, 1, 30)
-	if not dungeon_boss_spawned:
+	if not dungeon_guards_spawned:
+		dungeon_guards_spawned = true
+		_spawn_enemy("runner", Vector3(-5, 1, 22), "VigiaNorte")
+		_spawn_enemy("stalker", Vector3(5, 1, 29), "VigiaSur")
+	if not dungeon_boss_defeated and not dungeon_boss_spawned:
 		dungeon_boss_spawned = true
-		_spawn_enemy("boss", Vector3(0, 1, 35), "GuardianMazmorra")
+		_spawn_enemy("boss", Vector3(0, 1, 38), "GuardianMazmorra")
 	status_label.text = "MAZMORRA: derrota al guardián y reclama el cofre."
 
 func _create_dungeon_room() -> void:
@@ -212,6 +220,13 @@ func _create_dungeon_room() -> void:
 	_add_dungeon_block(Vector3(11.5, 2.0, 30), Vector3(1, 4, 28), Color(0.12, 0.12, 0.17))
 	_add_dungeon_block(Vector3(0, 2.0, 43.5), Vector3(24, 4, 1), Color(0.12, 0.12, 0.17))
 	_add_dungeon_block(Vector3(0, 4.2, 30), Vector3(24, 0.4, 28), Color(0.08, 0.08, 0.12))
+	_add_dungeon_block(Vector3(-7.5, 2.0, 24), Vector3(9, 3.5, 0.7), Color(0.19, 0.16, 0.24))
+	_add_dungeon_block(Vector3(7.5, 2.0, 24), Vector3(9, 3.5, 0.7), Color(0.19, 0.16, 0.24))
+	_add_dungeon_block(Vector3(-7.5, 2.0, 34), Vector3(9, 3.5, 0.7), Color(0.19, 0.16, 0.24))
+	_add_dungeon_block(Vector3(7.5, 2.0, 34), Vector3(9, 3.5, 0.7), Color(0.19, 0.16, 0.24))
+	_add_dungeon_crystal(Vector3(-8.5, 1.2, 20), Color(0.18, 0.55, 0.95))
+	_add_dungeon_crystal(Vector3(8.5, 1.2, 28), Color(0.55, 0.25, 0.95))
+	_add_dungeon_crystal(Vector3(-8.5, 1.2, 38), Color(0.18, 0.8, 0.65))
 	var exit_area := Area3D.new()
 	exit_area.position = Vector3(0, 1, 18.5)
 	var exit_shape := CollisionShape3D.new()
@@ -222,6 +237,20 @@ func _create_dungeon_room() -> void:
 	exit_area.body_entered.connect(_exit_dungeon)
 	dungeon_root.add_child(exit_area)
 	_create_dungeon_chest()
+
+
+func _add_dungeon_crystal(pos: Vector3, tint: Color) -> void:
+	var crystal := MeshInstance3D.new()
+	var mesh := PrismMesh.new()
+	mesh.size = Vector3(0.65, 2.2, 0.65)
+	crystal.mesh = mesh
+	crystal.position = pos
+	var material := StandardMaterial3D.new()
+	material.albedo_color = tint
+	material.emission_enabled = true
+	material.emission = tint * 0.8
+	crystal.material_override = material
+	dungeon_root.add_child(crystal)
 
 func _add_dungeon_block(pos: Vector3, dimensions: Vector3, tint: Color) -> void:
 	var block := StaticBody3D.new()
@@ -269,10 +298,26 @@ func _claim_dungeon_chest(body: Node3D) -> void:
 		return
 	dungeon_chest_claimed = true
 	relics += 1
-	wood += 5
-	stone_count += 5
-	medkits += 1
-	status_label.text = "¡Reliquia antigua obtenida! Recompensas añadidas."
+	var roll := randi_range(1, 100)
+	var rarity := "COMÚN"
+	if roll <= 55:
+		wood += 8
+		stone_count += 5
+	elif roll <= 85:
+		rarity = "RARO"
+		medkits += 2
+		water += 3
+	elif roll <= 97:
+		rarity = "ÉPICO"
+		medkits += 4
+		wood += 12
+		stone_count += 12
+	else:
+		rarity = "LEGENDARIO"
+		relics += 2
+		medkits += 5
+		player_ref.attack_power += 5.0
+	status_label.text = "¡COFRE %s! Reliquia y botín obtenidos." % rarity
 	_save_inventory()
 	_update_status()
 
@@ -308,8 +353,26 @@ func _on_enemy_defeated(kind: String) -> void:
 			stone_count += 8
 			medkits += 2
 		_: berries += 1
+	var xp_reward := 25
+	match kind:
+		"runner": xp_reward = 20
+		"brute": xp_reward = 45
+		"boss": xp_reward = 200
+	_grant_experience(xp_reward)
 	_save_inventory()
 	_update_status()
+
+func _grant_experience(amount: int) -> void:
+	experience += amount
+	var required := player_level * 100
+	while experience >= required:
+		experience -= required
+		player_level += 1
+		skill_points += 1
+		player_ref.attack_power += 3.0
+		player_ref.heal(15.0)
+		required = player_level * 100
+		status_label.text = "¡NIVEL %d! Ataque mejorado y +1 punto de habilidad." % player_level
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
@@ -438,6 +501,13 @@ func _save_inventory() -> void:
 	data.set_value("inventory", "axe_durability", axe_durability)
 	data.set_value("inventory", "pickaxe_durability", pickaxe_durability)
 	data.set_value("inventory", "relics", relics)
+	data.set_value("progress", "experience", experience)
+	data.set_value("progress", "level", player_level)
+	data.set_value("progress", "skill_points", skill_points)
+	data.set_value("progress", "attack_power", player_ref.attack_power if player_ref else 35.0)
+	data.set_value("dungeon", "boss_defeated", dungeon_boss_defeated)
+	data.set_value("dungeon", "chest_claimed", dungeon_chest_claimed)
+	data.set_value("dungeon", "guards_spawned", dungeon_guards_spawned)
 	if player_ref:
 		data.set_value("player", "position", player_ref.global_position)
 	data.save("user://aiko_inventory.cfg")
@@ -456,6 +526,14 @@ func _load_inventory() -> void:
 	axe_durability = int(data.get_value("inventory", "axe_durability", 0))
 	pickaxe_durability = int(data.get_value("inventory", "pickaxe_durability", 0))
 	relics = int(data.get_value("inventory", "relics", 0))
+	experience = int(data.get_value("progress", "experience", 0))
+	player_level = int(data.get_value("progress", "level", 1))
+	skill_points = int(data.get_value("progress", "skill_points", 0))
+	player_ref.attack_power = float(data.get_value("progress", "attack_power", 35.0))
+	dungeon_boss_defeated = bool(data.get_value("dungeon", "boss_defeated", false))
+	dungeon_chest_claimed = bool(data.get_value("dungeon", "chest_claimed", false))
+	dungeon_guards_spawned = bool(data.get_value("dungeon", "guards_spawned", false))
+	dungeon_boss_spawned = dungeon_boss_defeated
 	var saved_position = data.get_value("player", "position", Vector3.ZERO)
 	if saved_position is Vector3:
 		player_ref.position = saved_position
@@ -670,4 +748,4 @@ func _jump_player() -> void:
 
 func _update_status() -> void:
 	if status_label:
-		status_label.text = "Madera: %d  Piedra: %d  Bayas: %d  Agua: %d\\nHacha: %d usos  Pico: %d usos  Reliquias: %d\\nSalud: %d  Hambre: %d  Sed: %d" % [wood, stone_count, berries, water, axe_durability, pickaxe_durability, relics, int(player_ref.health), int(player_ref.hunger), int(player_ref.thirst)]
+		status_label.text = "Nivel: %d  XP: %d  Puntos: %d\\nMadera: %d  Piedra: %d  Bayas: %d  Agua: %d\\nHacha: %d usos  Pico: %d usos  Reliquias: %d\\nSalud: %d  Hambre: %d  Sed: %d" % [player_level, experience, skill_points, wood, stone_count, berries, water, axe_durability, pickaxe_durability, relics, int(player_ref.health), int(player_ref.hunger), int(player_ref.thirst)]
