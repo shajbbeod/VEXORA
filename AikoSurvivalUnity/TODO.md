@@ -99,7 +99,7 @@
 - [x] Añadir tres alijos antiguos en puntos separados del mundo; cada uno entrega 2 cristales y su recogida queda guardada con un ID persistente (prototipo visual; pendiente probar accesibilidad, colisiones y guardado en Unity/Android).
 - [x] Añadir eventos diarios rotativos: anomalía cristalina con cristales raros y manantial silvestre con bayas; cada evento aparece en una zona marcada y sus recursos usan IDs persistentes por día (código añadido; pendiente validar ciclo, HUD, accesibilidad y guardado en Unity/Android).
 - [x] Añadir progresión persistente de supervivencia: experiencia por recolectar, fabricar y derrotar enemigos; niveles hasta 50, barra de EXP y recompensas por nivel (madera, piedra, curación y cristal adicional cada cinco niveles; código añadido, pendiente de probar balance y guardado en Unity/Android).
-- [ ] Misiones, progresión y eventos dinámicos adicionales.
+- [x] Añadir árbol de habilidades con puntos por nivel: combate (+8% daño por rango), recolección (+1 unidad de recurso cada dos rangos) y resistencia (+10 de energía máxima por rango); rangos y puntos guardados localmente (código añadido, pendiente probar interfaz, persistencia y balance en Unity/Android).\n- [ ] Misiones y eventos dinámicos adicionales.
 - [ ] Audio, opciones gráficas, tutorial y pausa.
 - [ ] Guardado robusto y optimización para distintos Android.
 
