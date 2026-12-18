@@ -171,7 +171,16 @@ func _spawn_enemy(kind: String, spawn_position: Vector3, enemy_name: String) -> 
 	enemy.enemy_type = kind
 	enemy.position = spawn_position
 	enemy.target = player_ref
+	enemy.defeated.connect(_on_enemy_defeated)
 	add_child(enemy)
+
+func _on_enemy_defeated(kind: String) -> void:
+	match kind:
+		"runner": wood += 2
+		"brute": stone_count += 3
+		_: berries += 1
+	_save_inventory()
+	_update_status()
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
