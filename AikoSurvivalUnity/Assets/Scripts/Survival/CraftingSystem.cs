@@ -12,7 +12,10 @@ namespace AikoSurvival {
    int[] costs=Costs(recipes[selected]);
    for(int i=0;i<types.Length;i++)if(inventory.Count(types[i])<costs[i])return false;
    for(int i=0;i<types.Length;i++)if(costs[i]>0&&!inventory.Spend(types[i],costs[i]))return false;
-   inventory.AddCrafted(recipes[selected]);var quests=GetComponent<SurvivalQuestTracker>();if(quests!=null)quests.RegisterCraft();if(save!=null)save.Save();return true;
+   inventory.AddCrafted(recipes[selected]);
+   var quests=GetComponent<SurvivalQuestTracker>();if(quests!=null)quests.RegisterCraft();
+   var progression=GetComponent<SurvivalProgression>();if(progression!=null)progression.AwardCraftXP();
+   if(save!=null)save.Save();return true;
   }
   public string RecipeDescription(CraftedItem item){int[] c=Costs(item);return Name(item)+" — Madera "+c[0]+", piedra "+c[1]+", fibra "+c[2]+", hierro "+c[3]+", cristal "+c[4];}
   private int[] Costs(CraftedItem item){switch(item){
