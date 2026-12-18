@@ -8,6 +8,8 @@ var touch_origin := Vector2.ZERO
 var touch_position := Vector2.ZERO
 var active_touch := -1
 var health := 100.0
+var virtual_move := Vector2.ZERO
+var stamina := 100.0
 
 func _ready() -> void:
 	_ensure_input_actions()
@@ -55,6 +57,8 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= 9.8 * delta
 	var input := Vector2.ZERO
 	input = Input.get_vector("move_left","move_right","move_forward","move_back")
+	if virtual_move.length() > 0.08:
+		input = virtual_move
 	if active_touch != -1:
 		var drag := (touch_position - touch_origin) / 65.0
 		input = Vector2(clampf(drag.x,-1,1),clampf(drag.y,-1,1))
@@ -69,6 +73,21 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("ui_accept") and is_on_floor():
 		velocity.y = JUMP_VELOCITY
 	move_and_slide()
+
+func set_virtual_move(value: Vector2) -> void:
+	virtual_move = value.limit_length(1.0)
+
+func take_damage(amount: float) -> void:
+	health = maxf(0.0, health - amount)
+
+func attack() -> void:
+	var from := camera.global_position
+	var to := from + (-camera.global_transform.basis.z * 4.0)
+	var query := PhysicsRayQueryParameters3D.create(from, to)
+	query.exclude = [get_rid()]
+	var result := get_world_3d().direct_space_state.intersect_ray(query)
+	if result and result.collider and result.collider.is_in_group("enemies"):
+		result.collider.take_damage(35.0)
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
