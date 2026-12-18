@@ -7,7 +7,8 @@ Rama: `aiko-godot-android`.
 - Mundo 3D generado por código con terreno, árboles y rocas.
 - Personaje provisional en tercera persona y cámara.
 - Joystick virtual, botones táctiles de salto y ataque.
-- Enemigo básico que persigue al jugador y ataca a corta distancia.
+- Tres arquetipos de enemigo: acechador equilibrado, corredor rápido y coloso resistente con golpes más fuertes.
+- Hacha y pico aumentan la recolección de madera y piedra, con 20 usos de durabilidad por herramienta fabricada.
 - Recolección de madera, piedra, bayas y agua.
 - Inventario de cantidades en la interfaz.
 - Hambre y sed disminuyen con el tiempo; al agotarse, la salud empieza a bajar.
@@ -27,7 +28,7 @@ Rama: `aiko-godot-android`.
 - `Scripts/VirtualJoystick.gd`: joystick táctil.
 
 ## Próximas tareas
-- Dar funciones de recolección mejoradas a las herramientas y añadir más recetas.
+- Añadir efectos visuales, animaciones y recompensas de enemigos; probar y equilibrar los arquetipos.
 - Añadir cámara táctil, recetas, herramientas y piezas de construcción modulares.
 - Mejorar IA, variedad de enemigos y jefes.
 - Crear mazmorra funcional y progresión.
