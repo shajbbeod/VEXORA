@@ -6,10 +6,12 @@ const SPEED := 6.0
 const JUMP_VELOCITY := 5.0
 var camera_pivot: Node3D
 var camera: Camera3D
-var touch_origin := Vector2.ZERO
-var touch_position := Vector2.ZERO
-var active_touch := -1
+var look_touch_index := -1
+var look_last_position := Vector2.ZERO
+var camera_sensitivity := 0.006
+var camera_pitch := -0.28
 var health := 100.0
+var max_health := 100.0
 var attack_power := 35.0
 var virtual_move := Vector2.ZERO
 var stamina := 100.0
@@ -27,7 +29,7 @@ func _ready() -> void:
 	add_child(camera_pivot)
 	camera = Camera3D.new()
 	camera.position = Vector3(0,3.2,7.5)
-	camera.rotation_degrees.x = -16
+	camera_pivot.rotation.x = camera_pitch
 	camera.current = true
 	camera_pivot.add_child(camera)
 
@@ -71,11 +73,11 @@ func _physics_process(delta: float) -> void:
 	input = Input.get_vector("move_left","move_right","move_forward","move_back")
 	if virtual_move.length() > 0.08:
 		input = virtual_move
-	if active_touch != -1:
-		var drag := (touch_position - touch_origin) / 65.0
-		input = Vector2(clampf(drag.x,-1,1),clampf(drag.y,-1,1))
 	if input.length() > 0.08:
-		var direction := Vector3(input.x,0,input.y).normalized()
+		var camera_basis := camera_pivot.global_transform.basis
+		var direction := (camera_basis.x * input.x + camera_basis.z * input.y)
+		direction.y = 0.0
+		direction = direction.normalized()
 		velocity.x = direction.x * SPEED
 		velocity.z = direction.z * SPEED
 		rotation.y = lerp_angle(rotation.y, atan2(-direction.x,-direction.z), delta * 9.0)
@@ -111,6 +113,7 @@ func drink_water() -> void:
 func save_survival() -> void:
 	var data := ConfigFile.new()
 	data.set_value("survival","health",health)
+	data.set_value("survival","max_health",max_health)
 	data.set_value("survival","hunger",hunger)
 	data.set_value("survival","thirst",thirst)
 	data.save("user://aiko_survival.cfg")
@@ -119,6 +122,7 @@ func load_survival() -> void:
 	var data := ConfigFile.new()
 	if data.load("user://aiko_survival.cfg") == OK:
 		health = float(data.get_value("survival","health",100.0))
+		max_health = float(data.get_value("survival","max_health",100.0))
 		hunger = float(data.get_value("survival","hunger",100.0))
 		thirst = float(data.get_value("survival","thirst",100.0))
 
@@ -126,7 +130,7 @@ func set_virtual_move(value: Vector2) -> void:
 	virtual_move = value.limit_length(1.0)
 
 func heal(amount: float) -> void:
-	health = minf(100.0, health + amount)
+	health = minf(max_health, health + amount)
 	survival_changed.emit()
 
 func take_damage(amount: float) -> void:
@@ -142,9 +146,22 @@ func attack() -> void:
 	if result and result.collider and result.collider.is_in_group("enemies"):
 		result.collider.take_damage(attack_power)
 
-func _input(event: InputEvent) -> void:
-	if event is InputEventScreenTouch and not event.pressed:
-		active_touch = -1
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		if event.pressed and event.position.x > get_viewport().get_visible_rect().size.x * 0.48 and look_touch_index == -1:
+			look_touch_index = event.index
+			look_last_position = event.position
+		elif not event.pressed and event.index == look_touch_index:
+			look_touch_index = -1
+	elif event is InputEventScreenDrag and event.index == look_touch_index:
+		_rotate_camera(event.relative)
+	elif event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+		_rotate_camera(event.relative)
+
+func _rotate_camera(delta: Vector2) -> void:
+	camera_pivot.rotation.y -= delta.x * camera_sensitivity
+	camera_pitch = clampf(camera_pitch - delta.y * camera_sensitivity, -0.85, 0.18)
+	camera_pivot.rotation.x = camera_pitch
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
