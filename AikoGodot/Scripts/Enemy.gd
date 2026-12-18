@@ -23,6 +23,11 @@ func _ready() -> void:
 			move_speed = 1.9
 			attack_damage = 15.0
 			attack_interval = 2.0
+		"boss":
+			health = 450.0
+			move_speed = 2.3
+			attack_damage = 12.0
+			attack_interval = 1.4
 		_:
 			health = 90.0
 			move_speed = 2.8
@@ -34,8 +39,10 @@ func _ready() -> void:
 	mesh.height = 1.9
 	visual.mesh = mesh
 	visual.position.y = 0.95
+	if enemy_type == "boss":
+		visual.scale = Vector3(2.0, 2.0, 2.0)
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.78,0.25,0.18) if enemy_type == "runner" else (Color(0.22,0.20,0.24) if enemy_type == "brute" else Color(0.28,0.12,0.42))
+	mat.albedo_color = Color(0.78,0.25,0.18) if enemy_type == "runner" else (Color(0.22,0.20,0.24) if enemy_type == "brute" else (Color(0.72,0.08,0.16) if enemy_type == "boss" else Color(0.28,0.12,0.42)))
 	visual.material_override = mat
 	add_child(visual)
 	var shape := CollisionShape3D.new()
