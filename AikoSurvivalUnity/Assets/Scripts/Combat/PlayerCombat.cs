@@ -33,7 +33,7 @@ namespace AikoSurvival {
    float staminaCost=currentWeapon==Weapon.CrystalBlade?18f:currentWeapon==Weapon.Sword?12f:8f;
    if(vitals!=null&&!vitals.TrySpendStamina(staminaCost))return false;
    nextAttack=Time.time+attackCooldown;
-   float damage=currentWeapon==Weapon.CrystalBlade?78f:currentWeapon==Weapon.Sword?43f:24f;
+   float damage=currentWeapon==Weapon.CrystalBlade?78f:currentWeapon==Weapon.Sword?43f:24f;\n   var progression=GetComponent<SurvivalProgression>();if(progression!=null)damage*=progression.DamageMultiplier;
    Vector3 forward=transform.forward;forward.y=0f;
    var enemies=FindObjectsOfType<EnemyHealth>();
    foreach(var enemy in enemies){
