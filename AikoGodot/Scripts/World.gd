@@ -87,6 +87,7 @@ func _build_player() -> void:
 	player.position = Vector3(0,1,0)
 	player_ref = player
 	add_child(player)
+	player_ref.survival_changed.connect(_update_status)
 
 func _build_resources() -> void:
 	for i in range(9):
