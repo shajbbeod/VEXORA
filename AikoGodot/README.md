@@ -13,6 +13,9 @@ Rama: `aiko-godot-android`.
 - Hambre y sed disminuyen con el tiempo; al agotarse, la salud empieza a bajar.
 - Botones para consumir bayas y agua.
 - Fabricación de un refugio sencillo por 4 maderas y 3 piedras.
+- Construcción modular: cimientos, paredes, puertas abiertas, ventanas y techos.
+- Selector de piezas, rotación en pasos de 90 grados, colocación alineada a una cuadrícula y demolición cercana con devolución parcial de materiales.
+- Guardado y restauración local de las piezas modulares construidas.
 - Guardado local periódico de salud, hambre y sed mediante ConfigFile.
 
 ## Archivos
@@ -23,7 +26,7 @@ Rama: `aiko-godot-android`.
 - `Scripts/VirtualJoystick.gd`: joystick táctil.
 
 ## Próximas tareas
-- Guardar inventario, construcciones y posición del jugador.
+- Guardar inventario y posición del jugador; el guardado actual de piezas modulares ya está implementado.
 - Añadir cámara táctil, recetas, herramientas y piezas de construcción modulares.
 - Mejorar IA, variedad de enemigos y jefes.
 - Crear mazmorra funcional y progresión.
