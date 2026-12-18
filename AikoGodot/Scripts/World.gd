@@ -12,6 +12,8 @@ var water := 0
 var medkits := 0
 var axes := 0
 var pickaxes := 0
+var axe_durability := 0
+var pickaxe_durability := 0
 var build_types := ["CIMIENTO", "PARED", "PUERTA", "VENTANA", "TECHO"]
 var build_index := 0
 var build_rotation := 0
@@ -143,9 +145,15 @@ func _on_pickup(body: Node3D, pickup: Area3D) -> void:
 		return
 	var kind: String = pickup.get_meta("kind")
 	match kind:
-		"wood": wood += 1
+		"wood":
+			wood += 2 if axe_durability > 0 else 1
+			if axe_durability > 0:
+				axe_durability -= 1
 		"berry": berries += 1
-		"stone": stone_count += 1
+		"stone":
+			stone_count += 2 if pickaxe_durability > 0 else 1
+			if pickaxe_durability > 0:
+				pickaxe_durability -= 1
 		"water": water += 1
 	pickup.queue_free()
 	_save_inventory()
@@ -283,6 +291,8 @@ func _save_inventory() -> void:
 	data.set_value("inventory", "medkits", medkits)
 	data.set_value("inventory", "axes", axes)
 	data.set_value("inventory", "pickaxes", pickaxes)
+	data.set_value("inventory", "axe_durability", axe_durability)
+	data.set_value("inventory", "pickaxe_durability", pickaxe_durability)
 	if player_ref:
 		data.set_value("player", "position", player_ref.global_position)
 	data.save("user://aiko_inventory.cfg")
@@ -298,6 +308,8 @@ func _load_inventory() -> void:
 	medkits = int(data.get_value("inventory", "medkits", 0))
 	axes = int(data.get_value("inventory", "axes", 0))
 	pickaxes = int(data.get_value("inventory", "pickaxes", 0))
+	axe_durability = int(data.get_value("inventory", "axe_durability", 0))
+	pickaxe_durability = int(data.get_value("inventory", "pickaxe_durability", 0))
 	var saved_position = data.get_value("player", "position", Vector3.ZERO)
 	if saved_position is Vector3:
 		player_ref.position = saved_position
@@ -309,6 +321,7 @@ func _craft_axe() -> void:
 	wood -= 3
 	stone_count -= 2
 	axes += 1
+	axe_durability += 20
 	_save_inventory()
 	_update_status()
 
@@ -319,6 +332,7 @@ func _craft_pickaxe() -> void:
 	wood -= 2
 	stone_count -= 3
 	pickaxes += 1
+	pickaxe_durability += 20
 	_save_inventory()
 	_update_status()
 
