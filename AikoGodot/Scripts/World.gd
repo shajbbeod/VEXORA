@@ -19,6 +19,12 @@ var build_index := 0
 var build_rotation := 0
 var built_pieces: Array[Dictionary] = []
 var inventory_save_timer := 0.0
+var dungeon_root: Node3D
+var dungeon_active := false
+var dungeon_boss_spawned := false
+var dungeon_boss_defeated := false
+var dungeon_chest_claimed := false
+var relics := 0
 
 func _process(delta: float) -> void:
 	inventory_save_timer += delta
@@ -34,6 +40,7 @@ func _ready() -> void:
 	_build_enemy()
 	_build_hud()
 	_load_buildings()
+	_build_dungeon_entrance()
 
 func _build_environment() -> void:
 	var ground := StaticBody3D.new()
@@ -159,6 +166,123 @@ func _on_pickup(body: Node3D, pickup: Area3D) -> void:
 	_save_inventory()
 	_update_status()
 
+
+func _build_dungeon_entrance() -> void:
+	var portal := Area3D.new()
+	portal.name = "PortalMazmorra"
+	portal.position = Vector3(0, 1.0, -18)
+	var visual := MeshInstance3D.new()
+	var ring := TorusMesh.new()
+	ring.inner_radius = 1.1
+	ring.outer_radius = 1.45
+	visual.mesh = ring
+	var glow := StandardMaterial3D.new()
+	glow.albedo_color = Color(0.18, 0.55, 0.95)
+	glow.emission_enabled = true
+	glow.emission = Color(0.08, 0.3, 0.9)
+	visual.material_override = glow
+	portal.add_child(visual)
+	var collision := CollisionShape3D.new()
+	var shape := SphereShape3D.new()
+	shape.radius = 2.0
+	collision.shape = shape
+	portal.add_child(collision)
+	portal.body_entered.connect(_enter_dungeon)
+	add_child(portal)
+
+func _enter_dungeon(body: Node3D) -> void:
+	if body != player_ref or dungeon_active:
+		return
+	dungeon_active = true
+	if dungeon_root == null:
+		_create_dungeon_room()
+	player_ref.global_position = Vector3(0, 1, 30)
+	if not dungeon_boss_spawned:
+		dungeon_boss_spawned = true
+		_spawn_enemy("boss", Vector3(0, 1, 35), "GuardianMazmorra")
+	status_label.text = "MAZMORRA: derrota al guardián y reclama el cofre."
+
+func _create_dungeon_room() -> void:
+	dungeon_root = Node3D.new()
+	dungeon_root.name = "Mazmorra"
+	add_child(dungeon_root)
+	_add_dungeon_block(Vector3(0, -0.35, 30), Vector3(24, 0.7, 28), Color(0.16, 0.16, 0.2))
+	_add_dungeon_block(Vector3(0, 2.0, 16.5), Vector3(24, 4, 1), Color(0.12, 0.12, 0.17))
+	_add_dungeon_block(Vector3(-11.5, 2.0, 30), Vector3(1, 4, 28), Color(0.12, 0.12, 0.17))
+	_add_dungeon_block(Vector3(11.5, 2.0, 30), Vector3(1, 4, 28), Color(0.12, 0.12, 0.17))
+	_add_dungeon_block(Vector3(0, 2.0, 43.5), Vector3(24, 4, 1), Color(0.12, 0.12, 0.17))
+	_add_dungeon_block(Vector3(0, 4.2, 30), Vector3(24, 0.4, 28), Color(0.08, 0.08, 0.12))
+	var exit_area := Area3D.new()
+	exit_area.position = Vector3(0, 1, 18.5)
+	var exit_shape := CollisionShape3D.new()
+	var exit_sphere := SphereShape3D.new()
+	exit_sphere.radius = 1.8
+	exit_shape.shape = exit_sphere
+	exit_area.add_child(exit_shape)
+	exit_area.body_entered.connect(_exit_dungeon)
+	dungeon_root.add_child(exit_area)
+	_create_dungeon_chest()
+
+func _add_dungeon_block(pos: Vector3, dimensions: Vector3, tint: Color) -> void:
+	var block := StaticBody3D.new()
+	block.position = pos
+	dungeon_root.add_child(block)
+	var mesh := MeshInstance3D.new()
+	var cube := BoxMesh.new()
+	cube.size = dimensions
+	mesh.mesh = cube
+	var material := StandardMaterial3D.new()
+	material.albedo_color = tint
+	mesh.material_override = material
+	block.add_child(mesh)
+	var collision := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = dimensions
+	collision.shape = box
+	block.add_child(collision)
+
+func _create_dungeon_chest() -> void:
+	var chest := Area3D.new()
+	chest.name = "CofreRecompensa"
+	chest.position = Vector3(0, 0.8, 40)
+	var mesh := MeshInstance3D.new()
+	var box_mesh := BoxMesh.new()
+	box_mesh.size = Vector3(1.5, 1.0, 1.0)
+	mesh.mesh = box_mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.75, 0.48, 0.12)
+	mesh.material_override = material
+	chest.add_child(mesh)
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(2.0, 2.0, 2.0)
+	collision.shape = shape
+	chest.add_child(collision)
+	chest.body_entered.connect(_claim_dungeon_chest)
+	dungeon_root.add_child(chest)
+
+func _claim_dungeon_chest(body: Node3D) -> void:
+	if body != player_ref or dungeon_chest_claimed:
+		return
+	if not dungeon_boss_defeated:
+		status_label.text = "El cofre está sellado. Derrota primero al guardián."
+		return
+	dungeon_chest_claimed = true
+	relics += 1
+	wood += 5
+	stone_count += 5
+	medkits += 1
+	status_label.text = "¡Reliquia antigua obtenida! Recompensas añadidas."
+	_save_inventory()
+	_update_status()
+
+func _exit_dungeon(body: Node3D) -> void:
+	if body != player_ref:
+		return
+	dungeon_active = false
+	player_ref.global_position = Vector3(0, 1, -14)
+	status_label.text = "Has salido de la mazmorra."
+
 func _build_enemy() -> void:
 	_spawn_enemy("stalker", Vector3(12,1,-12), "Sombra")
 	_spawn_enemy("runner", Vector3(-18,1,-10), "Acechador")
@@ -178,6 +302,11 @@ func _on_enemy_defeated(kind: String) -> void:
 	match kind:
 		"runner": wood += 2
 		"brute": stone_count += 3
+		"boss":
+			dungeon_boss_defeated = true
+			wood += 8
+			stone_count += 8
+			medkits += 2
 		_: berries += 1
 	_save_inventory()
 	_update_status()
@@ -308,6 +437,7 @@ func _save_inventory() -> void:
 	data.set_value("inventory", "pickaxes", pickaxes)
 	data.set_value("inventory", "axe_durability", axe_durability)
 	data.set_value("inventory", "pickaxe_durability", pickaxe_durability)
+	data.set_value("inventory", "relics", relics)
 	if player_ref:
 		data.set_value("player", "position", player_ref.global_position)
 	data.save("user://aiko_inventory.cfg")
@@ -325,6 +455,7 @@ func _load_inventory() -> void:
 	pickaxes = int(data.get_value("inventory", "pickaxes", 0))
 	axe_durability = int(data.get_value("inventory", "axe_durability", 0))
 	pickaxe_durability = int(data.get_value("inventory", "pickaxe_durability", 0))
+	relics = int(data.get_value("inventory", "relics", 0))
 	var saved_position = data.get_value("player", "position", Vector3.ZERO)
 	if saved_position is Vector3:
 		player_ref.position = saved_position
@@ -539,4 +670,4 @@ func _jump_player() -> void:
 
 func _update_status() -> void:
 	if status_label:
-		status_label.text = "Madera: %d  Piedra: %d  Bayas: %d  Agua: %d\\nHacha: %d usos  Pico: %d usos\\nSalud: %d  Hambre: %d  Sed: %d" % [wood, stone_count, berries, water, axe_durability, pickaxe_durability, int(player_ref.health), int(player_ref.hunger), int(player_ref.thirst)]
+		status_label.text = "Madera: %d  Piedra: %d  Bayas: %d  Agua: %d\\nHacha: %d usos  Pico: %d usos  Reliquias: %d\\nSalud: %d  Hambre: %d  Sed: %d" % [wood, stone_count, berries, water, axe_durability, pickaxe_durability, relics, int(player_ref.health), int(player_ref.hunger), int(player_ref.thirst)]
