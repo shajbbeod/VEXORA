@@ -160,10 +160,16 @@ func _on_pickup(body: Node3D, pickup: Area3D) -> void:
 	_update_status()
 
 func _build_enemy() -> void:
+	_spawn_enemy("stalker", Vector3(12,1,-12), "Sombra")
+	_spawn_enemy("runner", Vector3(-18,1,-10), "Acechador")
+	_spawn_enemy("brute", Vector3(22,1,18), "Coloso")
+
+func _spawn_enemy(kind: String, spawn_position: Vector3, enemy_name: String) -> void:
 	var enemy := CharacterBody3D.new()
-	enemy.name = "Sombra"
+	enemy.name = enemy_name
 	enemy.set_script(ENEMY_SCRIPT)
-	enemy.position = Vector3(12,1,-12)
+	enemy.enemy_type = kind
+	enemy.position = spawn_position
 	enemy.target = player_ref
 	add_child(enemy)
 
