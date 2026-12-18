@@ -97,6 +97,7 @@
 - [x] Añadir objetivos iniciales persistentes: recolectar madera/piedra, fabricar una herramienta y derrotar un enemigo; mostrar progreso y entregar pequeñas recompensas (código añadido; pendiente probar guardado y UI en Unity/Android).
 - [x] Ampliar la cadena de objetivos con exploración de la cueva y recolección de 3 cristales; el progreso de cristales también se guarda entre sesiones (código añadido; pendiente validar acceso físico a la cueva y persistencia en Unity/Android).
 - [x] Añadir tres alijos antiguos en puntos separados del mundo; cada uno entrega 2 cristales y su recogida queda guardada con un ID persistente (prototipo visual; pendiente probar accesibilidad, colisiones y guardado en Unity/Android).
+- [x] Añadir eventos diarios rotativos: anomalía cristalina con cristales raros y manantial silvestre con bayas; cada evento aparece en una zona marcada y sus recursos usan IDs persistentes por día (código añadido; pendiente validar ciclo, HUD, accesibilidad y guardado en Unity/Android).
 - [ ] Misiones, progresión y eventos dinámicos adicionales.
 - [ ] Audio, opciones gráficas, tutorial y pausa.
 - [ ] Guardado robusto y optimización para distintos Android.
