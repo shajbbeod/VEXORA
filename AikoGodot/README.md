@@ -7,7 +7,9 @@ Rama: `aiko-godot-android`.
 - Mundo 3D generado por código con terreno, árboles y rocas.
 - Personaje provisional en tercera persona y cámara.
 - Joystick virtual, botones táctiles de salto y ataque.
-- Tres arquetipos de enemigo: acechador equilibrado, corredor rápido y coloso resistente con golpes más fuertes.
+- Cuatro arquetipos de enemigo: acechador equilibrado, corredor rápido, coloso resistente y guardián de mazmorra.
+- Primera mazmorra: portal de entrada, sala cerrada, salida, guardián de 450 puntos de salud y cofre bloqueado hasta derrotarlo.
+- Recompensas del guardián y reliquia coleccionable persistente en el inventario.
 - Hacha y pico aumentan la recolección de madera y piedra, con 20 usos de durabilidad por herramienta fabricada.
 - Recolección de madera, piedra, bayas y agua.
 - Inventario de cantidades en la interfaz.
@@ -31,7 +33,7 @@ Rama: `aiko-godot-android`.
 - Añadir efectos visuales, animaciones y recompensas de enemigos; probar y equilibrar los arquetipos.
 - Añadir cámara táctil, recetas, herramientas y piezas de construcción modulares.
 - Mejorar IA, variedad de enemigos y jefes.
-- Crear mazmorra funcional y progresión.
+- Ampliar la mazmorra con varias salas, trampas no gráficas, más tipos de botín y progreso persistente del jefe/cofre.
 - Reemplazar el modelo provisional por Aiko anime con animaciones.
 - Configurar exportación Android y producir un APK después de validar el proyecto.
 
