@@ -7,6 +7,8 @@ Rama: `aiko-godot-android`.
 - Mundo 3D generado por código con terreno, árboles y rocas.
 - Personaje provisional en tercera persona y cámara.
 - Joystick virtual, botones táctiles de salto y ataque.
+- Cámara de tercera persona orientable arrastrando el dedo por la zona derecha libre de la pantalla; movimiento relativo a la orientación de cámara.
+- Puntos de habilidad gastables para mejorar el daño (+5) o la salud máxima (+20); las mejoras se guardan.
 - Cuatro arquetipos de enemigo: acechador equilibrado, corredor rápido, coloso resistente y guardián de mazmorra.
 - Mazmorra ampliada con tres sectores conectados, muros interiores, cristales luminosos, guardianes secundarios, guardián principal y salida.
 - Progresión de experiencia y niveles: derrotar enemigos concede XP; cada nivel aumenta el daño de Aiko, recupera parte de su salud y concede un punto de habilidad.
@@ -36,7 +38,7 @@ Rama: `aiko-godot-android`.
 - Añadir cámara táctil, recetas, herramientas y piezas de construcción modulares.
 - Mejorar IA, variedad de enemigos y jefes.
 - Añadir un menú para gastar puntos de habilidad, más mazmorras y desafíos de dificultad creciente.
-- Reemplazar el modelo provisional por Aiko anime con animaciones.
+- Reemplazar el modelo provisional por Aiko anime con animaciones y probar la cámara táctil en un dispositivo Android.
 - Configurar exportación Android y producir un APK después de validar el proyecto.
 
 ## Validación
