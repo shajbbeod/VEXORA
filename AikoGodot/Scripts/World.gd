@@ -9,6 +9,9 @@ var wood := 0
 var berries := 0
 var stone_count := 0
 var water := 0
+var medkits := 0
+var axes := 0
+var pickaxes := 0
 var build_types := ["CIMIENTO", "PARED", "PUERTA", "VENTANA", "TECHO"]
 var build_index := 0
 var build_rotation := 0
@@ -17,6 +20,7 @@ var built_pieces: Array[Dictionary] = []
 func _ready() -> void:
 	_build_environment()
 	_build_player()
+	_load_inventory()
 	_build_resources()
 	_build_enemy()
 	_build_hud()
@@ -137,6 +141,7 @@ func _on_pickup(body: Node3D, pickup: Area3D) -> void:
 		"stone": stone_count += 1
 		"water": water += 1
 	pickup.queue_free()
+	_save_inventory()
 	_update_status()
 
 func _build_enemy() -> void:
@@ -226,6 +231,27 @@ func _build_hud() -> void:
 	demolish_button.pressed.connect(_demolish_nearest)
 	layer.add_child(demolish_button)
 
+	var axe_button := Button.new()
+	axe_button.text = "FABRICAR HACHA"
+	axe_button.position = Vector2(650,420)
+	axe_button.size = Vector2(170,55)
+	axe_button.pressed.connect(_craft_axe)
+	layer.add_child(axe_button)
+
+	var pickaxe_button := Button.new()
+	pickaxe_button.text = "FABRICAR PICO"
+	pickaxe_button.position = Vector2(830,420)
+	pickaxe_button.size = Vector2(160,55)
+	pickaxe_button.pressed.connect(_craft_pickaxe)
+	layer.add_child(pickaxe_button)
+
+	var medkit_button := Button.new()
+	medkit_button.text = "BOTIQUÍN"
+	medkit_button.position = Vector2(1000,420)
+	medkit_button.size = Vector2(140,55)
+	medkit_button.pressed.connect(_use_medkit)
+	layer.add_child(medkit_button)
+
 	var craft_button := Button.new()
 	craft_button.text = "CREAR REFUGIO"
 	craft_button.position = Vector2(690,555)
@@ -233,16 +259,79 @@ func _build_hud() -> void:
 	craft_button.pressed.connect(_craft_shelter)
 	layer.add_child(craft_button)
 
+
+func _save_inventory() -> void:
+	var data := ConfigFile.new()
+	data.set_value("inventory", "wood", wood)
+	data.set_value("inventory", "stone", stone_count)
+	data.set_value("inventory", "berries", berries)
+	data.set_value("inventory", "water", water)
+	data.set_value("inventory", "medkits", medkits)
+	data.set_value("inventory", "axes", axes)
+	data.set_value("inventory", "pickaxes", pickaxes)
+	if player_ref:
+		data.set_value("player", "position", player_ref.global_position)
+	data.save("user://aiko_inventory.cfg")
+
+func _load_inventory() -> void:
+	var data := ConfigFile.new()
+	if data.load("user://aiko_inventory.cfg") != OK:
+		return
+	wood = int(data.get_value("inventory", "wood", 0))
+	stone_count = int(data.get_value("inventory", "stone", 0))
+	berries = int(data.get_value("inventory", "berries", 0))
+	water = int(data.get_value("inventory", "water", 0))
+	medkits = int(data.get_value("inventory", "medkits", 0))
+	axes = int(data.get_value("inventory", "axes", 0))
+	pickaxes = int(data.get_value("inventory", "pickaxes", 0))
+	var saved_position = data.get_value("player", "position", Vector3.ZERO)
+	if saved_position is Vector3:
+		player_ref.position = saved_position
+
+func _craft_axe() -> void:
+	if wood < 3 or stone_count < 2:
+		status_label.text = "Hacha: necesitas 3 madera y 2 piedra."
+		return
+	wood -= 3
+	stone_count -= 2
+	axes += 1
+	_save_inventory()
+	_update_status()
+
+func _craft_pickaxe() -> void:
+	if wood < 2 or stone_count < 3:
+		status_label.text = "Pico: necesitas 2 madera y 3 piedra."
+		return
+	wood -= 2
+	stone_count -= 3
+	pickaxes += 1
+	_save_inventory()
+	_update_status()
+
+func _use_medkit() -> void:
+	if medkits <= 0:
+		status_label.text = "No tienes botiquines."
+		return
+	if player_ref.health >= 100.0:
+		status_label.text = "Tu salud ya está completa."
+		return
+	medkits -= 1
+	player_ref.heal(35.0)
+	_save_inventory()
+	_update_status()
+
 func _eat_berry() -> void:
 	if berries > 0:
 		berries -= 1
 		player_ref.eat_berry()
+		_save_inventory()
 		_update_status()
 
 func _drink_water() -> void:
 	if water > 0:
 		water -= 1
 		player_ref.drink_water()
+		_save_inventory()
 		_update_status()
 
 func _craft_shelter() -> void:
@@ -251,6 +340,7 @@ func _craft_shelter() -> void:
 		return
 	wood -= 4
 	stone_count -= 3
+	_save_inventory()
 	var origin := player_ref.global_position + (-player_ref.global_transform.basis.z * 4.0)
 	_create_shelter(origin)
 	_update_status()
@@ -316,6 +406,7 @@ func _place_build_piece() -> void:
 	_create_build_piece(data)
 	built_pieces.append(data)
 	_save_buildings()
+	_save_inventory()
 	_update_status()
 
 func _create_build_piece(data: Dictionary) -> void:
@@ -386,6 +477,7 @@ func _demolish_nearest() -> void:
 	stone_count += int(refund.stone / 2)
 	built_pieces.remove_at(nearest_index)
 	_save_buildings()
+	_save_inventory()
 	_update_status()
 
 func _jump_player() -> void:
