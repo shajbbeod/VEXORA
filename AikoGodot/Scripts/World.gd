@@ -16,6 +16,13 @@ var build_types := ["CIMIENTO", "PARED", "PUERTA", "VENTANA", "TECHO"]
 var build_index := 0
 var build_rotation := 0
 var built_pieces: Array[Dictionary] = []
+var inventory_save_timer := 0.0
+
+func _process(delta: float) -> void:
+	inventory_save_timer += delta
+	if inventory_save_timer >= 20.0:
+		inventory_save_timer = 0.0
+		_save_inventory()
 
 func _ready() -> void:
 	_build_environment()
@@ -245,6 +252,13 @@ func _build_hud() -> void:
 	pickaxe_button.pressed.connect(_craft_pickaxe)
 	layer.add_child(pickaxe_button)
 
+	var medkit_craft_button := Button.new()
+	medkit_craft_button.text = "CREAR BOTIQUÍN"
+	medkit_craft_button.position = Vector2(650,485)
+	medkit_craft_button.size = Vector2(180,55)
+	medkit_craft_button.pressed.connect(_craft_medkit)
+	layer.add_child(medkit_craft_button)
+
 	var medkit_button := Button.new()
 	medkit_button.text = "BOTIQUÍN"
 	medkit_button.position = Vector2(1000,420)
@@ -305,6 +319,16 @@ func _craft_pickaxe() -> void:
 	wood -= 2
 	stone_count -= 3
 	pickaxes += 1
+	_save_inventory()
+	_update_status()
+
+func _craft_medkit() -> void:
+	if berries < 2 or water < 1:
+		status_label.text = "Botiquín: necesitas 2 bayas y 1 agua."
+		return
+	berries -= 2
+	water -= 1
+	medkits += 1
 	_save_inventory()
 	_update_status()
 
