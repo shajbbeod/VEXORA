@@ -28,12 +28,12 @@ namespace AikoSurvival {
    AddLight(new Vector3(0f,-31f,-12f),new Color(.35f,.4f,1f));
   }
   private void CreateGuardian(Transform player){
-   var boss=GameObject.CreatePrimitive(PrimitiveType.Capsule);boss.name="Guardián del Santuario";boss.transform.position=new Vector3(0f,-33.45f,-5.5f);boss.transform.localScale=new Vector3(3.1f,3.6f,3.1f);
+   var boss=GameObject.CreatePrimitive(PrimitiveType.Capsule);boss.name="Guardián del Santuario";boss.transform.position=new Vector3(0f,-31.45f,-5.5f);boss.transform.localScale=new Vector3(3.1f,3.6f,3.1f);
    var mat=MakeMaterial(new Color(.24f,.12f,.39f));boss.GetComponent<Renderer>().material=mat;
    boss.AddComponent<EnemyAI>().Configure(player,true,2.15f,22f,28f,900f,2);
   }
   private void CreateTreasure(){
-   var chest=new GameObject("Tesoro del Santuario");chest.transform.position=new Vector3(0f,-34.45f,-11.5f);
+   var chest=new GameObject("Tesoro del Santuario");chest.transform.position=new Vector3(0f,-35.05f,-11.5f);
    var wood=MakeMaterial(new Color(.25f,.12f,.07f));var gold=MakeMaterial(new Color(.78f,.57f,.16f));var glow=MakeMaterial(new Color(.15f,.72f,1f));
    var body=GameObject.CreatePrimitive(PrimitiveType.Cube);body.name="Cofre sellado";body.transform.SetParent(chest.transform,false);body.transform.localPosition=new Vector3(0f,.55f,0f);body.transform.localScale=new Vector3(2f,1.1f,1.35f);body.GetComponent<Renderer>().material=wood;
    body.AddComponent<ResourceNode>().Configure(ResourceType.Crystal,8,"shadow_sanctum_treasure_v1");
