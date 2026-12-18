@@ -8,7 +8,9 @@ Rama: `aiko-godot-android`.
 - Personaje provisional en tercera persona y cámara.
 - Joystick virtual, botones táctiles de salto y ataque.
 - Cuatro arquetipos de enemigo: acechador equilibrado, corredor rápido, coloso resistente y guardián de mazmorra.
-- Primera mazmorra: portal de entrada, sala cerrada, salida, guardián de 450 puntos de salud y cofre bloqueado hasta derrotarlo.
+- Mazmorra ampliada con tres sectores conectados, muros interiores, cristales luminosos, guardianes secundarios, guardián principal y salida.
+- Progresión de experiencia y niveles: derrotar enemigos concede XP; cada nivel aumenta el daño de Aiko, recupera parte de su salud y concede un punto de habilidad.
+- Cofres con botín de rareza común, rara, épica o legendaria; la rareza determina las recompensas.
 - Recompensas del guardián y reliquia coleccionable persistente en el inventario.
 - Hacha y pico aumentan la recolección de madera y piedra, con 20 usos de durabilidad por herramienta fabricada.
 - Recolección de madera, piedra, bayas y agua.
@@ -19,7 +21,7 @@ Rama: `aiko-godot-android`.
 - Construcción modular: cimientos, paredes, puertas abiertas, ventanas y techos.
 - Selector de piezas, rotación en pasos de 90 grados, colocación alineada a una cuadrícula y demolición cercana con devolución parcial de materiales.
 - Guardado y restauración local de las piezas modulares construidas.
-- Guardado local periódico de salud, hambre, sed, inventario y posición del jugador mediante ConfigFile.
+- Guardado local periódico de salud, hambre, sed, inventario, posición, nivel, experiencia, daño y progreso de mazmorra mediante ConfigFile.
 - Recetas iniciales para fabricar hachas, picos y botiquines; los botiquines restauran salud.
 
 ## Archivos
@@ -33,7 +35,7 @@ Rama: `aiko-godot-android`.
 - Añadir efectos visuales, animaciones y recompensas de enemigos; probar y equilibrar los arquetipos.
 - Añadir cámara táctil, recetas, herramientas y piezas de construcción modulares.
 - Mejorar IA, variedad de enemigos y jefes.
-- Ampliar la mazmorra con varias salas, trampas no gráficas, más tipos de botín y progreso persistente del jefe/cofre.
+- Añadir un menú para gastar puntos de habilidad, más mazmorras y desafíos de dificultad creciente.
 - Reemplazar el modelo provisional por Aiko anime con animaciones.
 - Configurar exportación Android y producir un APK después de validar el proyecto.
 
