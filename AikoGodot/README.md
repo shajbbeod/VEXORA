@@ -1,34 +1,34 @@
 # AIKO 3D — prototipo Godot 4 para Android
 
-Rama independiente: `aiko-godot-android`.
+Rama: `aiko-godot-android`.
 
-## Base técnica
-- Godot 4.x, renderizador Compatibility para dispositivos móviles.
-- Orientación horizontal y escena 3D en tercera persona.
-- Terreno procedural sencillo, árboles y rocas con colisiones.
-- Personaje provisional Aiko con movimiento, salto y cámara.
-- Joystick virtual en pantalla.
-- Botones táctiles de ataque y salto.
-- Recolección por proximidad de madera y bayas.
+## Incluido en el prototipo
+- Proyecto Godot 4 con renderizador Compatibility y orientación horizontal.
+- Mundo 3D generado por código con terreno, árboles y rocas.
+- Personaje provisional en tercera persona y cámara.
+- Joystick virtual, botones táctiles de salto y ataque.
 - Enemigo básico que persigue al jugador y ataca a corta distancia.
-- Ataque cuerpo a cuerpo mediante consulta física frontal.
+- Recolección de madera, piedra, bayas y agua.
+- Inventario de cantidades en la interfaz.
+- Hambre y sed disminuyen con el tiempo; al agotarse, la salud empieza a bajar.
+- Botones para consumir bayas y agua.
+- Fabricación de un refugio sencillo por 4 maderas y 3 piedras.
+- Guardado local periódico de salud, hambre y sed mediante ConfigFile.
 
-## Archivos principales
-- `Scenes/Main.tscn`: escena principal.
-- `Scripts/World.gd`: mundo, HUD, recursos y aparición del enemigo.
-- `Scripts/Player.gd`: jugador, movimiento y ataque.
+## Archivos
+- `Scenes/Main.tscn`: escena inicial.
+- `Scripts/World.gd`: mundo, recursos, HUD e instalación de refugio.
+- `Scripts/Player.gd`: movimiento, combate, supervivencia y guardado.
 - `Scripts/Enemy.gd`: enemigo de prueba.
 - `Scripts/VirtualJoystick.gd`: joystick táctil.
 
-## Pendiente
-- Probar y corregir scripts en el editor Godot.
-- Añadir controles de cámara táctil, inventario y guardado.
-- Incorporar supervivencia, fabricación, construcción, enemigos avanzados, jefes y mazmorras.
-- Sustituir la figura provisional por el modelo anime final de Aiko y animaciones.
-- Configurar exportación Android, probar en dispositivo y generar APK.
+## Próximas tareas
+- Guardar inventario, construcciones y posición del jugador.
+- Añadir cámara táctil, recetas, herramientas y piezas de construcción modulares.
+- Mejorar IA, variedad de enemigos y jefes.
+- Crear mazmorra funcional y progresión.
+- Reemplazar el modelo provisional por Aiko anime con animaciones.
+- Configurar exportación Android y producir un APK después de validar el proyecto.
 
-## Abrir
-Importar la carpeta `AikoGodot` en Godot 4.x. Esta es una base de desarrollo, no un APK listo para instalar.
-
-## Estado de validación
-Los archivos están guardados en GitHub. No se ha ejecutado Godot ni se ha compilado o probado en un teléfono desde este entorno. Los controles y scripts deben validarse en el editor antes de distribuir una versión.
+## Validación
+Los cambios están guardados en GitHub, pero no se ha ejecutado Godot ni se ha compilado o probado en un dispositivo desde este entorno. Este proyecto todavía no es un APK instalable.
