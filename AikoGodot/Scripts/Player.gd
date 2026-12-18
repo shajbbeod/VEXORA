@@ -5,10 +5,12 @@ const JUMP_VELOCITY := 5.0
 var camera_pivot: Node3D
 var camera: Camera3D
 var touch_origin := Vector2.ZERO
+var touch_position := Vector2.ZERO
 var active_touch := -1
 var health := 100.0
 
 func _ready() -> void:
+	_ensure_input_actions()
 	_build_character()
 	camera_pivot = Node3D.new()
 	camera_pivot.position = Vector3(0,2.0,0)
@@ -54,7 +56,7 @@ func _physics_process(delta: float) -> void:
 	var input := Vector2.ZERO
 	input = Input.get_vector("move_left","move_right","move_forward","move_back")
 	if active_touch != -1:
-		var drag := (get_viewport().get_mouse_position() - touch_origin) / 65.0
+		var drag := (touch_position - touch_origin) / 65.0
 		input = Vector2(clampf(drag.x,-1,1),clampf(drag.y,-1,1))
 	if input.length() > 0.08:
 		var direction := Vector3(input.x,0,input.y).normalized()
@@ -73,7 +75,23 @@ func _input(event: InputEvent) -> void:
 		if event.pressed and event.position.x < get_viewport().get_visible_rect().size.x * 0.55:
 			active_touch = event.index
 			touch_origin = event.position
+			touch_position = event.position
 		elif not event.pressed and event.index == active_touch:
 			active_touch = -1
 	elif event is InputEventScreenDrag and event.index == active_touch:
-		pass
+		touch_position = event.position
+
+func _ensure_input_actions() -> void:
+	var bindings := {
+		"move_left": KEY_A,
+		"move_right": KEY_D,
+		"move_forward": KEY_W,
+		"move_back": KEY_S
+	}
+	for action in bindings:
+		if not InputMap.has_action(action):
+			InputMap.add_action(action)
+		var key_event := InputEventKey.new()
+		key_event.physical_keycode = bindings[action]
+		if not InputMap.action_has_event(action, key_event):
+			InputMap.action_add_event(action, key_event)
