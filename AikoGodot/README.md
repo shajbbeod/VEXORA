@@ -16,7 +16,8 @@ Rama: `aiko-godot-android`.
 - Construcción modular: cimientos, paredes, puertas abiertas, ventanas y techos.
 - Selector de piezas, rotación en pasos de 90 grados, colocación alineada a una cuadrícula y demolición cercana con devolución parcial de materiales.
 - Guardado y restauración local de las piezas modulares construidas.
-- Guardado local periódico de salud, hambre y sed mediante ConfigFile.
+- Guardado local periódico de salud, hambre, sed, inventario y posición del jugador mediante ConfigFile.
+- Recetas iniciales para fabricar hachas, picos y botiquines; los botiquines restauran salud.
 
 ## Archivos
 - `Scenes/Main.tscn`: escena inicial.
@@ -26,7 +27,7 @@ Rama: `aiko-godot-android`.
 - `Scripts/VirtualJoystick.gd`: joystick táctil.
 
 ## Próximas tareas
-- Guardar inventario y posición del jugador; el guardado actual de piezas modulares ya está implementado.
+- Dar funciones de recolección mejoradas a las herramientas y añadir más recetas.
 - Añadir cámara táctil, recetas, herramientas y piezas de construcción modulares.
 - Mejorar IA, variedad de enemigos y jefes.
 - Crear mazmorra funcional y progresión.
