@@ -10,6 +10,7 @@ var touch_origin := Vector2.ZERO
 var touch_position := Vector2.ZERO
 var active_touch := -1
 var health := 100.0
+var attack_power := 35.0
 var virtual_move := Vector2.ZERO
 var stamina := 100.0
 var hunger := 100.0
@@ -139,7 +140,7 @@ func attack() -> void:
 	query.exclude = [get_rid()]
 	var result := get_world_3d().direct_space_state.intersect_ray(query)
 	if result and result.collider and result.collider.is_in_group("enemies"):
-		result.collider.take_damage(35.0)
+		result.collider.take_damage(attack_power)
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch and not event.pressed:
