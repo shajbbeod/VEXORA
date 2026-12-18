@@ -5,6 +5,7 @@
 - [x] Interfaz inicial de conversación.
 - [x] Lectura de respuestas mediante Android TextToSpeech.
 - [x] Verificar compilación y generación del APK en GitHub Actions (run #184, 2026-12-16).
+- [x] Añadir pruebas unitarias a las respuestas locales de demostración y ejecutarlas en CI.
 - [ ] Instalar y probar el APK en un dispositivo Android real.
 
 ## Etapa 2 — Personaje 3D
