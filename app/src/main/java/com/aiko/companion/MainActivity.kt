@@ -186,7 +186,7 @@ private fun AikoScreen(onSpeak: (String) -> Unit) {
     }
 }
 
-private fun demoReply(message: String): String {
+internal fun demoReply(message: String): String {
     val normalized = message.lowercase(Locale.ROOT)
     return when {
         normalized.contains("hola") || normalized.contains("buenas") ->
