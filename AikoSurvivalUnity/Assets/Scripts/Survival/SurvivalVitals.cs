@@ -5,13 +5,13 @@ namespace AikoSurvival {
   [SerializeField] private float maxHunger=100f,maxThirst=100f,hungerDrainPerMinute=1.2f,thirstDrainPerMinute=1.8f;
   public float Health {get;private set;} public float Stamina {get;private set;}
   public float Hunger {get;private set;} public float Thirst {get;private set;} public bool IsDead=>Health<=0f;
-  public float MaxHunger=>maxHunger;public float MaxThirst=>maxThirst;public float MaxStamina=>maxStamina;
+  public float MaxHunger=>maxHunger;public float MaxThirst=>maxThirst;public float MaxStamina=>maxStamina+(GetComponent<SurvivalProgression>()!=null?GetComponent<SurvivalProgression>().EnduranceBonus:0f);
   private ThirdPersonController movement;private float survivalTick;
   private void Awake(){Health=maxHealth;Stamina=maxStamina;Hunger=maxHunger;Thirst=maxThirst;movement=GetComponent<ThirdPersonController>();}
   private void Update(){
    if(IsDead)return;
    bool running=movement!=null&&movement.RunHeld&&movement.MoveInput.sqrMagnitude>.05f;
-   Stamina=Mathf.Clamp(Stamina+(running?-staminaDrain:staminaRecovery)*Time.deltaTime,0,maxStamina);
+   Stamina=Mathf.Clamp(Stamina+(running?-staminaDrain:staminaRecovery)*Time.deltaTime,0,MaxStamina);
    if(movement!=null&&Stamina<=.1f)movement.RunHeld=false;
    Hunger=Mathf.Max(0,Hunger-hungerDrainPerMinute*Time.deltaTime/60f);
    Thirst=Mathf.Max(0,Thirst-thirstDrainPerMinute*Time.deltaTime/60f);
@@ -22,6 +22,6 @@ namespace AikoSurvival {
   public void Restore(float amount){Health=Mathf.Min(maxHealth,Health+Mathf.Max(0,amount));}
   public void Eat(float amount){Hunger=Mathf.Min(maxHunger,Hunger+Mathf.Max(0,amount));}
   public void Drink(float amount){Thirst=Mathf.Min(maxThirst,Thirst+Mathf.Max(0,amount));}
-  public void SetSurvival(float health,float stamina,float hunger,float thirst){Health=Mathf.Clamp(health,0,maxHealth);Stamina=Mathf.Clamp(stamina,0,maxStamina);Hunger=Mathf.Clamp(hunger,0,maxHunger);Thirst=Mathf.Clamp(thirst,0,maxThirst);}
+  public void SetSurvival(float health,float stamina,float hunger,float thirst){Health=Mathf.Clamp(health,0,maxHealth);Stamina=Mathf.Clamp(stamina,0,MaxStamina);Hunger=Mathf.Clamp(hunger,0,maxHunger);Thirst=Mathf.Clamp(thirst,0,maxThirst);}
  }
 }
