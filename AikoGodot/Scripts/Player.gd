@@ -10,10 +10,15 @@ var active_touch := -1
 var health := 100.0
 var virtual_move := Vector2.ZERO
 var stamina := 100.0
+var hunger := 100.0
+var thirst := 100.0
+var survival_tick := 0.0
+var save_timer := 0.0
 
 func _ready() -> void:
 	_ensure_input_actions()
 	_build_character()
+	load_survival()
 	camera_pivot = Node3D.new()
 	camera_pivot.position = Vector3(0,2.0,0)
 	add_child(camera_pivot)
@@ -53,6 +58,10 @@ func _build_character() -> void:
 	add_child(collision)
 
 func _physics_process(delta: float) -> void:
+	_survival_update(delta)
+	if health <= 0.0:
+		velocity = Vector3.ZERO
+		return
 	if not is_on_floor():
 		velocity.y -= 9.8 * delta
 	var input := Vector2.ZERO
@@ -74,6 +83,39 @@ func _physics_process(delta: float) -> void:
 		velocity.y = JUMP_VELOCITY
 	move_and_slide()
 
+func _survival_update(delta: float) -> void:
+	survival_tick += delta
+	save_timer += delta
+	if survival_tick >= 5.0:
+		survival_tick = 0.0
+		hunger = maxf(0.0, hunger - 0.7)
+		thirst = maxf(0.0, thirst - 1.0)
+		if hunger <= 0.0 or thirst <= 0.0:
+			health = maxf(0.0, health - 2.0)
+	if save_timer >= 15.0:
+		save_timer = 0.0
+		save_survival()
+
+func eat_berry() -> void:
+	hunger = minf(100.0, hunger + 22.0)
+
+func drink_water() -> void:
+	thirst = minf(100.0, thirst + 25.0)
+
+func save_survival() -> void:
+	var data := ConfigFile.new()
+	data.set_value("survival","health",health)
+	data.set_value("survival","hunger",hunger)
+	data.set_value("survival","thirst",thirst)
+	data.save("user://aiko_survival.cfg")
+
+func load_survival() -> void:
+	var data := ConfigFile.new()
+	if data.load("user://aiko_survival.cfg") == OK:
+		health = float(data.get_value("survival","health",100.0))
+		hunger = float(data.get_value("survival","hunger",100.0))
+		thirst = float(data.get_value("survival","thirst",100.0))
+
 func set_virtual_move(value: Vector2) -> void:
 	virtual_move = value.limit_length(1.0)
 
@@ -90,15 +132,8 @@ func attack() -> void:
 		result.collider.take_damage(35.0)
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventScreenTouch:
-		if event.pressed and event.position.x < get_viewport().get_visible_rect().size.x * 0.55:
-			active_touch = event.index
-			touch_origin = event.position
-			touch_position = event.position
-		elif not event.pressed and event.index == active_touch:
-			active_touch = -1
-	elif event is InputEventScreenDrag and event.index == active_touch:
-		touch_position = event.position
+	if event is InputEventScreenTouch and not event.pressed:
+		active_touch = -1
 
 func _ensure_input_actions() -> void:
 	var bindings := {
