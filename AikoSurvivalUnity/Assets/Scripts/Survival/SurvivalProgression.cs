@@ -28,7 +28,6 @@ namespace AikoSurvival {
    combatRank=Mathf.Clamp(PlayerPrefs.GetInt(CombatKey,0),0,5);
    foragingRank=Mathf.Clamp(PlayerPrefs.GetInt(ForageKey,0),0,5);
    enduranceRank=Mathf.Clamp(PlayerPrefs.GetInt(EnduranceKey,0),0,5);
-   skillPoints=Mathf.Max(0,skillPoints-combatRank-foragingRank-enduranceRank);
    if(level>=maxLevel)xp=0;
    else xp=Mathf.Clamp(xp,0,XPRequired(level)-1);
   }
