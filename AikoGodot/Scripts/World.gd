@@ -9,6 +9,10 @@ var wood := 0
 var berries := 0
 var stone_count := 0
 var water := 0
+var build_types := ["CIMIENTO", "PARED", "PUERTA", "VENTANA", "TECHO"]
+var build_index := 0
+var build_rotation := 0
+var built_pieces: Array[Dictionary] = []
 
 func _ready() -> void:
 	_build_environment()
@@ -16,6 +20,7 @@ func _ready() -> void:
 	_build_resources()
 	_build_enemy()
 	_build_hud()
+	_load_buildings()
 
 func _build_environment() -> void:
 	var ground := StaticBody3D.new()
@@ -193,6 +198,34 @@ func _build_hud() -> void:
 	drink_button.pressed.connect(_drink_water)
 	layer.add_child(drink_button)
 
+	var select_build_button := Button.new()
+	select_build_button.text = "PIEZA: CIMIENTO"
+	select_build_button.position = Vector2(650,350)
+	select_build_button.size = Vector2(180,55)
+	select_build_button.pressed.connect(_cycle_build_piece.bind(select_build_button))
+	layer.add_child(select_build_button)
+
+	var rotate_button := Button.new()
+	rotate_button.text = "ROTAR 90°"
+	rotate_button.position = Vector2(840,350)
+	rotate_button.size = Vector2(140,55)
+	rotate_button.pressed.connect(_rotate_build_piece)
+	layer.add_child(rotate_button)
+
+	var place_button := Button.new()
+	place_button.text = "COLOCAR"
+	place_button.position = Vector2(990,350)
+	place_button.size = Vector2(120,55)
+	place_button.pressed.connect(_place_build_piece)
+	layer.add_child(place_button)
+
+	var demolish_button := Button.new()
+	demolish_button.text = "DEMOLER"
+	demolish_button.position = Vector2(1120,350)
+	demolish_button.size = Vector2(130,55)
+	demolish_button.pressed.connect(_demolish_nearest)
+	layer.add_child(demolish_button)
+
 	var craft_button := Button.new()
 	craft_button.text = "CREAR REFUGIO"
 	craft_button.position = Vector2(690,555)
@@ -250,6 +283,110 @@ func _add_shelter_piece(parent: Node3D, pos: Vector3, dimensions: Vector3, tint:
 	shape.size = dimensions
 	collision.shape = shape
 	body.add_child(collision)
+
+
+func _cycle_build_piece(button: Button) -> void:
+	build_index = (build_index + 1) % build_types.size()
+	button.text = "PIEZA: " + build_types[build_index]
+
+func _rotate_build_piece() -> void:
+	build_rotation = (build_rotation + 1) % 4
+
+func _piece_cost(kind: String) -> Dictionary:
+	match kind:
+		"CIMIENTO": return {"wood": 2, "stone": 1}
+		"PARED": return {"wood": 3, "stone": 0}
+		"PUERTA": return {"wood": 4, "stone": 0}
+		"VENTANA": return {"wood": 3, "stone": 0}
+		"TECHO": return {"wood": 3, "stone": 1}
+	return {"wood": 0, "stone": 0}
+
+func _place_build_piece() -> void:
+	var kind: String = build_types[build_index]
+	var cost := _piece_cost(kind)
+	if wood < cost.wood or stone_count < cost.stone:
+		status_label.text = "Materiales insuficientes para " + kind + "."
+		return
+	wood -= cost.wood
+	stone_count -= cost.stone
+	var forward := -player_ref.global_transform.basis.z
+	var raw := player_ref.global_position + forward * 3.5
+	var snapped := Vector3(round(raw.x / 2.0) * 2.0, 0.0, round(raw.z / 2.0) * 2.0)
+	var data := {"kind": kind, "position": snapped, "rotation": build_rotation}
+	_create_build_piece(data)
+	built_pieces.append(data)
+	_save_buildings()
+	_update_status()
+
+func _create_build_piece(data: Dictionary) -> void:
+	var kind: String = data.kind
+	var root := Node3D.new()
+	root.name = "Pieza_" + kind
+	root.position = data.position
+	root.rotation.y = float(data.rotation) * PI * 0.5
+	add_child(root)
+	var wood_mat := Color(0.39, 0.24, 0.13)
+	var stone_mat := Color(0.36, 0.39, 0.43)
+	match kind:
+		"CIMIENTO":
+			_add_shelter_piece(root, Vector3(0,0.15,0), Vector3(2,0.3,2), stone_mat)
+		"PARED":
+			_add_shelter_piece(root, Vector3(0,1.25,0), Vector3(2,2.5,0.22), wood_mat)
+		"PUERTA":
+			_add_shelter_piece(root, Vector3(-0.72,1.25,0), Vector3(0.56,2.5,0.22), wood_mat)
+			_add_shelter_piece(root, Vector3(0.72,1.25,0), Vector3(0.56,2.5,0.22), wood_mat)
+			_add_shelter_piece(root, Vector3(0,2.3,0), Vector3(0.88,0.4,0.22), wood_mat)
+		"VENTANA":
+			_add_shelter_piece(root, Vector3(-0.78,1.25,0), Vector3(0.44,2.5,0.22), wood_mat)
+			_add_shelter_piece(root, Vector3(0.78,1.25,0), Vector3(0.44,2.5,0.22), wood_mat)
+			_add_shelter_piece(root, Vector3(0,0.3,0), Vector3(1.12,0.6,0.22), wood_mat)
+			_add_shelter_piece(root, Vector3(0,2.2,0), Vector3(1.12,0.6,0.22), wood_mat)
+		"TECHO":
+			_add_shelter_piece(root, Vector3(0,2.55,0), Vector3(2.2,0.25,2.2), wood_mat)
+
+func _save_buildings() -> void:
+	var data := ConfigFile.new()
+	for i in range(built_pieces.size()):
+		data.set_value("pieces", str(i), built_pieces[i])
+	data.set_value("meta", "count", built_pieces.size())
+	data.save("user://aiko_buildings.cfg")
+
+func _load_buildings() -> void:
+	var data := ConfigFile.new()
+	if data.load("user://aiko_buildings.cfg") != OK:
+		return
+	var count := int(data.get_value("meta", "count", 0))
+	for i in range(count):
+		var piece = data.get_value("pieces", str(i), {})
+		if piece is Dictionary and piece.has("kind") and piece.has("position"):
+			built_pieces.append(piece)
+			_create_build_piece(piece)
+
+func _demolish_nearest() -> void:
+	if built_pieces.is_empty():
+		status_label.text = "No hay piezas para demoler."
+		return
+	var nearest_index := -1
+	var nearest_distance := 4.5
+	for i in range(built_pieces.size()):
+		var distance: float = player_ref.global_position.distance_to(built_pieces[i].position)
+		if distance < nearest_distance:
+			nearest_distance = distance
+			nearest_index = i
+	if nearest_index == -1:
+		status_label.text = "Acércate a una pieza para demolerla."
+		return
+	var removed: Dictionary = built_pieces[nearest_index]
+	for child in get_children():
+		if child is Node3D and child.name == "Pieza_" + str(removed.kind) and child.position.distance_to(removed.position) < 0.1:
+			child.queue_free()
+			break
+	var refund := _piece_cost(str(removed.kind))
+	wood += int(refund.wood / 2)
+	stone_count += int(refund.stone / 2)
+	built_pieces.remove_at(nearest_index)
+	_save_buildings()
+	_update_status()
 
 func _jump_player() -> void:
 	if player_ref.is_on_floor():
