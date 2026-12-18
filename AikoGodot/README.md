@@ -1,24 +1,34 @@
-# AIKO 3D — prototipo Godot para Android
+# AIKO 3D — prototipo Godot 4 para Android
 
 Rama independiente: `aiko-godot-android`.
 
-## Motor elegido
-Godot 4.x con renderizador Compatibility (OpenGL), elegido como alternativa ligera para Android. No requiere Unity ni una licencia Unity.
+## Base técnica
+- Godot 4.x, renderizador Compatibility para dispositivos móviles.
+- Orientación horizontal y escena 3D en tercera persona.
+- Terreno procedural sencillo, árboles y rocas con colisiones.
+- Personaje provisional Aiko con movimiento, salto y cámara.
+- Joystick virtual en pantalla.
+- Botones táctiles de ataque y salto.
+- Recolección por proximidad de madera y bayas.
+- Enemigo básico que persigue al jugador y ataca a corta distancia.
+- Ataque cuerpo a cuerpo mediante consulta física frontal.
 
-## Estado del prototipo
-- Escena 3D procedural con terreno, árboles y rocas.
-- Personaje provisional controlable con teclado y arrastre táctil.
-- Cámara en tercera persona.
-- Orientación horizontal y renderizador móvil Compatibility.
+## Archivos principales
+- `Scenes/Main.tscn`: escena principal.
+- `Scripts/World.gd`: mundo, HUD, recursos y aparición del enemigo.
+- `Scripts/Player.gd`: jugador, movimiento y ataque.
+- `Scripts/Enemy.gd`: enemigo de prueba.
+- `Scripts/VirtualJoystick.gd`: joystick táctil.
 
 ## Pendiente
-- Sustituir la cápsula por el modelo anime definitivo de Aiko y añadir animaciones.
-- Joystick virtual visible, botones de acción y cámara táctil.
-- Sistemas de inventario, recolección, construcción, supervivencia, enemigos, jefes y mazmorras.
-- Configurar exportación Android, probar en dispositivo y generar APK firmado/debug.
+- Probar y corregir scripts en el editor Godot.
+- Añadir controles de cámara táctil, inventario y guardado.
+- Incorporar supervivencia, fabricación, construcción, enemigos avanzados, jefes y mazmorras.
+- Sustituir la figura provisional por el modelo anime final de Aiko y animaciones.
+- Configurar exportación Android, probar en dispositivo y generar APK.
 
 ## Abrir
-Importar la carpeta `AikoGodot` en Godot 4.x. El proyecto es un punto de partida de desarrollo; todavía no es un APK listo para instalar.
+Importar la carpeta `AikoGodot` en Godot 4.x. Esta es una base de desarrollo, no un APK listo para instalar.
 
-## Nota
-No se ha ejecutado Godot ni se ha compilado el proyecto en este entorno. La escena y scripts requieren validación en el editor antes de distribuirse.
+## Estado de validación
+Los archivos están guardados en GitHub. No se ha ejecutado Godot ni se ha compilado o probado en un teléfono desde este entorno. Los controles y scripts deben validarse en el editor antes de distribuir una versión.
