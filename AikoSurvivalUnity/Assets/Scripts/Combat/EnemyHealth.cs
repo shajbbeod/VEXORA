@@ -11,7 +11,11 @@ namespace AikoSurvival {
   public void TakeDamage(float amount){
    if(Health<=0f)return;
    Health=Mathf.Max(0f,Health-Mathf.Max(0f,amount));
-   if(Health<=0f){var quests=FindObjectOfType<SurvivalQuestTracker>();if(quests!=null)quests.RegisterEnemyDefeated(bossReward);DropCrystalReward();Destroy(gameObject);}
+   if(Health<=0f){
+    var quests=FindObjectOfType<SurvivalQuestTracker>();if(quests!=null)quests.RegisterEnemyDefeated(bossReward);
+    var progression=FindObjectOfType<SurvivalProgression>();if(progression!=null)progression.AwardEnemyXP(bossReward);
+    DropCrystalReward();Destroy(gameObject);
+   }
   }
   private void DropCrystalReward(){
    var reward=GameObject.CreatePrimitive(PrimitiveType.Sphere);
