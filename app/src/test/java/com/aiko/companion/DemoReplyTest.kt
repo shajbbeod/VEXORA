@@ -31,4 +31,12 @@ class DemoReplyTest {
             demoReply("Quiero hablar de música.")
         )
     }
+
+    @Test
+    fun fallbackDoesNotDuplicateQuestionMark() {
+        assertEquals(
+            "Te leí: ¿Qué música recomiendas? En esta versión uso respuestas de demostración. La conexión con una IA real se añadirá después.",
+            demoReply("¿Qué música recomiendas?")
+        )
+    }
 }
