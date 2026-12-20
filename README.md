@@ -6,6 +6,7 @@ Aplicación Android para una compañera virtual estilo anime llamada Aiko.
 - Interfaz Android con Kotlin y Jetpack Compose.
 - Chat local de demostración.
 - Respuestas locales cubiertas por pruebas unitarias JUnit y ejecutadas antes de compilar el APK en GitHub Actions.
+- El mensaje de respaldo conserva la puntuación final sin añadir signos duplicados; hay una prueba específica para ello.
 - Lectura de respuestas con Android TextToSpeech. La voz depende de los motores instalados en el teléfono.
 - Base preparada para integrar un servicio de IA mediante un backend seguro.
 
