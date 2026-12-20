@@ -199,7 +199,9 @@ internal fun demoReply(message: String): String {
             "¡De nada! ¿En qué más puedo ayudarte?"
         normalized.contains("adiós") || normalized.contains("adios") ->
             "¡Hasta luego! Aquí estaré cuando quieras volver a conversar."
-        else ->
-            "Te leí: $message. En esta versión uso respuestas de demostración. La conexión con una IA real se añadirá después."
+        else -> {
+            val ending = if (message.trimEnd().lastOrNull() in listOf('.', '!', '?', '…')) "" else "."
+            "Te leí: $message$ending En esta versión uso respuestas de demostración. La conexión con una IA real se añadirá después."
+        }
     }
 }
