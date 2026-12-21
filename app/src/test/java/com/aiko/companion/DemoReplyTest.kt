@@ -39,4 +39,20 @@ class DemoReplyTest {
             demoReply("¿Qué música recomiendas?")
         )
     }
+
+    @Test
+    fun fallbackDoesNotDuplicateExclamationMark() {
+        assertEquals(
+            "Te leí: ¡Qué buena idea! En esta versión uso respuestas de demostración. La conexión con una IA real se añadirá después.",
+            demoReply("¡Qué buena idea!")
+        )
+    }
+
+    @Test
+    fun fallbackPreservesEllipsis() {
+        assertEquals(
+            "Te leí: Quiero contarte algo… En esta versión uso respuestas de demostración. La conexión con una IA real se añadirá después.",
+            demoReply("Quiero contarte algo…")
+        )
+    }
 }
