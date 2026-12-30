@@ -45,29 +45,37 @@ private fun InxoraApp() {
     val categories = listOf("Todas", "Sans serif", "Serif", "Display", "Manuscritas", "Mis fuentes")
     // Fuentes reales de Google Fonts. Se descargan bajo demanda y quedan en caché del proveedor.
     val fonts = remember { mutableStateListOf(
-        FontEntry("Roboto", "Sans serif", "Aa Bb Cc 123", FontFamily(GoogleFontFile(GoogleFont("Roboto")))),
-        FontEntry("Open Sans", "Sans serif", "Lectura clara y moderna", FontFamily(GoogleFontFile(GoogleFont("Open Sans")))),
-        FontEntry("Montserrat", "Sans serif", "PORTADAS Y TÍTULOS", FontFamily(GoogleFontFile(GoogleFont("Montserrat"), weight = FontWeight.Bold))),
-        FontEntry("Poppins", "Sans serif", "Diseño limpio y actual", FontFamily(GoogleFontFile(GoogleFont("Poppins")))),
-        FontEntry("Lato", "Sans serif", "Aa Bb Cc 123", FontFamily(GoogleFontFile(GoogleFont("Lato")))),
-        FontEntry("Nunito", "Sans serif", "Amable y redondeada", FontFamily(GoogleFontFile(GoogleFont("Nunito")))),
-        FontEntry("Raleway", "Sans serif", "Estilo minimalista", FontFamily(GoogleFontFile(GoogleFont("Raleway")))),
-        FontEntry("Oswald", "Display", "TÍTULOS CON FUERZA", FontFamily(GoogleFontFile(GoogleFont("Oswald"), weight = FontWeight.Bold))),
-        FontEntry("Bebas Neue", "Display", "IMPACTO VISUAL", FontFamily(GoogleFontFile(GoogleFont("Bebas Neue")))),
-        FontEntry("Anton", "Display", "TEXTO DE GRAN IMPACTO", FontFamily(GoogleFontFile(GoogleFont("Anton")))),
-        FontEntry("Archivo Black", "Display", "DISEÑO DESTACADO", FontFamily(GoogleFontFile(GoogleFont("Archivo Black")))),
-        FontEntry("Playfair Display", "Serif", "Elegancia editorial", FontFamily(GoogleFontFile(GoogleFont("Playfair Display")))),
-        FontEntry("Merriweather", "Serif", "Lectura clásica", FontFamily(GoogleFontFile(GoogleFont("Merriweather")))),
-        FontEntry("Lora", "Serif", "Un toque literario", FontFamily(GoogleFontFile(GoogleFont("Lora")))),
-        FontEntry("Lobster", "Manuscritas", "Una firma con estilo", FontFamily(GoogleFontFile(GoogleFont("Lobster")))),
-        FontEntry("Pacifico", "Manuscritas", "Creatividad y personalidad", FontFamily(GoogleFontFile(GoogleFont("Pacifico")))),
-        FontEntry("Dancing Script", "Manuscritas", "Escritura elegante", FontFamily(GoogleFontFile(GoogleFont("Dancing Script"))))
+        FontEntry("Roboto", "Sans serif", "Aa Bb Cc 123", FontFamily(GoogleFontFile(GoogleFont("Roboto"), googleFontProvider))),
+        FontEntry("Open Sans", "Sans serif", "Lectura clara y moderna", FontFamily(GoogleFontFile(GoogleFont("Open Sans"), googleFontProvider))),
+        FontEntry("Montserrat", "Sans serif", "PORTADAS Y TÍTULOS", FontFamily(GoogleFontFile(GoogleFont("Montserrat"), googleFontProvider, weight = FontWeight.Bold))),
+        FontEntry("Poppins", "Sans serif", "Diseño limpio y actual", FontFamily(GoogleFontFile(GoogleFont("Poppins"), googleFontProvider))),
+        FontEntry("Lato", "Sans serif", "Aa Bb Cc 123", FontFamily(GoogleFontFile(GoogleFont("Lato"), googleFontProvider))),
+        FontEntry("Nunito", "Sans serif", "Amable y redondeada", FontFamily(GoogleFontFile(GoogleFont("Nunito"), googleFontProvider))),
+        FontEntry("Raleway", "Sans serif", "Estilo minimalista", FontFamily(GoogleFontFile(GoogleFont("Raleway"), googleFontProvider))),
+        FontEntry("Oswald", "Display", "TÍTULOS CON FUERZA", FontFamily(GoogleFontFile(GoogleFont("Oswald"), googleFontProvider, weight = FontWeight.Bold))),
+        FontEntry("Bebas Neue", "Display", "IMPACTO VISUAL", FontFamily(GoogleFontFile(GoogleFont("Bebas Neue"), googleFontProvider))),
+        FontEntry("Anton", "Display", "TEXTO DE GRAN IMPACTO", FontFamily(GoogleFontFile(GoogleFont("Anton"), googleFontProvider))),
+        FontEntry("Archivo Black", "Display", "DISEÑO DESTACADO", FontFamily(GoogleFontFile(GoogleFont("Archivo Black"), googleFontProvider))),
+        FontEntry("Playfair Display", "Serif", "Elegancia editorial", FontFamily(GoogleFontFile(GoogleFont("Playfair Display"), googleFontProvider))),
+        FontEntry("Merriweather", "Serif", "Lectura clásica", FontFamily(GoogleFontFile(GoogleFont("Merriweather"), googleFontProvider))),
+        FontEntry("Lora", "Serif", "Un toque literario", FontFamily(GoogleFontFile(GoogleFont("Lora"), googleFontProvider))),
+        FontEntry("Lobster", "Manuscritas", "Una firma con estilo", FontFamily(GoogleFontFile(GoogleFont("Lobster"), googleFontProvider))),
+        FontEntry("Pacifico", "Manuscritas", "Creatividad y personalidad", FontFamily(GoogleFontFile(GoogleFont("Pacifico"), googleFontProvider))),
+        FontEntry("Dancing Script", "Manuscritas", "Escritura elegante", FontFamily(GoogleFontFile(GoogleFont("Dancing Script"), googleFontProvider)))
     ) }
     var query by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf("Todas") }
     var favorites by remember { mutableStateOf(setOf<String>()) }
     var showFavorites by remember { mutableStateOf(false) }
     var selectedFont by remember { mutableStateOf<FontEntry?>(null) }
+    var previewText by remember { mutableStateOf("Escribe tu texto aquí") }
+    val googleFontProvider = remember {
+        GoogleFont.Provider(
+            providerAuthority = "com.google.android.gms.fonts",
+            providerPackage = "com.google.android.gms",
+            certificates = R.array.com_google_android_gms_fonts_certs
+        )
+    }
 
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri != null) {
@@ -156,8 +164,21 @@ private fun InxoraApp() {
             AlertDialog(onDismissRequest = { selectedFont = null }, containerColor = Color(0xFF191C27),
                 title = { Text(font.name, color = Color.White) },
                 text = { Column {
-                    Text("Aa Bb Cc 123", color = Color.White, fontSize = 34.sp, fontFamily = font.style)
+                    Text("Vista previa en tiempo real", color = Color(0xFFB7B9C7), fontSize = 12.sp)
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = previewText,
+                        onValueChange = { previewText = it },
+                        label = { Text("Escribe algo para probar") },
+                        singleLine = false,
+                        textStyle = androidx.compose.ui.text.TextStyle(fontFamily = font.style, fontSize = 23.sp, color = Color.White),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = Color.White, unfocusedTextColor = Color.White,
+                            focusedBorderColor = Color(0xFF8B7CFF), unfocusedBorderColor = Color(0xFF45485A)
+                        )
+                    )
                     Spacer(Modifier.height(10.dp))
+                    Text("Aa Bb Cc Dd 123456789", color = Color.White, fontSize = 27.sp, fontFamily = font.style)
                     Text("Categoría: ${font.category}", color = Color(0xFFB7B9C7))
                     if (font.imported) Text("Fuente importada en esta sesión.", color = Color(0xFF9D91FF), fontSize = 12.sp)
                 } },
