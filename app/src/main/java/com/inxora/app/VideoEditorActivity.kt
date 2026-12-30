@@ -18,14 +18,17 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.*
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.MediaItem
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import kotlinx.coroutines.delay
@@ -47,7 +50,7 @@ class VideoEditorActivity : ComponentActivity() {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, UnstableApi::class)
 @Composable
 private fun VideoEditorScreen(onBack: () -> Unit) {
     val context = LocalContext.current
@@ -65,6 +68,11 @@ private fun VideoEditorScreen(onBack: () -> Unit) {
     var draft by remember { mutableStateOf("") }
     var settings by remember { mutableStateOf(false) }
     var exportInfo by remember { mutableStateOf(false) }
+    var exportError by remember { mutableStateOf<String?>(null) }
+    var exportProgress by remember { mutableIntStateOf(0) }
+    var activeExporter by remember { mutableStateOf<InxoraVideoExporter?>(null) }
+    var exporting by remember { mutableStateOf(false) }
+    val density = androidx.compose.ui.platform.LocalDensity.current
 
     val player = remember(uri) {
         uri?.let { ExoPlayer.Builder(context).build().apply { setMediaItem(MediaItem.fromUri(it)); prepare() } }
@@ -79,6 +87,12 @@ private fun VideoEditorScreen(onBack: () -> Unit) {
         }
     }
     LaunchedEffect(player, volume) { player?.volume = volume }
+    LaunchedEffect(exporting, activeExporter) {
+        while (exporting) {
+            activeExporter?.updateProgress()
+            delay(350)
+        }
+    }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { selected ->
         if (selected != null) {
@@ -189,9 +203,9 @@ private fun VideoEditorScreen(onBack: () -> Unit) {
                 Row(Modifier.fillMaxWidth().padding(4.dp),horizontalArrangement=Arrangement.SpaceEvenly) {
                     TextButton(onClick={selectedId=layers.lastOrNull()?.id}){Text("Editar",color=Color(0xFFB9ACFF))}
                     TextButton(onClick={settings=!settings}){Text("Ajustes",color=Color.LightGray)}
-                    TextButton(onClick={exportInfo=true}){Text("Exportar",color=Color.LightGray)}
+                    TextButton(onClick={\n                        if (uri == null) { exportError = "Primero carga un vídeo." }\n                        else if (exporting) { exportError = "Ya hay una exportación en curso." }\n                        else {\n                            exportProgress = 0\n                            exporting = true\n                            val exportLayers = layers.map { layer ->\n                                ExportTextLayer(layer.text, layer.font, layer.color.toArgb(), with(density) { layer.size.sp.toPx().toInt() }, layer.rotation, (layer.x / 220f).coerceIn(-1f,1f), (layer.y / 220f).coerceIn(-1f,1f), layer.startMs, if(layer.endMs == Long.MAX_VALUE) duration else layer.endMs, layer.animation)\n                            }\n                            activeExporter = InxoraVideoExporter(context, uri!!, exportLayers, aspect, resolution,\n                                onProgress = { exportProgress = it },\n                                onComplete = { saved -> exporting = false; activeExporter = null; exportError = "Vídeo guardado en la galería: $saved" },\n                                onError = { message -> exporting = false; activeExporter = null; exportError = message }\n                            ).also { it.start() }\n                        }\n                    }, enabled = !exporting) { Text(if(exporting) "Exportando…" else "Exportar",color=Color.LightGray) }
                 }
-                if(settings) Column(Modifier.fillMaxWidth().background(panel).padding(8.dp)) {
+                if (exporting) Column(Modifier.fillMaxWidth().padding(horizontal=16.dp, vertical=6.dp)) {\n                    Text("Exportando vídeo: $exportProgress%", color=Color.White, fontSize=12.sp)\n                    LinearProgressIndicator(progress = { exportProgress / 100f }, modifier=Modifier.fillMaxWidth())\n                    TextButton(onClick={activeExporter?.cancel(); exporting=false; activeExporter=null}) { Text("Cancelar exportación", color=Color(0xFFFF9AA8)) }\n                }\n                if(settings) Column(Modifier.fillMaxWidth().background(panel).padding(8.dp)) {
                     Text("Relación de aspecto",color=Color.White)
                     Row { listOf("Original","16:9","9:16","1:1").forEach { TextButton(onClick={aspect=it}){Text(it,color=if(aspect==it)purple else Color.White)} } }
                     Text("Resolución: "+resolution,color=Color.White)
@@ -204,7 +218,7 @@ private fun VideoEditorScreen(onBack: () -> Unit) {
     if(showAdd) AlertDialog(onDismissRequest={showAdd=false},title={Text("Añadir texto")},text={OutlinedTextField(value=draft,onValueChange={draft=it},label={Text("Tu texto")})},confirmButton={TextButton(onClick={
         if(draft.isNotBlank()){val item=EditorLayer(System.currentTimeMillis(),draft,startMs=position,endMs=duration.takeIf{it>position}?:Long.MAX_VALUE);layers=layers+item;selectedId=item.id};showAdd=false
     }){Text("Añadir")}},dismissButton={TextButton(onClick={showAdd=false}){Text("Cancelar")}},containerColor=panel)
-    if(exportInfo) AlertDialog(onDismissRequest={exportInfo=false},title={Text("Exportación pendiente")},text={Text("La edición y vista previa funcionan, pero esta compilación aún no incrusta capas y animaciones en el archivo de vídeo. Falta integrar y probar el renderizado con Media3 Transformer; no se mostrará una exportación simulada.")},confirmButton={TextButton(onClick={exportInfo=false}){Text("Entendido")}},containerColor=panel)
+    exportError?.let { message -> AlertDialog(onDismissRequest={exportError=null},title={Text("Exportación")},text={Text(message)},confirmButton={TextButton(onClick={exportError=null}){Text("Aceptar")}},containerColor=panel) }
 }
 
 private fun editorFont(name:String)=when(name){"Serif"->FontFamily.Serif;"Roboto","Montserrat","Poppins","Oswald","Anton"->FontFamily.SansSerif;else->FontFamily.Default}
