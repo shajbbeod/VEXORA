@@ -135,7 +135,7 @@ private fun VideoEditorScreen(onBack: () -> Unit) {
                                 .then(if (selectedId == layer.id) Modifier.border(1.dp, purple, RoundedCornerShape(4.dp)).padding(5.dp) else Modifier)
                                 .pointerInput(layer.id) { detectDragGestures { change, drag ->
                                     change.consume()
-                                    layers = layers.map { if (it.id == layer.id) it.copy(x=it.x+drag.x/density,y=it.y+drag.y/density) else it }
+                                    layers = layers.map { if (it.id == layer.id) it.copy(x=it.x+drag.x/density.density,y=it.y+drag.y/density.density) else it }
                                 } }.clickable { selectedId = layer.id }
                         )
                     }
@@ -203,9 +203,29 @@ private fun VideoEditorScreen(onBack: () -> Unit) {
                 Row(Modifier.fillMaxWidth().padding(4.dp),horizontalArrangement=Arrangement.SpaceEvenly) {
                     TextButton(onClick={selectedId=layers.lastOrNull()?.id}){Text("Editar",color=Color(0xFFB9ACFF))}
                     TextButton(onClick={settings=!settings}){Text("Ajustes",color=Color.LightGray)}
-                    TextButton(onClick={\n                        if (uri == null) { exportError = "Primero carga un vídeo." }\n                        else if (exporting) { exportError = "Ya hay una exportación en curso." }\n                        else {\n                            exportProgress = 0\n                            exporting = true\n                            val exportLayers = layers.map { layer ->\n                                ExportTextLayer(layer.text, layer.font, layer.color.toArgb(), with(density) { layer.size.sp.toPx().toInt() }, layer.rotation, (layer.x / 220f).coerceIn(-1f,1f), (layer.y / 220f).coerceIn(-1f,1f), layer.startMs, if(layer.endMs == Long.MAX_VALUE) duration else layer.endMs, layer.animation)\n                            }\n                            activeExporter = InxoraVideoExporter(context, uri!!, exportLayers, aspect, resolution,\n                                onProgress = { exportProgress = it },\n                                onComplete = { saved -> exporting = false; activeExporter = null; exportError = "Vídeo guardado en la galería: $saved" },\n                                onError = { message -> exporting = false; activeExporter = null; exportError = message }\n                            ).also { it.start() }\n                        }\n                    }, enabled = !exporting) { Text(if(exporting) "Exportando…" else "Exportar",color=Color.LightGray) }
+                    TextButton(onClick={
+                        if (uri == null) { exportError = "Primero carga un vídeo." }
+                        else if (exporting) { exportError = "Ya hay una exportación en curso." }
+                        else {
+                            exportProgress = 0
+                            exporting = true
+                            val exportLayers = layers.map { layer ->
+                                ExportTextLayer(layer.text, layer.font, layer.color.toArgb(), with(density) { layer.size.sp.toPx().toInt() }, layer.rotation, (layer.x / 220f).coerceIn(-1f,1f), (layer.y / 220f).coerceIn(-1f,1f), layer.startMs, if(layer.endMs == Long.MAX_VALUE) duration else layer.endMs, layer.animation)
+                            }
+                            activeExporter = InxoraVideoExporter(context, uri!!, exportLayers, aspect, resolution,
+                                onProgress = { exportProgress = it },
+                                onComplete = { saved -> exporting = false; activeExporter = null; exportError = "Vídeo guardado en la galería: $saved" },
+                                onError = { message -> exporting = false; activeExporter = null; exportError = message }
+                            ).also { it.start() }
+                        }
+                    }, enabled = !exporting) { Text(if(exporting) "Exportando…" else "Exportar",color=Color.LightGray) }
                 }
-                if (exporting) Column(Modifier.fillMaxWidth().padding(horizontal=16.dp, vertical=6.dp)) {\n                    Text("Exportando vídeo: $exportProgress%", color=Color.White, fontSize=12.sp)\n                    LinearProgressIndicator(progress = { exportProgress / 100f }, modifier=Modifier.fillMaxWidth())\n                    TextButton(onClick={activeExporter?.cancel(); exporting=false; activeExporter=null}) { Text("Cancelar exportación", color=Color(0xFFFF9AA8)) }\n                }\n                if(settings) Column(Modifier.fillMaxWidth().background(panel).padding(8.dp)) {
+                if (exporting) Column(Modifier.fillMaxWidth().padding(horizontal=16.dp, vertical=6.dp)) {
+                    Text("Exportando vídeo: $exportProgress%", color=Color.White, fontSize=12.sp)
+                    LinearProgressIndicator(progress = { exportProgress / 100f }, modifier=Modifier.fillMaxWidth())
+                    TextButton(onClick={activeExporter?.cancel(); exporting=false; activeExporter=null}) { Text("Cancelar exportación", color=Color(0xFFFF9AA8)) }
+                }
+                if(settings) Column(Modifier.fillMaxWidth().background(panel).padding(8.dp)) {
                     Text("Relación de aspecto",color=Color.White)
                     Row { listOf("Original","16:9","9:16","1:1").forEach { TextButton(onClick={aspect=it}){Text(it,color=if(aspect==it)purple else Color.White)} } }
                     Text("Resolución: "+resolution,color=Color.White)
