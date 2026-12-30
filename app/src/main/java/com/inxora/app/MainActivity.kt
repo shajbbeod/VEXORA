@@ -22,6 +22,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.googlefonts.GoogleFont
+import androidx.compose.ui.text.googlefonts.Font as GoogleFontFile
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
@@ -41,13 +43,25 @@ class MainActivity : ComponentActivity() {
 private fun InxoraApp() {
     val context = LocalContext.current
     val categories = listOf("Todas", "Sans serif", "Serif", "Display", "Manuscritas", "Mis fuentes")
+    // Fuentes reales de Google Fonts. Se descargan bajo demanda y quedan en caché del proveedor.
     val fonts = remember { mutableStateListOf(
-        FontEntry("Roboto", "Sans serif", "Aa Bb Cc 123"),
-        FontEntry("Serif", "Serif", "Diseña con estilo"),
-        FontEntry("Monospace", "Display", "CREA ALGO ÚNICO"),
-        FontEntry("Cursiva", "Manuscritas", "Tu toque creativo"),
-        FontEntry("Sans bold", "Sans serif", "PORTADAS Y TÍTULOS"),
-        FontEntry("Clásica", "Serif", "Elegancia atemporal")
+        FontEntry("Roboto", "Sans serif", "Aa Bb Cc 123", FontFamily(GoogleFontFile(GoogleFont("Roboto")))),
+        FontEntry("Open Sans", "Sans serif", "Lectura clara y moderna", FontFamily(GoogleFontFile(GoogleFont("Open Sans")))),
+        FontEntry("Montserrat", "Sans serif", "PORTADAS Y TÍTULOS", FontFamily(GoogleFontFile(GoogleFont("Montserrat"), weight = FontWeight.Bold))),
+        FontEntry("Poppins", "Sans serif", "Diseño limpio y actual", FontFamily(GoogleFontFile(GoogleFont("Poppins")))),
+        FontEntry("Lato", "Sans serif", "Aa Bb Cc 123", FontFamily(GoogleFontFile(GoogleFont("Lato")))),
+        FontEntry("Nunito", "Sans serif", "Amable y redondeada", FontFamily(GoogleFontFile(GoogleFont("Nunito")))),
+        FontEntry("Raleway", "Sans serif", "Estilo minimalista", FontFamily(GoogleFontFile(GoogleFont("Raleway")))),
+        FontEntry("Oswald", "Display", "TÍTULOS CON FUERZA", FontFamily(GoogleFontFile(GoogleFont("Oswald"), weight = FontWeight.Bold))),
+        FontEntry("Bebas Neue", "Display", "IMPACTO VISUAL", FontFamily(GoogleFontFile(GoogleFont("Bebas Neue")))),
+        FontEntry("Anton", "Display", "TEXTO DE GRAN IMPACTO", FontFamily(GoogleFontFile(GoogleFont("Anton")))),
+        FontEntry("Archivo Black", "Display", "DISEÑO DESTACADO", FontFamily(GoogleFontFile(GoogleFont("Archivo Black")))),
+        FontEntry("Playfair Display", "Serif", "Elegancia editorial", FontFamily(GoogleFontFile(GoogleFont("Playfair Display")))),
+        FontEntry("Merriweather", "Serif", "Lectura clásica", FontFamily(GoogleFontFile(GoogleFont("Merriweather")))),
+        FontEntry("Lora", "Serif", "Un toque literario", FontFamily(GoogleFontFile(GoogleFont("Lora")))),
+        FontEntry("Lobster", "Manuscritas", "Una firma con estilo", FontFamily(GoogleFontFile(GoogleFont("Lobster")))),
+        FontEntry("Pacifico", "Manuscritas", "Creatividad y personalidad", FontFamily(GoogleFontFile(GoogleFont("Pacifico")))),
+        FontEntry("Dancing Script", "Manuscritas", "Escritura elegante", FontFamily(GoogleFontFile(GoogleFont("Dancing Script"))))
     ) }
     var query by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf("Todas") }
