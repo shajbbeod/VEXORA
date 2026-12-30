@@ -1,5 +1,6 @@
 package com.inxora.app
 
+import android.content.Intent
 import android.graphics.Typeface
 import android.net.Uri
 import android.os.Bundle
@@ -109,7 +110,10 @@ private fun InxoraApp() {
                         Text("INXORA", color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
                         Text("Tu espacio creativo de tipografías", color = Color(0xFF9A9CAD), fontSize = 12.sp)
                     }
-                    TextButton(onClick = { showFavorites = !showFavorites }) { Text(if (showFavorites) "Ver todas" else "♡ Favoritos", color = Color(0xFFB7ADFF)) }
+                    Column(horizontalAlignment = Alignment.End) {
+                        TextButton(onClick = { context.startActivity(Intent(context, VideoEditorActivity::class.java)) }) { Text("Editor de vídeo", color = Color(0xFFB7ADFF)) }
+                        TextButton(onClick = { showFavorites = !showFavorites }) { Text(if (showFavorites) "Ver todas" else "♡ Favoritos", color = Color(0xFFB7ADFF)) }
+                    }
                 }
                 Spacer(Modifier.height(20.dp))
                 OutlinedTextField(
