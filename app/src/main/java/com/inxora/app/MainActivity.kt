@@ -43,6 +43,14 @@ class MainActivity : ComponentActivity() {
 private fun InxoraApp() {
     val context = LocalContext.current
     val categories = listOf("Todas", "Sans serif", "Serif", "Display", "Manuscritas", "Mis fuentes")
+    val googleFontProvider = remember {
+        GoogleFont.Provider(
+            providerAuthority = "com.google.android.gms.fonts",
+            providerPackage = "com.google.android.gms",
+            certificates = R.array.com_google_android_gms_fonts_certs
+        )
+    }
+
     // Fuentes reales de Google Fonts. Se descargan bajo demanda y quedan en caché del proveedor.
     val fonts = remember { mutableStateListOf(
         FontEntry("Roboto", "Sans serif", "Aa Bb Cc 123", FontFamily(GoogleFontFile(GoogleFont("Roboto"), googleFontProvider))),
@@ -69,13 +77,7 @@ private fun InxoraApp() {
     var showFavorites by remember { mutableStateOf(false) }
     var selectedFont by remember { mutableStateOf<FontEntry?>(null) }
     var previewText by remember { mutableStateOf("Escribe tu texto aquí") }
-    val googleFontProvider = remember {
-        GoogleFont.Provider(
-            providerAuthority = "com.google.android.gms.fonts",
-            providerPackage = "com.google.android.gms",
-            certificates = R.array.com_google_android_gms_fonts_certs
-        )
-    }
+
 
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri != null) {
